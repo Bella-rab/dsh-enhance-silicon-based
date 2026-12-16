@@ -10,7 +10,7 @@
 **English** · [简体中文](./README.md)
 
 ![Version](https://img.shields.io/badge/version-0.2.0-4c6ef5?style=flat-square)
-![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.2-5f3dc4?style=flat-square)
+![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.3-5f3dc4?style=flat-square)
 
 </div>
 
@@ -29,7 +29,7 @@
 
 ## Requirements
 
-- DeepSeek Harness `^0.3.0-rc.2` — see `engines.dsh` in `package.json`.
+- DeepSeek Harness `^0.3.0-rc.2` — verified on `0.3.0-rc.3`; see `engines.dsh` in `package.json`.
 - No extra runtime dependencies.
 
 ## Installation

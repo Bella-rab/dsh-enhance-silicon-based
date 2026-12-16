@@ -10,7 +10,7 @@
 **简体中文** · [English](./README.en.md)
 
 ![版本](https://img.shields.io/badge/version-0.2.0-4c6ef5?style=flat-square)
-![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.2-5f3dc4?style=flat-square)
+![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.3-5f3dc4?style=flat-square)
 
 </div>
 
@@ -29,7 +29,7 @@
 
 ## 环境要求
 
-- DeepSeek Harness `^0.3.0-rc.2`（见 `package.json` 的 `engines.dsh`）
+- DeepSeek Harness `^0.3.0-rc.2`（已在 `0.3.0-rc.3` 上验证；见 `package.json` 的 `engines.dsh`）
 - 无额外运行时依赖
 
 ## 安装
