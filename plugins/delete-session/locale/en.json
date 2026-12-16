@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Delete session",
+    "description": "Adds a red Delete session row below Archive in the session menu, behind a confirmation dialog."
+  }
+}

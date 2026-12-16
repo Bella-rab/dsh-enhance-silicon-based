@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Model picker",
+    "description": "Replaces the composer model menu with a searchable panel: a provider rail on the left, the model list on the right, and a thinking-effort slider with a particle effect at the top level."
+  }
+}
