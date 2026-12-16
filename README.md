@@ -21,6 +21,12 @@
 | 🗑️ **删除会话** | 会话菜单新增红色「删除会话」，二次确认；删除当前会话前先切换。 |
 | 🎛️ **模型选择器** | 可搜索双栏面板替换模型菜单：供应商栏、带品牌 logo 的模型列表、思考强度滑块（最高档带粒子流光）；与 `/model` 同步，记住供应商栏宽度。 |
 
+## 界面预览
+
+| 模型选择器 | 删除会话 |
+| :---: | :---: |
+| <img src="./assets/model-picker.png" alt="模型选择器" width="400" /> | <img src="./assets/delete-session.png" alt="删除会话" width="180" /> |
+
 ## 环境要求
 
 - DeepSeek Harness `^0.3.0-rc.2`（见 `package.json` 的 `engines.dsh`）
@@ -49,7 +55,9 @@ dsh-enhance-silicon-based/
 ├── index.js            根插件（空）：加载 client.js
 ├── client.js           全部界面：删除菜单/对话框 + 模型选择器
 ├── assets/
-│   └── icon.svg        项目与插件 logo（金属质感，矢量）
+│   ├── icon.svg        项目与插件 logo（金属质感，矢量）
+│   ├── model-picker.png 模型选择器界面预览
+│   └── delete-session.png 删除会话菜单预览
 ├── locale/             bundle 文案（更好的 DSH - 硅基）
 ├── plugins/
 │   ├── delete-session/ 删除会话 Host 半 + locale + icon.svg

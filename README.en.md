@@ -21,6 +21,12 @@
 | 🗑️ **Delete session** | Adds a red **Delete session** item below *Archive* in the session `…` menu, with confirmation; switches away from the current session first. |
 | 🎛️ **Model picker** | Replaces the model menu with a searchable two-pane panel: provider rail, model list with brand logos, and a thinking-effort slider (particle flow at max). Syncs with `/model` and remembers the provider-rail width. |
 
+## Preview
+
+| Model picker | Delete session |
+| :---: | :---: |
+| <img src="./assets/model-picker.png" alt="Model picker" width="400" /> | <img src="./assets/delete-session.png" alt="Delete session" width="180" /> |
+
 ## Requirements
 
 - DeepSeek Harness `^0.3.0-rc.2` — see `engines.dsh` in `package.json`.
@@ -49,7 +55,9 @@ dsh-enhance-silicon-based/
 ├── index.js            root plugin (empty): loads client.js
 ├── client.js           all UI: delete menu/dialog + model picker
 ├── assets/
-│   └── icon.svg        project & plugin logo (metallic, vector)
+│   ├── icon.svg        project & plugin logo (metallic, vector)
+│   ├── model-picker.png model picker preview
+│   └── delete-session.png delete session menu preview
 ├── locale/             bundle strings ("Better DSH")
 ├── plugins/
 │   ├── delete-session/ Delete session host half + locale + icon.svg
