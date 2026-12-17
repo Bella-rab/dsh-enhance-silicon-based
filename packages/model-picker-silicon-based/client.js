@@ -1,291 +1,12 @@
-/* Better DSH — Client half.
- *
- * Adds one red "delete session" row to the Session menu, below the built-in
- * Archive action, behind a confirmation dialog. The removal itself happens in
- * the Host half (./index.js): the browser cannot touch session files.
- *
- * DSH keeps an opened Session live for the whole app run and offers no way to
- * close one, so deleting the Session this window shows means moving the main
- * view to another Session first (`uiWorkspace.openSession`), then removing the
- * files. The Host hides the fileless live Session by archiving it, because it
- * lists live Sessions from memory until the next launch.
- *
- * The row goes through `ctx.contextMenus`, the same extension point the
- * shipped actions use, so it joins the shared popup with host keyboard
- * navigation and focus return. The dialog mounts in `shell.overlay`.
- */
+/* [硅基]模型选择器 — model-picker-silicon-based client half. */
 window.__ModuleLoader__.load({
-  id: 'dsh-enhance-silicon-based',
+  id: 'model-picker-silicon-based',
   factory(require) {
     const React = require('react')
     const h = React.createElement
 
-    const NS = 'silicon-based'
-    // Document-relative form of the Host route registered in index.js.
-    const DELETE_ROUTE = 'api/silicon-based.delete-session'
-
-    const DICTIONARIES = {
-      en: {
-        action: 'Delete session',
-        title: 'Delete this session?',
-        body: 'Its messages are removed from disk. The interface cannot undo this.',
-        cancel: 'Cancel',
-        confirm: 'Delete',
-        working: 'Deleting…',
-        failed: 'Could not delete the session',
-        errorRunning: 'This session is still running. Stop it, then delete it again.',
-        errorLocked: 'Its files are still in use, so the system refused to remove them. Restart DeepSeek Harness, then delete it again.',
-        close: 'Close',
-      },
-      zh: {
-        action: '删除会话',
-        title: '删除这个会话？',
-        body: '它的消息记录会从磁盘移除，界面上无法撤销。',
-        cancel: '取消',
-        confirm: '删除',
-        working: '正在删除…',
-        failed: '无法删除该会话',
-        errorRunning: '这个会话还在运行。先停止它，再删除。',
-        errorLocked: '它的文件仍被占用，系统不允许删除。请重启 DeepSeek Harness 后再删除。',
-        close: '关闭',
-      },
-    }
-
-    /**
-     * Refusal codes the Host answers with, mapped to this bundle's own words.
-     * An unknown code keeps the Host's message, which is English only.
-     */
-    const REFUSALS = {
-      'session-running': 'errorRunning',
-      'session-locked': 'errorLocked',
-    }
-
-    // Copied from the host Modal (dsh-client-ui-primitives Modal.module.css) and
-    // Button.module.css. A plugin may not import those packages, so the exact
-    // markup, metrics and tokens are reproduced here instead.
-    const styles = {
-      root: {
-        position: 'fixed',
-        inset: 0,
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 'max(24px, var(--dsh-frame-overlay-top, 24px)) 24px',
-      },
-      mask: {
-        position: 'absolute',
-        inset: 'var(--dsh-frame-chrome-top, 0px) 0 0',
-        backdropFilter: 'var(--dsw-mask-blur)',
-        background: 'var(--dsw-alias-bg-mask-1)',
-      },
-      dialog: {
-        boxSizing: 'border-box',
-        position: 'relative',
-        zIndex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '20px',
-        width: 'min(380px, 100%)',
-        padding: '0 0 24px',
-        overflow: 'hidden',
-        border: 0,
-        borderRadius: 'var(--dsw-radius-panel)',
-        background: 'var(--dsw-alias-bg-layer-2)',
-        boxShadow: 'var(--dsw-elevation-prominent)',
-        color: 'var(--dsw-alias-label-primary)',
-      },
-      content: { display: 'flex', flexDirection: 'column', width: '100%' },
-      header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '22px 24px 12px' },
-      title: { margin: 0, fontSize: '16px', lineHeight: '24px', fontWeight: 500, color: 'var(--dsw-alias-label-primary)' },
-      close: {
-        flex: 'none',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '28px',
-        height: '28px',
-        padding: 0,
-        border: 'none',
-        borderRadius: 'var(--dsw-radius-sm)',
-        background: 'transparent',
-        color: 'var(--dsw-alias-label-secondary)',
-        cursor: 'pointer',
-      },
-      description: { margin: 0, padding: '0 24px', fontSize: '14px', lineHeight: '22px', fontWeight: 400, color: 'var(--dsw-alias-label-primary)' },
-      body: { display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0, marginTop: '8px', padding: '0 24px' },
-      subject: { margin: 0, fontSize: '13px', lineHeight: '20px', color: 'var(--dsw-alias-label-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-      error: { margin: 0, fontSize: '12px', lineHeight: '18px', color: 'var(--dsw-alias-state-error-primary)' },
-      footer: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', padding: '0 24px' },
-      // Host Button, md size, outline variant.
-      button: {
-        boxSizing: 'border-box',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '4px',
-        height: '36px',
-        padding: '0 14px',
-        border: '0.5px solid transparent',
-        borderRadius: 'var(--dsw-radius-md)',
-        background: 'transparent',
-        boxShadow: 'inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsh-button-outline-color, var(--dsw-alias-border-l3))',
-        color: 'var(--dsw-alias-label-primary)',
-        fontSize: '14px',
-        lineHeight: '22px',
-        cursor: 'pointer',
-      },
-      // Solid destructive confirm. The host has no danger-fill token, so the
-      // error colour fills it and the primary foreground carries the label;
-      // both are theme tokens, so dark mode adapts on its own.
-      danger: {
-        boxSizing: 'border-box',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '4px',
-        height: '36px',
-        padding: '0 14px',
-        border: 'none',
-        borderRadius: 'var(--dsw-radius-md)',
-        background: 'var(--dsw-alias-state-error-primary)',
-        color: 'var(--dsw-alias-label-primary-foreground)',
-        fontSize: '14px',
-        lineHeight: '22px',
-        cursor: 'pointer',
-      },
-      // Hover/disabled states the inline style cannot express as a pseudo-class.
-      dangerHover: { filter: 'brightness(0.92)' },
-      buttonDisabled: { opacity: '0.4', cursor: 'not-allowed' },
-    }
-
-    /** One trash glyph for the menu row; drawn here so no Client package is imported. */
-    function TrashIcon() {
-      return h(
-        'svg',
-        { width: 15, height: 15, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('path', {
-          d: 'M2.75 4.25h10.5M6.25 4.25V3a.75.75 0 0 1 .75-.75h2a.75.75 0 0 1 .75.75v1.25M4 4.25l.55 8.4a.9.9 0 0 0 .9.85h5.1a.9.9 0 0 0 .9-.85l.55-8.4M6.6 6.8v4.4M9.4 6.8v4.4',
-          stroke: 'currentColor',
-          strokeWidth: 1.2,
-          strokeLinecap: 'round',
-          strokeLinejoin: 'round',
-        }),
-      )
-    }
-
-    /** Close glyph for the dialog header, matching the host's 14px close icon. */
-    function CloseIcon() {
-      return h(
-        'svg',
-        { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('path', {
-          d: 'M4 4l8 8M12 4l-8 8',
-          stroke: 'currentColor',
-          strokeWidth: 1.4,
-          strokeLinecap: 'round',
-        }),
-      )
-    }
-
-    /** Tiny observable for the one pending deletion request. */
-    function createPendingStore() {
-      let value = null
-      const listeners = new Set()
-      const emit = () => { for (const listener of listeners) listener() }
-      return {
-        get: () => value,
-        subscribe(listener) {
-          listeners.add(listener)
-          return () => { listeners.delete(listener) }
-        },
-        request(next) { value = next; emit() },
-        settle() { value = null; emit() },
-      }
-    }
-
-    /**
-     * One confirmation dialog; in-flight and error state die with the request.
-     * `onDelete` owns the whole removal (navigation included) and rejects with a
-     * user-facing message, so the dialog only paints progress and that message.
-     */
-    function DeleteSessionDialog({ request, onSettle, onDelete, onDeleted, t }) {
-      const [busy, setBusy] = React.useState(false)
-      const [error, setError] = React.useState(null)
-      const [hovering, setHovering] = React.useState(false)
-
-      React.useEffect(() => {
-        const onKey = (event) => { if (event.key === 'Escape' && !busy) onSettle() }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-      }, [busy, onSettle])
-
-      const confirm = () => {
-        setBusy(true)
-        setError(null)
-        Promise.resolve()
-          .then(() => onDelete(request.sessionId))
-          .then(() => {
-            setBusy(false)
-            onSettle()
-            onDeleted()
-          })
-          .catch((reason) => {
-            setBusy(false)
-            setError(`${t('failed')}: ${reason instanceof Error ? reason.message : String(reason)}`)
-          })
-      }
-
-      return h(
-        'div',
-        { style: styles.root, role: 'presentation' },
-        h('div', { style: styles.mask, 'aria-hidden': true, onClick: () => { if (!busy) onSettle() } }),
-        h(
-          'div',
-          { style: styles.dialog, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('title'), tabIndex: -1 },
-          h(
-            'div',
-            { style: styles.content },
-            h(
-              'div',
-              { style: styles.header },
-              h('h2', { style: styles.title }, t('title')),
-              h('button', { type: 'button', style: styles.close, 'aria-label': t('close'), disabled: busy, onClick: onSettle }, h(CloseIcon)),
-            ),
-            h('p', { style: styles.description }, t('body')),
-            h(
-              'div',
-              { style: styles.body },
-              request.displayTitle ? h('p', { style: styles.subject }, request.displayTitle) : null,
-              error === null ? null : h('p', { style: styles.error, role: 'alert' }, error),
-            ),
-          ),
-          h(
-            'div',
-            { style: styles.footer },
-            h('button', {
-              type: 'button',
-              style: busy ? { ...styles.button, ...styles.buttonDisabled } : styles.button,
-              disabled: busy,
-              onClick: onSettle,
-            }, t('cancel')),
-            h('button', {
-              type: 'button',
-              style: busy
-                ? { ...styles.danger, ...styles.buttonDisabled }
-                : hovering ? { ...styles.danger, ...styles.dangerHover } : styles.danger,
-              disabled: busy,
-              onClick: confirm,
-              onMouseEnter: () => setHovering(true),
-              onMouseLeave: () => setHovering(false),
-            }, busy ? t('working') : t('confirm')),
-          ),
-        ),
-      )
-    }
-
     /* ------------------------------------------------------------------
-     * Model picker — the bundle's second plugin.
+     * Model picker — the model-picker-silicon-based client plugin.
      *
      * It replaces the composer model seat (`conversation.input.model`) by
      * registering at a lower priority than the shipped selector: a `single`
@@ -297,7 +18,7 @@ window.__ModuleLoader__.load({
      * `modelDirectories` state as the /model popup, so a switch made here shows
      * up there and vice versa.
      * ------------------------------------------------------------------ */
-    const MODEL_NS = 'silicon-based-model-picker'
+    const MODEL_NS = 'model-picker-silicon-based'
 
     /* The provider rail's width is a user preference: keep it in localStorage,
      * the same place DSH stores its own UI state, so it survives reopening the
@@ -574,15 +295,20 @@ window.__ModuleLoader__.load({
       ollama: { viewBox: '0 0 24 24', color: null, paths: ['M16.361 10.26a.9.9 0 0 0-.558.47l-.072.148l.001.207c0 .193.004.217.059.353c.076.193.152.312.291.448c.24.238.51.3.872.205a.86.86 0 0 0 .517-.436a.75.75 0 0 0 .08-.498c-.064-.453-.33-.782-.724-.897a1.1 1.1 0 0 0-.466 0m-9.203.005c-.305.096-.533.32-.65.639a1.2 1.2 0 0 0-.06.52c.057.309.31.59.598.667c.362.095.632.033.872-.205c.14-.136.215-.255.291-.448c.055-.136.059-.16.059-.353l.001-.207l-.072-.148a.9.9 0 0 0-.565-.472a1 1 0 0 0-.474.007m4.184 2c-.131.071-.223.25-.195.383c.031.143.157.288.353.407c.105.063.112.072.117.136c.004.038-.01.146-.029.243c-.02.094-.036.194-.036.222c.002.074.07.195.143.253c.064.052.076.054.255.059c.164.005.198.001.264-.03c.169-.082.212-.234.15-.525c-.052-.243-.042-.28.087-.355c.137-.08.281-.219.324-.314a.365.365 0 0 0-.175-.48a.4.4 0 0 0-.181-.033c-.126 0-.207.03-.355.124l-.085.053l-.053-.032c-.219-.13-.259-.145-.391-.143a.4.4 0 0 0-.193.032m.39-2.195c-.373.036-.475.05-.654.086a4.5 4.5 0 0 0-.951.328c-.94.46-1.589 1.226-1.787 2.114c-.04.176-.045.234-.045.53c0 .294.005.357.043.524c.264 1.16 1.332 2.017 2.714 2.173c.3.033 1.596.033 1.896 0c1.11-.125 2.064-.727 2.493-1.571c.114-.226.169-.372.22-.602c.039-.167.044-.23.044-.523c0-.297-.005-.355-.045-.531c-.288-1.29-1.539-2.304-3.072-2.497a7 7 0 0 0-.855-.031zm.645.937a3.3 3.3 0 0 1 1.44.514c.223.148.537.458.671.662c.166.251.26.508.303.82c.02.143.01.251-.043.482c-.08.345-.332.705-.672.957a3 3 0 0 1-.689.348c-.382.122-.632.144-1.525.138c-.582-.006-.686-.01-.853-.042q-.856-.16-1.35-.68c-.264-.28-.385-.535-.45-.946c-.03-.192.025-.509.137-.776c.136-.326.488-.73.836-.963c.403-.269.934-.46 1.422-.512c.187-.02.586-.02.773-.002m-5.503-11a1.65 1.65 0 0 0-.683.298C5.617.74 5.173 1.666 4.985 2.819c-.07.436-.119 1.04-.119 1.503c0 .544.064 1.24.155 1.721c.02.107.031.202.023.208l-.187.152a5.3 5.3 0 0 0-.949 1.02a5.5 5.5 0 0 0-.94 2.339a6.6 6.6 0 0 0-.023 1.357c.091.78.325 1.438.727 2.04l.13.195l-.037.064c-.269.452-.498 1.105-.605 1.732c-.084.496-.095.629-.095 1.294c0 .67.009.803.088 1.266c.095.555.288 1.143.503 1.534c.071.128.243.393.264.407c.007.003-.014.067-.046.141a7.4 7.4 0 0 0-.548 1.873a5 5 0 0 0-.071.991c0 .56.031.832.148 1.279L3.42 24h1.478l-.05-.091c-.297-.552-.325-1.575-.068-2.597c.117-.472.25-.819.498-1.296l.148-.29v-.177c0-.165-.003-.184-.057-.293a.9.9 0 0 0-.194-.25a1.7 1.7 0 0 1-.385-.543c-.424-.92-.506-2.286-.208-3.451c.124-.486.329-.918.544-1.154a.8.8 0 0 0 .223-.531c0-.195-.07-.355-.224-.522a3.14 3.14 0 0 1-.817-1.729c-.14-.96.114-2.005.69-2.834c.563-.814 1.353-1.336 2.237-1.475c.199-.033.57-.028.776.01c.226.04.367.028.512-.041c.179-.085.268-.19.374-.431c.093-.215.165-.333.36-.576c.234-.29.46-.489.822-.729c.413-.27.884-.467 1.352-.561c.17-.035.25-.04.569-.04s.398.005.569.04a4.07 4.07 0 0 1 1.914.997c.117.109.398.457.488.602c.034.057.095.177.132.267c.105.241.195.346.374.43c.14.068.286.082.503.045c.343-.058.607-.053.943.016c1.144.23 2.14 1.173 2.581 2.437c.385 1.108.276 2.267-.296 3.153c-.097.15-.193.27-.333.419c-.301.322-.301.722-.001 1.053c.493.539.801 1.866.708 3.036c-.062.772-.26 1.463-.533 1.854a2 2 0 0 1-.224.258a.9.9 0 0 0-.194.25c-.054.109-.057.128-.057.293v.178l.148.29c.248.476.38.823.498 1.295c.253 1.008.231 2.01-.059 2.581a1 1 0 0 0-.044.098c0 .006.329.009.732.009h.73l.02-.074l.036-.134c.019-.076.057-.3.088-.516a9 9 0 0 0 0-1.258c-.11-.875-.295-1.57-.597-2.226c-.032-.074-.053-.138-.046-.141a1.4 1.4 0 0 0 .108-.152c.376-.569.607-1.284.724-2.228c.031-.26.031-1.378 0-1.628c-.083-.645-.182-1.082-.348-1.525a6 6 0 0 0-.329-.7l-.038-.064l.131-.194c.402-.604.636-1.262.727-2.04a6.6 6.6 0 0 0-.024-1.358a5.5 5.5 0 0 0-.939-2.339a5.3 5.3 0 0 0-.95-1.02l-.186-.152a.7.7 0 0 1 .023-.208c.208-1.087.201-2.443-.017-3.503c-.19-.924-.535-1.658-.98-2.082c-.354-.338-.716-.482-1.15-.455c-.996.059-1.8 1.205-2.116 3.01a7 7 0 0 0-.097.726c0 .036-.007.066-.015.066a1 1 0 0 1-.149-.078A4.86 4.86 0 0 0 12 3.03c-.832 0-1.687.243-2.456.698a1 1 0 0 1-.148.078c-.008 0-.015-.03-.015-.066a7 7 0 0 0-.097-.725C8.997 1.392 8.337.319 7.46.048a2 2 0 0 0-.585-.041Zm.293 1.402c.248.197.523.759.682 1.388c.03.113.06.244.069.292c.007.047.026.152.041.233c.067.365.098.76.102 1.24l.002.475l-.12.175l-.118.178h-.278c-.324 0-.646.041-.954.124l-.238.06c-.033.007-.038-.003-.057-.144a8.4 8.4 0 0 1 .016-2.323c.124-.788.413-1.501.696-1.711c.067-.05.079-.049.157.013m9.825-.012c.17.126.358.46.498.888c.28.854.36 2.028.212 3.145c-.019.14-.024.151-.057.144l-.238-.06a3.7 3.7 0 0 0-.954-.124h-.278l-.119-.178l-.119-.175l.002-.474c.004-.669.066-1.19.214-1.772c.157-.623.434-1.185.68-1.382c.078-.062.09-.063.159-.012'] },
       huggingface: { viewBox: '0 0 24 24', color: null, paths: ['M12.025 1.13c-5.77 0-10.449 4.647-10.449 10.378 0 1.112.178 2.181.503 3.185.064-.222.203-.444.416-.577a.96.96 0 0 1 .524-.15c.293 0 .584.124.84.284.278.173.48.408.71.694.226.282.458.611.684.951v-.014c.017-.324.106-.622.264-.874s.403-.487.762-.543c.3-.047.596.06.787.203s.31.313.4.467c.15.257.212.468.233.542.01.026.653 1.552 1.657 2.54.616.605 1.01 1.223 1.082 1.912.055.537-.096 1.059-.38 1.572.637.121 1.294.187 1.967.187.657 0 1.298-.063 1.921-.178-.287-.517-.44-1.041-.384-1.581.07-.69.465-1.307 1.081-1.913 1.004-.987 1.647-2.513 1.657-2.539.021-.074.083-.285.233-.542.09-.154.208-.323.4-.467a1.08 1.08 0 0 1 .787-.203c.359.056.604.29.762.543s.247.55.265.874v.015c.225-.34.457-.67.683-.952.23-.286.432-.52.71-.694.257-.16.547-.284.84-.285a.97.97 0 0 1 .524.151c.228.143.373.388.43.625l.006.04a10.3 10.3 0 0 0 .534-3.273c0-5.731-4.678-10.378-10.449-10.378M8.327 6.583a1.5 1.5 0 0 1 .713.174 1.487 1.487 0 0 1 .617 2.013c-.183.343-.762-.214-1.102-.094-.38.134-.532.914-.917.71a1.487 1.487 0 0 1 .69-2.803m7.486 0a1.487 1.487 0 0 1 .689 2.803c-.385.204-.536-.576-.916-.71-.34-.12-.92.437-1.103.094a1.487 1.487 0 0 1 .617-2.013 1.5 1.5 0 0 1 .713-.174m-10.68 1.55a.96.96 0 1 1 0 1.921.96.96 0 0 1 0-1.92m13.838 0a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92M8.489 11.458c.588.01 1.965 1.157 3.572 1.164 1.607-.007 2.984-1.155 3.572-1.164.196-.003.305.12.305.454 0 .886-.424 2.328-1.563 3.202-.22-.756-1.396-1.366-1.63-1.32q-.011.001-.02.006l-.044.026-.01.008-.03.024q-.018.017-.035.036l-.032.04a1 1 0 0 0-.058.09l-.014.025q-.049.088-.11.19a1 1 0 0 1-.083.116 1.2 1.2 0 0 1-.173.18q-.035.029-.075.058a1.3 1.3 0 0 1-.251-.243 1 1 0 0 1-.076-.107c-.124-.193-.177-.363-.337-.444-.034-.016-.104-.008-.2.022q-.094.03-.216.087-.06.028-.125.063l-.13.074q-.067.04-.136.086a3 3 0 0 0-.135.096 3 3 0 0 0-.26.219 2 2 0 0 0-.12.121 2 2 0 0 0-.106.128l-.002.002a2 2 0 0 0-.09.132l-.001.001a1.2 1.2 0 0 0-.105.212q-.013.036-.024.073c-1.139-.875-1.563-2.317-1.563-3.203 0-.334.109-.457.305-.454m.836 10.354c.824-1.19.766-2.082-.365-3.194-1.13-1.112-1.789-2.738-1.789-2.738s-.246-.945-.806-.858-.97 1.499.202 2.362c1.173.864-.233 1.45-.685.64-.45-.812-1.683-2.896-2.322-3.295s-1.089-.175-.938.647 2.822 2.813 2.562 3.244-1.176-.506-1.176-.506-2.866-2.567-3.49-1.898.473 1.23 2.037 2.16c1.564.932 1.686 1.178 1.464 1.53s-3.675-2.511-4-1.297c-.323 1.214 3.524 1.567 3.287 2.405-.238.839-2.71-1.587-3.216-.642-.506.946 3.49 2.056 3.522 2.064 1.29.33 4.568 1.028 5.713-.624m5.349 0c-.824-1.19-.766-2.082.365-3.194 1.13-1.112 1.789-2.738 1.789-2.738s.246-.945.806-.858.97 1.499-.202 2.362c-1.173.864.233 1.45.685.64.451-.812 1.683-2.896 2.322-3.295s1.089-.175.938.647-2.822 2.813-2.562 3.244 1.176-.506 1.176-.506 2.866-2.567 3.49-1.898-.473 1.23-2.037 2.16c-1.564.932-1.686 1.178-1.464 1.53s3.675-2.511 4-1.297c.323 1.214-3.524 1.567-3.287 2.405.238.839 2.71-1.587 3.216-.642.506.946-3.49 2.056-3.522 2.064-1.29.33-4.568 1.028-5.713-.624'] },
       trae: { viewBox: '0 0 24 24', color: null, paths: ['M24 20.5H3.5V17H0V3.5h24ZM3.5 17h17V7h-17Zm8.5-5-2.5 2.5L7 12l2.5-2.5Zm7 0-2.5 2.5L14 12l2.5-2.5z'] },
+      xiaohuanxiong: { viewBox: '0.0725729 0.78125 54 32', color: null, paths: ['M30.68 20.2585C30.8802 20.0822 31.0221 19.8489 31.0868 19.5896C31.1515 19.3303 31.1359 19.0574 31.042 18.8072C30.9482 18.557 30.7806 18.3415 30.5615 18.1894C30.3425 18.0374 30.0824 17.9559 29.8161 17.9559H24.3293C24.063 17.9559 23.8029 18.0374 23.5839 18.1894C23.3648 18.3415 23.1972 18.557 23.1034 18.8072C23.0095 19.0574 22.9939 19.3303 23.0586 19.5896C23.1233 19.8489 23.2652 20.0822 23.4654 20.2585L25.3604 21.9241C25.8339 22.3414 26.4425 22.5716 27.0727 22.5716C27.7029 22.5716 28.3115 22.3414 28.785 21.9241L30.68 20.2585Z', 'M46.0628 7.80094L46.8431 2.0243C46.8658 1.86997 46.8551 1.71253 46.8116 1.56274C46.7682 1.41295 46.693 1.27433 46.5913 1.15634C46.4896 1.03835 46.3638 0.94377 46.2223 0.879054C46.0809 0.814337 45.9272 0.781008 45.7717 0.781342H41.6907C41.4742 0.778513 41.2618 0.841021 41.0812 0.960764C40.9005 1.08051 40.7598 1.25196 40.6774 1.4529C40.5949 1.65383 40.5746 1.87499 40.6189 2.08769C40.6632 2.30038 40.7702 2.49482 40.9259 2.64578L46.0628 7.80094Z', 'M8.06417 7.80094L13.2011 2.64578C13.3568 2.49482 13.4638 2.30038 13.5081 2.08769C13.5524 1.87499 13.532 1.65383 13.4496 1.4529C13.3672 1.25196 13.2265 1.08051 13.0458 0.960764C12.8651 0.841021 12.6528 0.778513 12.4363 0.781342H8.35523C8.19994 0.781525 8.0465 0.815199 7.9053 0.880084C7.76411 0.944969 7.63846 1.03955 7.53686 1.15742C7.43527 1.27529 7.3601 1.41369 7.31645 1.56325C7.27281 1.71282 7.2617 1.87005 7.28388 2.0243L8.06417 7.80094Z', 'M53.3205 19.5966L40.1888 6.44301C39.7594 6.01227 39.2496 5.67064 38.6885 5.43764C38.1275 5.20465 37.5262 5.08485 36.919 5.08508H31.5778C30.666 5.08531 29.7803 5.39036 29.0604 5.95205L27.7631 6.96506C27.5657 7.11927 27.3227 7.203 27.0726 7.203C26.8224 7.203 26.5795 7.11927 26.3821 6.96506L25.0847 5.95205C24.3649 5.39036 23.4791 5.08531 22.5673 5.08508H17.2261C16.6189 5.08485 16.0177 5.20465 15.4566 5.43764C14.8956 5.67064 14.3858 6.01227 13.9563 6.44301L0.824607 19.5966C0.343017 20.0812 0.0725729 20.7377 0.0725729 21.4222C0.0725729 22.1066 0.343017 22.7631 0.824607 23.2478L9.73288 32.1784C9.92305 32.3696 10.1489 32.5212 10.3976 32.6247C10.6463 32.7281 10.9128 32.7813 11.182 32.7813H18.3408L13.1884 27.6106C12.9948 27.4164 12.8412 27.1858 12.7364 26.932C12.6317 26.6782 12.5777 26.4062 12.5777 26.1314C12.5777 25.8567 12.6317 25.5847 12.7364 25.3309C12.8412 25.0771 12.9948 24.8465 13.1884 24.6523L25.4036 12.3999C25.8466 11.9562 26.4468 11.7071 27.0726 11.7071C27.6984 11.7071 28.2986 11.9562 28.7415 12.3999L38.4889 22.1788L27.921 32.7813H32.4572L40.7555 24.4534L40.9567 24.6523C41.1503 24.8465 41.3039 25.0771 41.4087 25.3309C41.5135 25.5847 41.5674 25.8567 41.5674 26.1314C41.5674 26.4062 41.5135 26.6782 41.4087 26.932C41.3039 27.1858 41.1503 27.4164 40.9567 27.6106L35.8044 32.7813H42.9694C43.2385 32.7813 43.5051 32.7281 43.7537 32.6247C44.0024 32.5212 44.2283 32.3696 44.4185 32.1784L53.3205 23.2478C53.8021 22.7631 54.0726 22.1066 54.0726 21.4222C54.0726 20.7377 53.8021 20.0812 53.3205 19.5966ZM17.2756 14.8765C16.94 14.8765 16.612 14.7766 16.3329 14.5895C16.0539 14.4024 15.8364 14.1364 15.708 13.8253C15.5796 13.5141 15.546 13.1717 15.6114 12.8414C15.6769 12.5111 15.8385 12.2077 16.0758 11.9695C16.3131 11.7314 16.6155 11.5692 16.9446 11.5035C17.2738 11.4378 17.6149 11.4715 17.925 11.6004C18.235 11.7293 18.5 11.9475 18.6865 12.2276C18.8729 12.5076 18.9725 12.8368 18.9725 13.1736C18.9716 13.625 18.7926 14.0576 18.4746 14.3768C18.1565 14.696 17.7254 14.8757 17.2756 14.8765ZM36.8695 14.8765C36.5339 14.8765 36.2058 14.7766 35.9268 14.5895C35.6478 14.4024 35.4303 14.1364 35.3018 13.8253C35.1734 13.5141 35.1398 13.1717 35.2053 12.8414C35.2708 12.5111 35.4324 12.2077 35.6697 11.9695C35.907 11.7314 36.2093 11.5692 36.5385 11.5035C36.8676 11.4378 37.2088 11.4715 37.5188 11.6004C37.8289 11.7293 38.0939 11.9475 38.2804 12.2276C38.4668 12.5076 38.5663 12.8368 38.5663 13.1736C38.5663 13.6252 38.3875 14.0584 38.0693 14.3777C37.7511 14.6971 37.3195 14.8765 36.8695 14.8765Z'] },
     }
 
     /**
      * Brand detection order: the first rule that matches the model name (or its
      * id, when the name is a routing label) decides the mark. Model vendors come
      * before the platform that resells them, so "DeepSeek V4.1 · Trae CN" shows
-     * DeepSeek rather than Trae.
+     * DeepSeek rather than Trae. The supplied 商汤小浣熊 mark is the exception and
+     * leads: its models are listed as "MiniMax-M4 · 商汤小浣熊" (id raccoon/…).
      */
     const MODEL_LOGO_RULES = [
+      // 商汤小浣熊 models carry the platform suffix in their name (e.g.
+      // "MiniMax-M4 · 商汤小浣熊"); prefer the raccoon mark the user supplied.
+      ['xiaohuanxiong', /小浣熊|xiaohuanxiong|\braccoon\b/i],
       ['deepseek', /\bdeepseek\b|\bds\b/i],
       ['claude', /claude|anthropic/i],
       ['openai', /openai|chatgpt|\bgpt-|\bo[134][\s-]/i],
@@ -1266,14 +992,14 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
       return h('div', { ref: rootRef, style: { position: 'relative', minWidth: 0 } }, trigger, open || leaving ? h(Portal, null, popup) : null)
     }
 
-    /** Second plugin in the bundle: the model seat replacement. */
+    /** The client plugin for this package: the model seat replacement. */
     const ModelPickerPlugin = {
-      name: 'silicon-based-model-picker',
+      name: 'model-picker-silicon-based',
       inject: ['slots', 'locale', 'modelDirectories'],
       apply(pctx) {
         pctx.effect(
           () => pctx.locale.register(MODEL_NS, MODEL_DICTIONARIES),
-          'silicon-based-model-picker: dictionaries',
+          'model-picker-silicon-based: dictionaries',
         )
         pctx.slots.inject('conversation.input.model', () => pctx.slots.register({
           name: 'conversation.input.model',
@@ -1294,167 +1020,6 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
       },
     }
 
-    return {
-      inject: ['slots', 'locale', 'contextMenus', 'sessions'],
-      apply(ctx) {
-        ctx.effect(
-          () => ctx.locale.register(NS, DICTIONARIES),
-          'silicon-based: dictionaries',
-        )
-        const t = ctx.locale.bind(NS)
-        const pending = createPendingStore()
-
-        /** This window's Session list, or undefined while the Client still loads it. */
-        const sessionState = () => {
-          try {
-            return ctx.get('sessions')?.list?.getSnapshot?.()
-          } catch {
-            return undefined
-          }
-        }
-
-        /** Workspace registry snapshot; the delete flow needs it only to pick a successor. */
-        const workspaceState = () => {
-          try {
-            return ctx.get('workspaces')?.list?.getSnapshot?.()
-          } catch {
-            return undefined
-          }
-        }
-
-        /** Workspace owning one Session, when the registry knows it. */
-        const workspaceOf = (workspaces, sessionId) =>
-          workspaces?.items?.find(item => item.sessionIds.includes(sessionId))?.workspaceId
-
-        /** Whether this window's main view shows the Session right now. */
-        const shownHere = (row) => (row?.retainedBy?.mainView ?? 0) > 0
-
-        /**
-         * The Session to show after the deleted one: same Workspace first, then
-         * a started Session over a blank draft, then the most recently used.
-         * @param {string} sessionId - the Session about to disappear.
-         * @returns {string | undefined} the next main-view Session, when one exists.
-         */
-        const successorOf = (sessionId) => {
-          const sessions = sessionState()
-          if (sessions === undefined) return undefined
-          const workspaces = workspaceState()
-          const archived = new Set(workspaces?.archivedSessionIds ?? [])
-          const home = workspaceOf(workspaces, sessionId)
-          const candidates = (sessions.ids ?? [])
-            .filter(id => id !== sessionId && !archived.has(id))
-            .map(id => ({ id, row: sessions.byId?.[id] }))
-            // A subagent's own Session is not a conversation the main view should show.
-            .filter(candidate => candidate.row !== undefined && candidate.row.origin !== 'subagent')
-          if (candidates.length === 0) return undefined
-          const rank = (candidate) => [
-            workspaceOf(workspaces, candidate.id) === home ? 0 : 1,
-            candidate.row.blank === true ? 1 : 0,
-            -(candidate.row.updatedAt ?? 0),
-          ]
-          candidates.sort((left, right) => {
-            const a = rank(left)
-            const b = rank(right)
-            for (let index = 0; index < a.length; index += 1) {
-              if (a[index] !== b[index]) return a[index] - b[index]
-            }
-            return 0
-          })
-          return candidates[0].id
-        }
-
-        /**
-         * Move the main view off the Session before its files disappear. DSH
-         * keeps an opened Session live for the whole app run, so this is about
-         * the interface, not about closing the Session; with no successor a
-         * fresh Session in the same Workspace takes the view.
-         * @param {string} sessionId - the Session about to disappear.
-         */
-        const leaveMainView = (sessionId) => {
-          const workspace = ctx.get('uiWorkspace')
-          if (workspace === undefined) return
-          const successor = successorOf(sessionId)
-          if (successor !== undefined) workspace.openSession(successor)
-          else workspace.startSession()
-        }
-
-        /**
-         * Remove one Session: refuse early on work in flight, switch away when
-         * this window shows it, then post the removal to the Host.
-         * @param {string} sessionId - the Session to delete.
-         * @returns {Promise<object>} the Host's success payload.
-         */
-        const removeSession = async (sessionId) => {
-          const row = sessionState()?.byId?.[sessionId]
-          if (row?.running === true) throw new Error(t('errorRunning'))
-          if (shownHere(row)) {
-            try {
-              leaveMainView(sessionId)
-            } catch {
-              // Deleting is what the user asked for; a failed switch must not block it.
-            }
-          }
-          const response = await fetch(DELETE_ROUTE, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ sessionId }),
-          })
-          const payload = await response.json().catch(() => ({}))
-          if (!response.ok || payload.ok !== true) {
-            const refusal = REFUSALS[payload.code]
-            throw new Error(refusal === undefined ? (payload.error || `HTTP ${response.status}`) : t(refusal))
-          }
-          return payload
-        }
-
-        // The bundle's second plugin: replace the composer model seat.
-        ctx.plugin(ModelPickerPlugin)
-
-        ctx.slots.inject('contextMenu.icon', () =>
-          ctx.slots.register({ name: 'contextMenu.icon', key: `${NS}.trash` }, TrashIcon),
-        )
-
-        ctx.slots.inject('shell.overlay', () =>
-          ctx.slots.register({ name: 'shell.overlay', id: `${NS}-delete-dialog`, order: 90 }, function DeleteOverlay() {
-            const [request, setRequest] = React.useState(pending.get())
-            React.useEffect(() => {
-              setRequest(pending.get())
-              return pending.subscribe(() => setRequest(pending.get()))
-            }, [])
-            if (request === null) return null
-            return h(DeleteSessionDialog, {
-              request,
-              onSettle: pending.settle,
-              onDelete: removeSession,
-              // The Host removed files the Session list was built from, so ask
-              // it for the list again; a failure here must not undo the delete.
-              onDeleted: () => { void Promise.resolve(ctx.get('sessions')?.refresh?.()).catch(() => undefined) },
-              t,
-            })
-          }),
-        )
-
-        ctx.effect(() => ctx.contextMenus.register({
-          id: `${NS}.delete-session`,
-          target: 'session',
-          // The built-in Archive row uses order 600; this follows it.
-          order: 700,
-          observe: () => [ctx.locale],
-          resolve: (target) => [{
-            id: 'delete',
-            label: t('action'),
-            danger: true,
-            separatorBefore: true,
-            afterContent: true,
-            icon: { key: `${NS}.trash` },
-            failureLabel: t('failed'),
-            run: () => {
-              pending.request({ sessionId: target.sessionId, displayTitle: target.displayTitle })
-            },
-          }],
-        }), 'silicon-based: delete session menu')
-
-      },
-    }
+    return ModelPickerPlugin
   },
 })

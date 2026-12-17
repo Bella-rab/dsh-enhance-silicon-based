@@ -11,7 +11,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import { join } from 'node:path'
-import { apply, DELETE_SESSION_PATH } from '../plugins/delete-session/index.js'
+import { apply, DELETE_SESSION_PATH } from '../packages/delete-session-silicon-based/index.js'
 
 const failures = []
 const check = (name, condition, detail) => {
@@ -23,7 +23,7 @@ const LOG = 'session.v4.jsonl.zstd'
 
 /** One temp store shaped like `~/.dsh/sessions/<project>/<session-id>/`. */
 function createStore() {
-  const root = fs.mkdtempSync(join(os.tmpdir(), 'dsh-silicon-based-store-'))
+  const root = fs.mkdtempSync(join(os.tmpdir(), 'delete-session-silicon-based-store-'))
   const project = join(root, '--Users-me-project--')
   fs.mkdirSync(project, { recursive: true })
   const directories = new Map()

@@ -1,0 +1,51 @@
+{
+  "name": "delete-session-silicon-based",
+  "version": "1.0.0",
+  "description": "[硅基]删除会话：在 DSH 会话菜单中加入永久删除会话的确认入口，二次确认、不保留备份。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based.git",
+    "directory": "packages/delete-session-silicon-based"
+  },
+  "homepage": "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based#readme",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "silicon-based",
+    "delete-session"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

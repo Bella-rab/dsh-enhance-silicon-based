@@ -1,14 +1,12 @@
 /**
- * Host half of Better DSH.
+ * Host half of [硅基]删除会话 (delete-session-silicon-based).
  *
- * This package is one Loader row (`dsh-enhance-silicon-based`) and carries the
- * host half of the delete-session feature plus the package's single client
- * module (./client.js). A later feature becomes a subpath plugin under
- * plugins/<name>/ with its own row, while its UI still ships in client.js:
- * a subpath row never yields a client module, so the bare-name row above is
- * what loads the UI.
+ * This package is one Loader row (`delete-session-silicon-based`) and owns
+ * both its Host route (./index.js) and its browser UI (./client.js). The
+ * Loader row's enablement controls the whole feature: disabling it unloads
+ * both halves.
  *
- * DSH ships no delete-session API, so this bundle removes the on-disk session
+ * DSH ships no delete-session API, so this package removes the on-disk session
  * artifacts itself. It resolves the session through `sessionPersistence.stat`
  * to obtain the backend-owned location and then removes that session's own
  * directory (the log plus its lock).
@@ -25,14 +23,14 @@
  * Session, or an already-built search index, can disagree with the removal
  * until the profile recomposes.
  *
- * @module dsh-enhance-silicon-based
+ * @module delete-session-silicon-based
  */
 
 import { rm } from 'node:fs/promises'
 import { basename, dirname } from 'node:path'
 
 /** Absolute path of the route the Client posts one deletion to. */
-export const DELETE_SESSION_PATH = '/api/silicon-based.delete-session'
+export const DELETE_SESSION_PATH = '/api/delete-session-silicon-based'
 
 /**
  * Services this Host half needs. `connection` carries the exact Fetch route the
@@ -203,5 +201,5 @@ export function apply(ctx) {
         return json(status, { ok: false, code, error: message })
       }
     },
-  }), 'silicon-based: delete-session route')
+  }), 'delete-session-silicon-based: delete-session route')
 }

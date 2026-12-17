@@ -1,0 +1,52 @@
+{
+  "name": "composer-effects-silicon-based",
+  "version": "1.0.0",
+  "description": "[硅基]季节&节日氛围：为输入框添加落雪、星光、气泡或雨滴等可选季节装饰。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based.git",
+    "directory": "packages/composer-effects-silicon-based"
+  },
+  "homepage": "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based#readme",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "silicon-based",
+    "composer-effects",
+    "seasonal"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

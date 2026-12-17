@@ -1,7 +1,8 @@
 {
   "name": "dsh-enhance-silicon-based",
-  "version": "0.2.0",
-  "description": "Better DSH: a bundle of enhancement plugins for DeepSeek Harness. · 更好的 DSH - 硅基：DeepSeek Harness 的增强插件集合。",
+  "version": "1.0.0",
+  "private": true,
+  "description": "更好的 DSH - 硅基：三个可独立安装、独立启停的 DeepSeek Harness 界面增强插件。",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -9,51 +10,10 @@
   },
   "homepage": "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based#readme",
   "type": "module",
-  "main": "./index.js",
-  "exports": {
-    ".": "./index.js",
-    "./client": "./client.js",
-    "./locale/*.json": "./locale/*.json",
-    "./icon": "./assets/icon.svg",
-    "./plugins/*": "./plugins/*/index.js",
-    "./plugins/*/icon": "./plugins/*/icon.svg",
-    "./plugins/delete-session/locale/*.json": "./plugins/delete-session/locale/*.json",
-    "./plugins/model-picker/locale/*.json": "./plugins/model-picker/locale/*.json"
-  },
-  "files": [
-    "index.js",
-    "client.js",
-    "cordis.patch.yml",
-    "locale/*.json",
-    "assets",
-    "plugins",
-    "scripts",
-    "README.md",
-    "README.en.md"
+  "workspaces": [
+    "packages/*"
   ],
-  "keywords": [
-    "dsh",
-    "dsh-plugin",
-    "dsh-bundle",
-    "deepseek-harness",
-    "enhancement",
-    "更好的DSH"
-  ],
-  "engines": {
-    "dsh": "^0.3.0-rc.2"
-  },
-  "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    },
-    "client": {
-      "platform": "web",
-      "immediately": true,
-      "inject": [
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-model-selection"
-      ]
-    }
+  "scripts": {
+    "test": "node scripts/test-packages.mjs && node scripts/test-clients.mjs && node scripts/test-delete-session.mjs"
   }
 }
