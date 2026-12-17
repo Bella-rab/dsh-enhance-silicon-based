@@ -10,7 +10,7 @@
 **简体中文** · [English](./README.en.md)
 
 ![版本](https://img.shields.io/badge/version-1.1.1-4c6ef5?style=flat-square)
-![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.3-5f3dc4?style=flat-square)
+![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
 
@@ -54,6 +54,7 @@
 
 ## 兼容性
 
+- 已确认所有插件均可在 DSH 桌面版 `0.3.0-rc.4` 中加载。
 - 配置插件需要 DeepSeek Harness `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
 - 仅面向 DSH 的 Web 界面（包括桌面应用中的 Web 界面）。
 

@@ -10,7 +10,7 @@
 **English** · [简体中文](./README.md)
 
 ![Version](https://img.shields.io/badge/version-1.1.1-4c6ef5?style=flat-square)
-![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.3-5f3dc4?style=flat-square)
+![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
 
@@ -54,6 +54,7 @@ Permanently deletes local session logs. **This cannot be undone.**
 
 ## Compatibility
 
+- All plugins were verified to load in DSH Desktop `0.3.0-rc.4`.
 - Better DSH settings requires DeepSeek Harness `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
