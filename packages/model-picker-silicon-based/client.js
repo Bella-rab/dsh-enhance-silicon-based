@@ -12,7 +12,7 @@ window.__ModuleLoader__.load({
      * registering at a lower priority than the shipped selector: a `single`
      * slot renders only its lowest-priority occupant, so this shadows the
      * shipped menu without touching host code (the documented
-     * "shadows-shipped-ui" path). The panel is a centered overlay — search on
+     * "shadows-shipped-ui" path). The panel is an anchored overlay — search on
      * top, a provider rail on the left, the model list on the right, and a
      * thinking-effort slider at the bottom — reading the SAME shared
      * `modelDirectories` state as the /model popup, so a switch made here shows
@@ -53,14 +53,16 @@ window.__ModuleLoader__.load({
         noResults: 'No matching models.',
         reasoning: 'Effort',
         loading: 'Loading models…',
-        close: 'Close',
+        saving: 'Saving…',
+        retry: 'Retry',
+        providerFailure: 'Check these providers in Settings. The list refreshes when settings change.',
         failed: 'Could not change the model',
         inUse: 'This session is in use by another running DSH instance. Quit the others and try again.',
         select: 'Select model',
         providerAccount: 'DeepSeek Account',
         providerDefault: 'Default',
         all: 'All providers',
-        resize: 'Drag to resize the provider list',
+        resize: 'Drag or use the arrow keys to resize the provider list',
       },
       zh: {
         title: '选择模型',
@@ -69,14 +71,16 @@ window.__ModuleLoader__.load({
         noResults: '没有匹配的模型',
         reasoning: '思考强度',
         loading: '正在加载模型…',
-        close: '关闭',
+        saving: '正在保存…',
+        retry: '重试',
+        providerFailure: '请检查以下供应商的配置，修改设置后会自动刷新。',
         failed: '无法切换模型',
         inUse: '当前会话被其他正在运行的 DSH 占用，请退出其他实例后重试。',
         select: '请选择模型',
         providerAccount: 'DeepSeek 账号',
         providerDefault: '默认',
         all: '全部供应商',
-        resize: '拖动调整来源栏宽度',
+        resize: '拖动或用左右方向键调整供应商栏宽度',
       },
     }
 
@@ -236,9 +240,10 @@ window.__ModuleLoader__.load({
       ranked.sort((left, right) => right.score - left.score || left.index - right.index)
       return ranked.map((entry) => entry.model)
     }
-    function providerInitial(name) {
-      return (name || '?').trim().slice(0, 1).toUpperCase()
-    }
+
+    const sameModel = (selection, provider, model) => selection?.provider === provider && selection.model === model
+    const isSaving = (state) => state.pending !== null || state.status === 'selecting'
+    const isComposing = (event) => event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229
 
     function PickerCheckIcon() {
       return h(
@@ -416,7 +421,7 @@ window.__ModuleLoader__.load({
     // portal so unmounting removes it.
     const MP_CSS = `
 .lmp-trigger{anchor-name:var(--lmp-anchor)}
-.lmp-pop{box-sizing:border-box;position:fixed;position-anchor:var(--lmp-anchor);right:anchor(right);bottom:calc(anchor(top) + 8px);left:auto;top:auto;margin:0;z-index:1100;display:flex;flex-direction:column;width:min(520px,calc(100vw - 24px));height:min(384px,calc(100dvh - 96px));overflow:hidden;border:0;border-radius:var(--dsw-radius-panel,16px);background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);transform-origin:100% 100%;animation:lmp-in .18s cubic-bezier(.16,1,.3,1) both}
+.lmp-pop{box-sizing:border-box;position:fixed;position-anchor:var(--lmp-anchor);right:anchor(right,12px);bottom:calc(anchor(top,88px) + 8px);left:12px;top:max(12px,var(--dsh-frame-overlay-top,12px));align-self:safe end;justify-self:safe end;margin:0;z-index:1100;display:flex;flex-direction:column;width:min(520px,calc(100vw - 24px));height:min(384px,calc(100dvh - 96px));overflow:hidden;border:0;border-radius:var(--dsw-radius-panel,16px);background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);transform-origin:100% 100%;animation:lmp-in .18s cubic-bezier(.16,1,.3,1) both}
 .lmp-pop[data-leaving]{animation:lmp-out .14s cubic-bezier(.4,0,1,1) both;pointer-events:none}
 @keyframes lmp-in{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes lmp-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(4px) scale(.98)}}
@@ -425,12 +430,14 @@ window.__ModuleLoader__.load({
 .lmp-search-icon svg{width:15px;height:15px;display:block}
 .lmp-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;color:inherit;font-size:14px;line-height:20px}
 .lmp-body{display:flex;flex:1 1 auto;min-height:0;overflow:hidden}
-.lmp-rail{display:flex;flex-direction:column;gap:2px;padding:8px;overflow-y:auto}
-.lmp-pnav{box-sizing:border-box;display:block;width:100%;padding:7px 10px;border:none;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:18px;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmp-rail{box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:8px;min-width:0;overflow-y:auto}
+.lmp-pnav{flex:none;box-sizing:border-box;display:block;width:100%;padding:7px 10px;border:none;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:18px;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lmp-pnav:hover{background:var(--dsw-alias-bg-layer-2)}
 .lmp-pnav[data-active]{background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-primary);font-weight:600}
 .lmp-resizer{flex:0 0 5px;width:5px;cursor:col-resize;border-left:1px solid var(--dsw-alias-border-l1);background:transparent;touch-action:none}
+.lmp-resizer[aria-disabled=true]{cursor:default}
 .lmp-resizer:hover{background:var(--dsw-alias-bg-layer-2);border-left-color:var(--dsw-alias-border-l2)}
+.lmp-resizer:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px}
 .lmp-list{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:8px}
 .lmp-group{padding:12px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary)}
 .lmp-row{box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:none;border-radius:9px;background:transparent;color:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer;transition:background .12s ease}
@@ -438,13 +445,19 @@ window.__ModuleLoader__.load({
 .lmp-row:active{background:var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2))}
 .lmp-row[data-sel]{background:var(--dsw-alias-bg-module-platform)}
 .lmp-row[data-sel]:hover{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2))}
+.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight],.lmp-effort-bar:has(:focus-visible){outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px}
+.lmp-row:disabled{cursor:default;opacity:.6}
+.lmp-saving{font-size:12px;color:var(--dsw-alias-label-secondary)}
 .lmp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lmp-logo{flex:0 0 16px;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:-3px;color:var(--dsw-alias-label-secondary);opacity:.92}
 .lmp-logo svg{width:100%;height:100%;display:block}
 .lmp-logo[data-generic]{color:var(--dsw-alias-label-tertiary)}
 .lmp-check{flex:0 0 auto;display:flex;color:var(--dsw-alias-brand-primary)}
 .lmp-status{padding:14px 12px;font-size:13px;color:var(--dsw-alias-label-tertiary)}
-.lmp-error{margin:8px;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-interactive-bg-hover-danger,rgba(0,0,0,.06));color:var(--dsw-alias-state-error-primary);font-size:12px;line-height:18px}
+.lmp-error{margin:4px 8px;padding:6px 10px;max-height:64px;overflow:auto;overflow-wrap:anywhere;border-radius:8px;background:var(--dsw-alias-interactive-bg-hover-danger,rgba(0,0,0,.06));color:var(--dsw-alias-state-error-primary);font-size:12px;line-height:18px}
+.lmp-error button{margin-left:8px;border:none;background:none;color:inherit;text-decoration:underline;cursor:pointer}
+@media (pointer:coarse){.lmp-search input{font-size:16px}}
+@media (max-width:420px){.lmp-rail,.lmp-list{padding:4px}.lmp-pnav,.lmp-row,.lmp-group{padding-inline:6px}.lmp-row{gap:6px}}
 .lmp-effort{--lmp-green:#1c8b3c;--lmp-teal:#009a9f;--lmp-blue:#0087f6;--lmp-thumb:#fff;--lmp-track:rgb(237,240,244);display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;border-top:1px solid var(--dsw-alias-border-l1)}
 body[data-ds-dark-theme] .lmp-effort{--lmp-track:rgb(53,54,56);--lmp-thumb:#fff}
 .lmp-effort-head{display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -478,13 +491,13 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
     // Trigger chip (kept inline: it must sit inside the composer's measured row).
     const mpTrigger = {
       display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0, maxWidth: '360px', height: '28px',
-      padding: '0 6px 0 8px', border: 'none', borderRadius: 'var(--dsw-radius-sm)', outline: 'none',
+      padding: '0 6px 0 8px', border: 'none', borderRadius: 'var(--dsw-radius-sm)',
       background: 'transparent', color: 'var(--dsw-alias-label-secondary)', fontSize: '13px', lineHeight: '20px',
       fontWeight: 400, cursor: 'pointer',
     }
-    const mpTriggerLabel = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+    const mpTriggerLabel = { display: 'var(--dsh-composer-model-text-display, block)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
     const mpTriggerEffort = {
-      flexShrink: 1000, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+      ...mpTriggerLabel, flexShrink: 1000,
       color: 'var(--dsw-alias-label-caption)',
     }
 
@@ -492,8 +505,10 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
      * The replacement model seat. The trigger shows the current model and
      * effort; the panel is a searchable two-pane overlay with an effort slider.
      */
-    function ModelPicker({ locked, directory, load, select, t, useDocumentPortal }) {
+    function ModelPicker({ locked, directory, load, select, t, useDocumentPortal, useDocumentViewport, useMobile }) {
       const Portal = useDocumentPortal()
+      const viewport = useDocumentViewport()
+      const mobile = useMobile()
       const state = React.useSyncExternalStore(
         (listener) => directory.subscribe(listener),
         () => directory.getSnapshot(),
@@ -503,87 +518,78 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
       // the half-transparent state between the close request and unmount.
       const [leaving, setLeaving] = React.useState(false)
       const closeTimer = React.useRef(null)
-      const [railSel, setRailSel] = React.useState('all')
+      const [railSel, setRailSel] = React.useState(null)
       const [query, setQuery] = React.useState('')
+      const [highlight, setHighlight] = React.useState(null)
       const [error, setError] = React.useState(null)
       const [railW, setRailW] = React.useState(readRailWidth)
+      const resize = React.useRef(null)
       // Effort drags preview a fractional position so the thumb follows the
-      // pointer freely; releasing snaps to the nearest level and sends one
-      // selection (each select re-saves the default and refreshes the catalog).
+      // pointer freely; releasing snaps to the nearest level and saves once.
       const [draftPos, setDraftPos] = React.useState(null)
       const [dragging, setDragging] = React.useState(false)
       const draftValue = React.useRef(null)
-      const commitTimer = React.useRef(null)
-      // One gesture settles once: pointerup and lostpointercapture both fire for
-      // the same release, and a second commit would be a wasted Host round trip.
-      const gestureSettled = React.useRef(true)
+      const [queuedEffort, setQueuedEffort] = React.useState(null)
+      const triggerRef = React.useRef(null)
       const searchRef = React.useRef(null)
+      const highlightedRef = React.useRef(null)
       const rootRef = React.useRef(null)
       const popRef = React.useRef(null)
-      const anchorName = '--lmp-' + String(React.useId ? React.useId() : Math.random().toString(36).slice(2)).replace(/[^\w-]/g, '')
+      const anchorName = '--lmp-' + React.useId().replace(/[^\w-]/g, '')
 
+      const accountName = t('providerAccount')
       const groups = React.useMemo(
-        () => orderedGroups(state.groups || []).map((group) => ({
+        () => orderedGroups(state.groups).filter(group => group.models.length > 0).map((group) => ({
           ...group,
-          displayName: group.id === 'deepseek-account' ? t('providerAccount') : group.name,
+          displayName: group.id === 'deepseek-account' ? accountName : group.name,
         })),
-        [state.groups, t],
+        [state.groups, accountName],
       )
       const current = state.current
       const pending = state.pending
-      const busy = pending !== null || state.status === 'selecting'
-      // Changing only the effort keeps the same provider/model, so the model
-      // rows must stay usable instead of dimming for the round trip.
-      const switchingModel = pending !== null && current !== null
-        && (pending.provider !== current.provider || pending.model !== current.model)
-      const rowsBusy = switchingModel
+      const busy = isSaving(state)
+      const switchingModel = busy && (!current || !sameModel(pending, current.provider, current.model))
+      const rowsBusy = locked || busy || !open
       const currentGroup = current === null ? undefined : groups.find((group) => group.id === current.provider)
       const currentModel = currentGroup && current !== null
         ? currentGroup.models.find((model) => model.id === current.model)
         : undefined
-      const activeRail = railSel === 'all' || groups.some((group) => group.id === railSel) ? railSel : 'all'
-      const searching = query.trim() !== ''
+      const activeRail = groups.some(group => group.id === railSel) ? railSel : null
       const visibleGroups = React.useMemo(() => {
-        if (searching) {
-          return groups
-            .map((group) => ({ ...group, models: rankModels(group.models, query) }))
-            .filter((group) => group.models.length > 0)
-        }
-        if (activeRail === 'all') return groups
-        return groups.filter((group) => group.id === activeRail)
-      }, [groups, searching, query, activeRail])
-      const totalModels = groups.reduce((count, group) => count + group.models.length, 0)
-      const showHeadings = (searching || activeRail === 'all') && groups.length > 1
+        const scoped = activeRail === null ? groups : groups.filter(group => group.id === activeRail)
+        if (!query.trim()) return scoped
+        return scoped.map(group => ({ ...group, models: rankModels(group.models, query) }))
+          .filter(group => group.models.length > 0)
+      }, [groups, query, activeRail])
+      const choices = React.useMemo(() => visibleGroups.flatMap(group =>
+        group.models.map(model => ({ group, model }))), [visibleGroups])
+      const selectedIndex = choices.findIndex(({ group, model }) => sameModel(current, group.id, model.id))
+      const activeIndex = Math.min(highlight ?? Math.max(0, selectedIndex), choices.length - 1)
+      const showHeadings = activeRail === null && groups.length > 1
       // A catalog refresh keeps the last good groups; only the very first load
       // has nothing to show, so only then may the list paint a loading row.
       const initialLoading = state.status === 'loading' && groups.length === 0
 
-      // Reasoning effort: fall back to the provider default / first level so a
-      // model that advertises efforts always shows a name, never an empty pill.
-      const reasoning = currentModel ? currentModel.reasoning : undefined
-      const efforts = reasoning && reasoning.efforts ? reasoning.efforts : []
-      let effortIndex = 0
-      let effortName = ''
-      if (efforts.length > 0) {
-        const wanted = current && current.reasoningEffort !== undefined
-          ? current.reasoningEffort
-          : (reasoning && reasoning.defaultEffort !== undefined ? reasoning.defaultEffort : undefined)
-        if (wanted === undefined) {
-          effortIndex = 0
-          effortName = t('providerDefault')
-        } else {
-          const found = efforts.findIndex((level) => level.id === wanted)
-          effortIndex = found < 0 ? 0 : found
-          effortName = efforts[effortIndex] ? (efforts[effortIndex].name || String(wanted)) : String(wanted)
-        }
-      } else if (state.retainedEffort) {
-        effortName = state.retainedEffort
-      }
+      // Without an advertised default, omitting reasoningEffort is a distinct
+      // choice. It must not share the first real level's slider position.
+      const reasoning = currentModel?.reasoning
+      const levels = reasoning?.efforts ?? []
+      const efforts = levels.length && reasoning.defaultEffort === undefined
+        ? [{ id: undefined, name: t('providerDefault') }, ...levels] : levels
+      const activeEffort = current?.reasoningEffort ?? reasoning?.defaultEffort
+      const savedLevel = efforts.find(level => level.id === activeEffort)
+      const effortName = currentModel ? savedLevel?.name || activeEffort || state.retainedEffort : undefined
+      const effortKey = JSON.stringify([current?.provider, current?.model, reasoning?.defaultEffort, ...levels.map(level => level.id)])
+      const effortLocked = locked || switchingModel
+      const savingEffort = busy && !switchingModel
+      const displayedEffort = savingEffort ? pending.reasoningEffort ?? reasoning?.defaultEffort : activeEffort
+      const effortIndex = Math.max(0, efforts.findIndex(level => level.id === displayedEffort))
       const effortMax = Math.max(0, efforts.length - 1)
-      const shownPos = draftPos === null ? effortIndex : Math.max(0, Math.min(draftPos, effortMax))
+      const queued = queuedEffort?.key === effortKey ? queuedEffort : null
+      const shownPos = Math.min(draftPos ?? queued?.index ?? effortIndex, effortMax)
       const nearestIndex = Math.max(0, Math.min(effortMax, Math.round(shownPos)))
       const shownLevel = efforts[nearestIndex]
-      const shownName = draftPos !== null && shownLevel !== undefined
+      const shownName = (draftPos !== null || queued || savingEffort) && shownLevel !== undefined
         ? (shownLevel.name || String(shownLevel.id))
         : effortName
       // The top level's gradient/particles appear only when the thumb actually
@@ -598,24 +604,13 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
         ? '0px'
         : `calc(var(--lmp-inset) + (100% - 2 * var(--lmp-inset)) * ${fillFrac})`
 
-      React.useEffect(() => {
-        if (!open) return undefined
-        load()
-        const onKey = (event) => {
-          if (event.key === 'Escape') { event.preventDefault(); setPanel(false) }
-        }
-        document.addEventListener('keydown', onKey)
-        return () => document.removeEventListener('keydown', onKey)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, [open])
+      React.useLayoutEffect(() => {
+        if (open && !mobile) searchRef.current?.focus()
+      }, [open, mobile])
 
-      React.useEffect(() => {
-        if (!open) return undefined
-        const timer = setTimeout(() => {
-          if (searchRef.current !== null) searchRef.current.focus()
-        }, 0)
-        return () => clearTimeout(timer)
-      }, [open])
+      React.useLayoutEffect(() => {
+        if (open) highlightedRef.current?.scrollIntoView({ block: 'nearest' })
+      }, [open, activeIndex, choices])
 
       React.useEffect(() => {
         if (!open) return undefined
@@ -625,15 +620,25 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
           if (popRef.current && popRef.current.contains(target)) return
           setPanel(false)
         }
+        const onKey = (event) => {
+          if (event.key !== 'Escape' || isComposing(event) || event.defaultPrevented) return
+          event.preventDefault()
+          setPanel(false)
+          triggerRef.current?.focus()
+        }
+        document.addEventListener('keydown', onKey)
         document.addEventListener('pointerdown', onPointerDown)
-        return () => document.removeEventListener('pointerdown', onPointerDown)
+        return () => {
+          document.removeEventListener('keydown', onKey)
+          document.removeEventListener('pointerdown', onPointerDown)
+        }
       }, [open])
 
       // Another DSH window may change the same preference: follow its value.
       React.useEffect(() => {
         const onStorage = (event) => {
           if (event.key !== RAIL_WIDTH_KEY) return
-          const next = Number(event.newValue)
+          const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue)
           if (Number.isFinite(next)) setRailW(clampRailWidth(next))
         }
         window.addEventListener('storage', onStorage)
@@ -641,7 +646,6 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
       }, [])
 
       React.useEffect(() => () => {
-        if (commitTimer.current !== null) clearTimeout(commitTimer.current)
         if (closeTimer.current !== null) clearTimeout(closeTimer.current)
       }, [])
 
@@ -651,20 +655,26 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
        * @param next - whether the panel should end up open.
        */
       const setPanel = (next) => {
+        if (next === open || (next && locked)) return
         if (closeTimer.current !== null) {
           clearTimeout(closeTimer.current)
           closeTimer.current = null
         }
         if (next) {
+          setRailSel(null)
+          setQuery('')
+          setHighlight(null)
+          setError(null)
+          load()
           setLeaving(false)
           setOpen(true)
           return
         }
-        if (!open) return
+        cancelEffort()
+        setOpen(false)
         setLeaving(true)
         closeTimer.current = setTimeout(() => {
           closeTimer.current = null
-          setOpen(false)
           setLeaving(false)
         }, 140)
       }
@@ -674,150 +684,145 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
         const message = reason && reason.message !== undefined ? reason.message : String(reason)
         setError(`${t('failed')}: ${message}`)
       }
-      const submit = (selection) => {
+      const submit = async (provider, model, effort) => {
+        // The shared directory publishes pending synchronously. Check the live
+        // snapshot too, since two events may arrive before React renders again.
+        if (locked || isSaving(directory.getSnapshot())) return
         setError(null)
-        return Promise.resolve(select(selection))
-          .then((result) => { if (result !== undefined && result.ok === false) fail(result.error) })
-          .catch(fail)
+        try {
+          const result = await select({ provider, model, ...(effort === undefined ? {} : { reasoningEffort: effort }) })
+          if (result?.ok === false) fail(result.error)
+        } catch (reason) {
+          fail(reason)
+        }
       }
-      const chooseModel = (group, model) => {
-        if (busy) return
-        if (current !== null && current.provider === group.id && current.model === model.id) { setPanel(false); return }
-        const effort = model.reasoning && model.reasoning.defaultEffort
-        submit({ provider: group.id, model: model.id, ...(effort === undefined ? {} : { reasoningEffort: effort }) })
+      const chooseModel = (index) => {
+        if (rowsBusy || isSaving(directory.getSnapshot())) return
+        const { group, model } = choices[index]
+        if (sameModel(current, group.id, model.id)) {
+          setPanel(false)
+          triggerRef.current?.focus()
+          return
+        }
+        if (!mobile) searchRef.current?.focus()
+        setHighlight(index)
+        void submit(group.id, model.id, model.reasoning?.defaultEffort)
       }
-      const chooseEffort = (effortId) => {
-        if (busy || current === null) return
-        submit({ provider: current.provider, model: current.model, ...(effortId === undefined ? {} : { reasoningEffort: effortId }) })
-      }
+
       /** Follow the pointer with a fractional level position, without submitting. */
       const previewEffort = (position) => {
-        if (current === null) return
-        if (commitTimer.current !== null) {
-          clearTimeout(commitTimer.current)
-          commitTimer.current = null
-        }
-        gestureSettled.current = false
+        if (effortLocked || !open || current === null) return
         const clamped = Math.max(0, Math.min(effortMax, position))
         draftValue.current = clamped
         setDraftPos(clamped)
       }
-      /** Snap the thumb to the nearest level and send that one selection. */
-      const snapEffort = () => {
-        if (gestureSettled.current) return
-        if (draftValue.current === null) return
-        gestureSettled.current = true
-        if (commitTimer.current !== null) {
-          clearTimeout(commitTimer.current)
-          commitTimer.current = null
-        }
-        const index = Math.max(0, Math.min(effortMax, Math.round(draftValue.current)))
-        draftValue.current = index
-        setDraftPos(index)
-        commitEffort(index)
-      }
-      /** Drop an in-flight drag and return to the saved level. */
       const cancelEffort = () => {
         draftValue.current = null
         setDraftPos(null)
+        setDragging(false)
       }
-      /** Send one effort level to the Host. */
+      // pointerup, lostpointercapture and blur can settle the same gesture.
+      const snapEffort = () => {
+        const value = draftValue.current
+        cancelEffort()
+        if (value !== null) commitEffort(Math.round(value))
+      }
       const commitEffort = (index) => {
-        const level = index === null ? undefined : efforts[index]
-        if (level === undefined || current === null) {
-          draftValue.current = null
-          setDraftPos(null)
-          return
-        }
-        const activeEffort = current.reasoningEffort !== undefined
-          ? current.reasoningEffort
-          : (reasoning && reasoning.defaultEffort)
-        if (level.id === activeEffort) {
-          draftValue.current = null
-          setDraftPos(null)
-          return
-        }
-        if (busy) {
-          // A previous selection is still settling; retry with the latest drag
-          // value instead of dropping the gesture or snapping the thumb back.
-          if (commitTimer.current === null) {
-            commitTimer.current = setTimeout(() => {
-              commitTimer.current = null
-              commitEffort(draftValue.current)
-            }, 160)
-          }
-          return
-        }
-        const selection = { provider: current.provider, model: current.model, reasoningEffort: level.id }
-        Promise.resolve(submit(selection)).finally(() => {
-          if (draftValue.current === index) {
-            draftValue.current = null
-            setDraftPos(null)
-          }
-        })
+        if (!open || effortLocked || !efforts[index]) return
+        const effort = efforts[index].id
+        setQueuedEffort(effort === displayedEffort ? null : { key: effortKey, index, effort, waiting: busy })
       }
 
-      const startRailResize = (event) => {
+      // A new route or effort scale invalidates every old drag, including
+      // changes from /model. Never reuse an index against a different scale.
+      React.useLayoutEffect(() => {
+        cancelEffort()
+        setQueuedEffort(null)
+      }, [effortKey, effortLocked])
+
+      // Coalesce rapid steps while the same model is saving. The directory
+      // subscription wakes this up when pending clears; no retry timer.
+      React.useEffect(() => {
+        if (!queued || effortLocked || busy || !current) return
+        setQueuedEffort(null)
+        const live = directory.getSnapshot()
+        if (!sameModel(live.current, current.provider, current.model) || (queued.waiting && live.status === 'error')) return
+        void submit(current.provider, current.model, queued.effort)
+      }, [queued, busy, effortLocked, directory, current])
+
+      const onSearchKey = (event) => {
+        if (isComposing(event)) { event.stopPropagation(); return }
+        if (event.altKey || event.ctrlKey || event.metaKey) return
+        if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return
         event.preventDefault()
-        const startX = event.clientX
-        const startW = railW
-        let last = startW
-        const move = (ev) => {
-          const next = clampRailWidth(startW + ev.clientX - startX)
-          last = next
-          setRailW(next)
-        }
-        const up = () => {
-          window.removeEventListener('pointermove', move)
-          window.removeEventListener('pointerup', up)
-          window.removeEventListener('pointercancel', up)
-          writeRailWidth(last)
-        }
-        window.addEventListener('pointermove', move)
-        window.addEventListener('pointerup', up)
-        window.addEventListener('pointercancel', up)
+        event.stopPropagation()
+        if (activeIndex < 0 || rowsBusy) return
+        if (event.key === 'Enter') { chooseModel(activeIndex); return }
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        setHighlight((activeIndex + step + choices.length) % choices.length)
+      }
+
+      const chooseRail = (provider) => {
+        setRailSel(provider)
+        setHighlight(null)
+        if (!mobile) searchRef.current?.focus()
       }
 
       const triggerModel = currentModel
         ? currentModel.name
         : (state.status === 'loading' ? t('loading') : t('select'))
+      const triggerTitle = [currentModel && currentGroup.displayName, triggerModel, effortName].filter(Boolean).join(' · ')
       const trigger = h(
         'button',
         {
           type: 'button',
+          ref: triggerRef,
           style: { ...mpTrigger, '--lmp-anchor': anchorName },
           className: 'lmp-trigger',
           disabled: locked,
           'aria-haspopup': 'dialog',
           'aria-expanded': open,
-          title: effortName ? `${triggerModel} · ${effortName}` : triggerModel,
-          // Clicking while the exit animation runs reopens instead of
-          // restarting the close, so a fast second click is never a no-op.
-          onClick: () => setPanel(leaving ? true : !open),
+          'aria-label': triggerTitle,
+          'aria-busy': busy,
+          title: triggerTitle,
+          onClick: () => setPanel(!open),
         },
+        h('span', { style: { display: 'var(--dsh-composer-model-icon-display, none)', width: 16, height: 16 } }, h(PlaceholderLogo)),
         h('span', { style: mpTriggerLabel }, triggerModel),
         effortName ? h('span', { style: mpTriggerEffort }, `· ${effortName}`) : null,
         h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true, style: { flex: '0 0 auto', color: 'var(--dsw-alias-label-caption)' } },
           h('path', { d: 'M4 6l4 4 4-4', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' })),
       )
 
+      const root = { ref: rootRef, style: { position: 'relative', minWidth: 0 } }
+      if (!open && !leaving) return h('div', root, trigger)
+
       const rows = []
+      let rowIndex = 0
       for (const group of visibleGroups) {
-        if (showHeadings) rows.push(h('div', { key: `g:${group.id}`, className: 'lmp-group' }, group.displayName))
+        if (showHeadings) rows.push(h('div', { key: `g:${group.id}`, role: 'presentation', className: 'lmp-group' }, group.displayName))
         for (const model of group.models) {
-          const selected = current !== null && current.provider === group.id && current.model === model.id
+          const index = rowIndex++
+          const selected = index === selectedIndex
+          const label = `${group.displayName} · ${model.name}`
           rows.push(h(
             'button',
             {
-              key: `${group.id}/${model.id}`,
+              key: JSON.stringify([group.id, model.id]),
+              id: `${anchorName}-row-${index}`,
+              ref: index === activeIndex ? highlightedRef : null,
               type: 'button',
-              role: 'menuitemradio',
-              'aria-checked': selected ? 'true' : 'false',
+              role: 'option',
+              tabIndex: -1,
+              'aria-selected': selected,
+              'aria-label': label,
               disabled: rowsBusy,
-              title: model.name,
+              title: model.id === model.name ? label : `${label} · ${model.id}`,
               className: 'lmp-row',
               'data-sel': selected ? '' : undefined,
-              onClick: () => chooseModel(group, model),
+              'data-highlight': index === activeIndex && (highlight !== null || !selected) ? '' : undefined,
+              onMouseDown: event => event.preventDefault(),
+              onClick: () => chooseModel(index),
             },
             h(ModelLogo, { key: 'logo', model }),
             h('span', { className: 'lmp-name' }, model.name),
@@ -826,42 +831,82 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
         }
       }
 
+      const problem = error ?? state.error
+      const failures = activeRail === null ? state.failures : []
+      const showEmpty = !initialLoading && !problem && (!failures.length || groups.length) && !choices.length
+      // Keep the stored preference intact when the layout viewport narrows.
+      // The separator announces the same effective bounds that it enforces.
+      const panelWidth = Math.max(0, Math.min(520, viewport.width - 24))
+      const railMax = Math.round(Math.max(panelWidth * 0.35, panelWidth - 160))
+      const railMin = Math.min(RAIL_WIDTH_MIN, railMax)
+      const railWidth = Math.min(railW, railMax)
+      const canResize = railMin < railMax
+      const boundWidth = width => Math.max(railMin, Math.min(railMax, width))
+      const providerButton = (id, label) => h('button', {
+        key: JSON.stringify(id), type: 'button', className: 'lmp-pnav', title: label,
+        'aria-pressed': activeRail === id,
+        'data-active': activeRail === id ? '' : undefined,
+        onClick: () => chooseRail(id),
+      }, label)
+
       const body = h(
         'div',
         { className: 'lmp-body' },
         h(
           'div',
-          { className: 'lmp-rail', role: 'tablist', 'aria-label': t('title'), style: { flex: `0 0 ${railW}px`, width: railW } },
-          h('button', {
-            type: 'button', role: 'tab', className: 'lmp-pnav', title: t('all'),
-            'aria-selected': activeRail === 'all' ? 'true' : 'false',
-            'data-active': activeRail === 'all' ? '' : undefined,
-            onClick: () => { setRailSel('all'); setQuery('') },
-          }, t('all')),
-          groups.map((group) => h('button', {
-            key: group.id, type: 'button', role: 'tab', className: 'lmp-pnav', title: group.displayName,
-            'aria-selected': group.id === activeRail ? 'true' : 'false',
-            'data-active': group.id === activeRail ? '' : undefined,
-            onClick: () => { setRailSel(group.id); setQuery('') },
-          }, group.displayName)),
+          { className: 'lmp-rail', id: `${anchorName}-rail`, role: 'group', 'aria-label': t('all'), style: { flex: `0 0 ${railWidth}px` } },
+          providerButton(null, t('all')),
+          groups.map(group => providerButton(group.id, group.displayName)),
         ),
         h('div', {
           className: 'lmp-resizer', role: 'separator', 'aria-orientation': 'vertical',
           'aria-label': t('resize'), title: t('resize'),
-          onPointerDown: startRailResize,
+          tabIndex: canResize ? 0 : -1, 'aria-controls': `${anchorName}-rail`, 'aria-disabled': !canResize,
+          'aria-valuemin': railMin, 'aria-valuemax': railMax, 'aria-valuenow': railWidth,
+          onKeyDown: event => {
+            if (!canResize || isComposing(event)) return
+            let next = railWidth
+            if (event.key === 'ArrowLeft') next -= 10
+            else if (event.key === 'ArrowRight') next += 10
+            else if (event.key === 'Home') next = railMin
+            else if (event.key === 'End') next = railMax
+            else return
+            event.preventDefault()
+            event.stopPropagation()
+            next = boundWidth(next)
+            if (next === railWidth) return
+            setRailW(next)
+            writeRailWidth(next)
+          },
+          onPointerDown: event => {
+            if (!canResize || event.button !== 0) return
+            event.preventDefault()
+            event.currentTarget.setPointerCapture(event.pointerId)
+            resize.current = { pointerId: event.pointerId, x: event.clientX, width: railWidth }
+          },
+          onPointerMove: event => {
+            const drag = resize.current
+            if (drag?.pointerId !== event.pointerId) return
+            drag.last = boundWidth(drag.width + event.clientX - drag.x)
+            setRailW(drag.last)
+          },
+          onLostPointerCapture: event => {
+            const drag = resize.current
+            if (drag?.pointerId !== event.pointerId) return
+            resize.current = null
+            if (drag.last !== undefined) writeRailWidth(drag.last)
+          },
         }),
         h(
           'div',
-          { className: 'lmp-list' },
-          initialLoading ? h('div', { className: 'lmp-status' }, t('loading')) : null,
-          error === null ? null : h('div', { className: 'lmp-error', role: 'alert' }, error),
-          totalModels === 0 && !initialLoading ? h('div', { className: 'lmp-status' }, t('empty')) : null,
-          totalModels > 0 && visibleGroups.length === 0 ? h('div', { className: 'lmp-status' }, t('noResults')) : null,
+          { className: 'lmp-list', id: `${anchorName}-models`, role: 'listbox', 'aria-label': t('title') },
+          initialLoading ? h('div', { className: 'lmp-status', role: 'status' }, t('loading')) : null,
+          showEmpty ? h('div', { className: 'lmp-status', role: 'status' }, t(groups.length ? 'noResults' : 'empty')) : null,
           ...rows,
         ),
       )
 
-      const footer = efforts.length > 0
+      const footer = efforts.length > 0 && selectedIndex >= 0
         ? h(
           'div',
           { className: 'lmp-effort' },
@@ -911,9 +956,10 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
               : null,
             h('div', { className: 'lmp-effort-thumb' }),
             h('input', {
+              key: effortKey,
               className: 'lmp-effort-input',
               type: 'range', min: 0, max: effortMax, step: 0.01, value: shownPos,
-              disabled: locked,
+              disabled: !open || effortLocked || effortMax === 0,
               'aria-label': t('reasoning'),
               'aria-valuetext': shownName || t('providerDefault'),
               onChange: (event) => previewEffort(Number(event.target.value)),
@@ -922,43 +968,26 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
               // same 17px inset the fill and dots use), so the knob tracks the
               // cursor exactly and a release outside the bar still settles.
               onPointerDown: (event) => {
+                if (effortLocked || !open || event.button !== 0) return
                 const target = event?.currentTarget
                 if (target?.setPointerCapture !== undefined) target.setPointerCapture(event.pointerId)
                 setDragging(true)
               },
-              onPointerUp: () => {
-                setDragging(false)
-                snapEffort()
-              },
-              onLostPointerCapture: () => {
-                setDragging(false)
-                snapEffort()
-              },
-              onPointerCancel: () => {
-                setDragging(false)
-                cancelEffort()
-              },
-              onBlur: () => {
-                if (draftValue.current !== null) {
-                  setDragging(false)
-                  snapEffort()
-                }
-              },
+              onPointerUp: snapEffort,
+              onLostPointerCapture: snapEffort,
+              onPointerCancel: cancelEffort,
+              onBlur: snapEffort,
               onKeyDown: (event) => {
                 const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']
-                if (!keys.includes(event.key)) return
+                if (!keys.includes(event.key) || isComposing(event)) return
                 event.preventDefault()
-                const base = draftValue.current === null ? effortIndex : Math.round(draftValue.current)
-                let next = base
+                event.stopPropagation()
+                let next = nearestIndex
                 if (event.key === 'ArrowLeft' || event.key === 'ArrowDown' || event.key === 'PageDown') next -= 1
                 else if (event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'PageUp') next += 1
                 else if (event.key === 'Home') next = 0
                 else if (event.key === 'End') next = effortMax
-                draftValue.current = Math.max(0, Math.min(effortMax, next))
-                gestureSettled.current = false
-                setDraftPos(draftValue.current)
-                commitEffort(draftValue.current)
-                gestureSettled.current = true
+                commitEffort(Math.max(0, Math.min(effortMax, next)))
               },
             }),
           ),
@@ -972,7 +1001,12 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
           className: 'lmp-pop',
           role: 'dialog',
           'aria-label': t('title'),
+          inert: leaving || undefined,
           'data-leaving': leaving ? '' : undefined,
+          onBlur: event => {
+            const next = event.relatedTarget
+            if (next && !popRef.current?.contains(next) && !rootRef.current?.contains(next)) setPanel(false)
+          },
           style: { '--lmp-anchor': anchorName },
         },
         h('style', { key: 'lmp-css' }, MP_CSS),
@@ -982,20 +1016,31 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
           h('span', { className: 'lmp-search-icon', 'aria-hidden': 'true' }, h(PickerSearchIcon)),
           h('input', {
             ref: searchRef, type: 'text', placeholder: t('search'), value: query, 'aria-label': t('search'),
-            onChange: (event) => setQuery(event.target.value),
+            role: 'combobox', 'aria-expanded': open, 'aria-autocomplete': 'list',
+            'aria-controls': `${anchorName}-models`,
+            'aria-activedescendant': activeIndex >= 0 ? `${anchorName}-row-${activeIndex}` : undefined,
+            onChange: event => { setQuery(event.target.value); setHighlight(0) },
+            onKeyDown: onSearchKey,
           }),
+          busy ? h('span', { className: 'lmp-saving', role: 'status' }, t('saving')) : null,
         ),
+        problem ? h('div', { className: 'lmp-error', role: 'alert' }, problem,
+          error === null ? h('button', { type: 'button', onClick: load }, t('retry')) : null) : null,
+        // A partial catalog is cached as ready. load() cannot retry it until
+        // the Host invalidates that cache, e.g. after a settings change.
+        failures.length ? h('div', { className: 'lmp-error', role: 'status' }, t('providerFailure'), failures.map(failure =>
+          h('div', { key: failure.id }, `${failure.id === 'deepseek-account' ? accountName : failure.name} · ${failure.message}`))) : null,
         body,
         footer,
       )
 
-      return h('div', { ref: rootRef, style: { position: 'relative', minWidth: 0 } }, trigger, open || leaving ? h(Portal, null, popup) : null)
+      return h('div', root, trigger, h(Portal, null, popup))
     }
 
     /** The client plugin for this package: the model seat replacement. */
     const ModelPickerPlugin = {
       name: 'model-picker-silicon-based',
-      inject: ['slots', 'locale', 'modelDirectories'],
+      inject: ['slots', 'locale', 'modelDirectories', 'sessions'],
       apply(pctx) {
         pctx.effect(
           () => pctx.locale.register(MODEL_NS, MODEL_DICTIONARIES),
@@ -1009,14 +1054,18 @@ body[data-ds-dark-theme] .lmp-effort-bar{background:var(--dsw-static-neutral-blu
           priority: -10,
           locale: MODEL_NS,
           inject: (sessionId) => {
+            const address = pctx.sessions.subagentAddress(sessionId)
+            if (address !== undefined && address.mode !== 'continuable') return { available: false }
             const directory = pctx.modelDirectories.directoryFor(sessionId)
             return {
+              available: true,
               directory: directory.store,
-              load: () => { Promise.resolve(directory.load()).catch(() => undefined) },
+              // Catalog failures are exposed on the same store as /model.
+              load: () => { directory.load().catch(() => undefined) },
               select: (selection) => directory.select(selection),
             }
           },
-        }, ModelPicker))
+        }, props => props.available ? h(ModelPicker, { ...props, key: props.sessionId }) : null))
       },
     }
 
