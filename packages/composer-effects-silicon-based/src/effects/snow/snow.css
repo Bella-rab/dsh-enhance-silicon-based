@@ -1,0 +1,74 @@
+.sce-root[data-sce-effect="snow"] {
+  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
+  --sce-snow: light-dark(
+    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 18%, white)
+  );
+}
+
+.sce-root[data-sce-effect="snow"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 20px;
+  background: linear-gradient(transparent, var(--dsw-alias-bg-base));
+}
+
+.sce-crest {
+  position: absolute;
+  bottom: 0;
+  left: 30px;
+  width: calc(100% - 60px);
+  height: 14px;
+  display: block;
+  fill: var(--sce-snow);
+  fill-opacity: .36;
+  stroke: var(--sce-snow);
+  stroke-opacity: .7;
+  stroke-width: .8;
+}
+
+.sce-frost {
+  position: absolute;
+  display: block;
+  fill: light-dark(
+    color-mix(in srgb, var(--sce-blue) 50%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--sce-blue) 45%, white)
+  );
+  --sce-rime: color-mix(in srgb, var(--sce-snow) 18%, transparent);
+  background:
+    radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),
+    linear-gradient(var(--sce-rime), transparent 15px),
+    linear-gradient(90deg, var(--sce-rime), transparent 12px);
+  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);
+  animation: sce-frost-reveal .9s ease-out;
+}
+
+@keyframes sce-frost-reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+.sce-frost-br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+  opacity: .36;
+}
+
+.sce-frost-bl {
+  left: 0;
+  bottom: 0;
+  transform: scaleY(-1);
+  opacity: .6;
+}
+
+.sce-frost-tr {
+  right: 0;
+  top: 0;
+  transform: scaleX(-1);
+  opacity: .72;
+}

@@ -1,0 +1,40 @@
+.sce-sky {
+  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
+  --sce-snow: light-dark(
+    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 18%, white)
+  );
+}
+
+.sce-flake {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--sce-snow);
+  opacity: 0;
+  animation: sce-dust-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-dust-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+
+  6% {
+    opacity: var(--sce-o);
+  }
+
+  88% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);
+    opacity: 0;
+  }
+}

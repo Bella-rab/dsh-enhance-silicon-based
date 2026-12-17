@@ -1,0 +1,30 @@
+.sce-rain {
+  top: -24px;
+  left: var(--sce-x);
+  width: var(--sce-w);
+  height: var(--sce-len);
+  border-radius: 999px;
+  corner-shape: round;
+  background: linear-gradient(to bottom, transparent, var(--sce-ice));
+  animation: sce-rain-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-rain-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--sce-tilt));
+    opacity: 0;
+  }
+
+  12% {
+    opacity: var(--sce-o);
+  }
+
+  82% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-h) + 30px), 0) rotate(var(--sce-tilt));
+    opacity: 0;
+  }
+}

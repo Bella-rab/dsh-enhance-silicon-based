@@ -87,7 +87,7 @@ dsh-enhance-silicon-based/
 │   ├── delete-session-silicon-based/   [Silicon-based] Delete session
 │   ├── model-picker-silicon-based/     [Silicon-based] Model picker
 │   └── composer-effects-silicon-based/ [Silicon-based] Seasonal & holiday atmosphere
-└── scripts/              package contract, client interaction and deletion tests
+└── scripts/              client build and plugin tests
 ```
 
 Each `packages/<name>/` directory is a complete DSH bundle with its own `package.json`, Host entry, Client entry, `cordis.patch.yml`, locale and icon.
@@ -95,8 +95,12 @@ Each `packages/<name>/` directory is a complete DSH bundle with its own `package
 ## Development
 
 ```sh
+npm ci
+npm run build
 npm test
 ```
+
+Run `npm run dev` to rebuild clients as you edit each plugin’s `src/` directory. Commit the generated `client.js` with your changes.
 
 ## License
 

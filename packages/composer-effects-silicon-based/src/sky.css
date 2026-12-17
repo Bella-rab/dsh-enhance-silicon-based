@@ -1,0 +1,30 @@
+.sce-sky-dock {
+  position: relative;
+  height: 0;
+  margin-top: calc(-1 * var(--dsh-composer-stack-gap));
+  pointer-events: none;
+}
+
+.sce-sky {
+  --sce-sky-h: 80px;
+  position: absolute;
+  left: 50%;
+  bottom: calc(-1 * var(--dsh-composer-stack-gap));
+  transform: translateX(-50%);
+  width: min(calc(100% - 2 * var(--dsh-composer-side-clearance)), var(--dsh-composer-card-max-width));
+  height: var(--sce-sky-h);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-queue-dock]:has(~ .sce-sky-dock) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-sky-dock {
+    display: none;
+  }
+}

@@ -87,7 +87,7 @@ dsh-enhance-silicon-based/
 │   ├── delete-session-silicon-based/   [硅基]删除会话
 │   ├── model-picker-silicon-based/     [硅基]模型选择器
 │   └── composer-effects-silicon-based/ [硅基]季节&节日氛围
-└── scripts/              包契约、客户端交互与删除逻辑测试
+└── scripts/              客户端构建与各插件的测试
 ```
 
 每个 `packages/<name>/` 都是一个完整的 DSH bundle，包含自己的 `package.json`、Host 入口、Client 入口、`cordis.patch.yml`、locale 和 icon。
@@ -95,8 +95,12 @@ dsh-enhance-silicon-based/
 ## 开发
 
 ```sh
+npm ci
+npm run build
 npm test
 ```
+
+修改各插件 `src/` 下的客户端源码时，可用 `npm run dev` 自动构建。提交时请带上生成的 `client.js`。
 
 ## 许可证
 

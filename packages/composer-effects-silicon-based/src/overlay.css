@@ -1,0 +1,47 @@
+[data-composer-card]:has(.sce-fx) {
+  isolation: isolate;
+}
+
+.sce-root {
+  --sce-ice: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, var(--dsw-alias-bg-base)),
+    var(--dsw-alias-label-primary)
+  );
+  --sce-star: light-dark(var(--dsw-alias-state-warn-primary), var(--dsw-alias-state-warn-secondary, var(--dsw-alias-state-warn-primary)));
+  --sce-gleam: light-dark(var(--dsw-alias-label-primary-foreground), var(--dsw-alias-label-primary));
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.sce-fx {
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--sce-h, 0px);
+  z-index: -1;
+  overflow: hidden;
+  border-radius: var(--dsw-radius-panel);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  contain: strict;
+}
+
+.sce-p {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-root {
+    display: none;
+  }
+}

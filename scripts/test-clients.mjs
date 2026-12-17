@@ -1,7 +1,6 @@
 /**
  * Loads each package's Client half in an isolated VM and verifies that it
- * registers only its own slots and menu actions. Exercise the atmosphere
- * preference through its registered settings, overlay and dock callbacks.
+ * registers only its own slots and menu actions, using the runtime's React.
  * Run: node scripts/test-clients.mjs
  */
 import fs from 'node:fs'
@@ -40,14 +39,7 @@ const cases = [
 for (const expected of cases) {
   const source = fs.readFileSync(path.join(ROOT, 'packages', expected.dir, 'client.js'), 'utf8')
   let definition
-  const context = vm.createContext({
-    window: {
-      __ModuleLoader__: { load(value) { definition = value } },
-      localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-      addEventListener() {},
-      removeEventListener() {},
-    },
-  })
+  const context = vm.createContext({ window: { __ModuleLoader__: { load(value) { definition = value } } } })
   try {
     new vm.Script(source, { filename: `${expected.dir}/client.js` }).runInContext(context)
   } catch (error) {
@@ -59,7 +51,10 @@ for (const expected of cases) {
   let mod
   const react = { createElement: (type, props, ...children) => ({ type, props, children }) }
   try {
-    mod = definition.factory(() => react)
+    mod = definition.factory(id => {
+      if (id !== 'react') throw new Error(`Unexpected runtime dependency ${id}`)
+      return react
+    })
   } catch (error) {
     check(`${expected.dir}: factory 可执行`, false, error.message)
     continue
@@ -67,7 +62,6 @@ for (const expected of cases) {
 
   check(`${expected.dir}: Client 导出插件`, typeof mod?.apply === 'function')
   const slots = []
-  const components = {}
   const menuIds = []
   const locales = []
   const ctx = {
@@ -78,9 +72,8 @@ for (const expected of cases) {
     effect(fn) { return fn() },
     slots: {
       inject(_slot, fn) { return fn() },
-      register(options, component) {
+      register(options) {
         slots.push(options.name)
-        components[options.name] = component
         return () => {}
       },
     },
@@ -99,40 +92,6 @@ for (const expected of cases) {
     JSON.stringify([...slots].sort()) === JSON.stringify([...expected.slots].sort()), JSON.stringify(slots))
   check(`${expected.dir}: 菜单注册数量正确`, menuIds.length === expected.menus, String(menuIds.length))
   check(`${expected.dir}: locale 命名空间用包名`, locales.includes(expected.name), JSON.stringify(locales))
-
-  if (expected.name === 'composer-effects-silicon-based') {
-    let saved = 'invalid'
-    const storage = context.window.localStorage
-    storage.getItem = () => saved
-    storage.setItem = (_, value) => { saved = value }
-    react.useSyncExternalStore = (_, read) => read()
-    react.useRef = () => ({ current: null })
-    react.useLayoutEffect = () => {}
-    const props = { t: key => key, useMediaQuery: () => false }
-    const overlay = () => components['conversation.input.overlay'](props)
-    const sky = () => components['conversation.input.dock'](props)
-    const setting = components['settings.general.item'](props)
-    const select = setting.children.at(-1).children[0]
-    const choose = value => select.props.onChange({ target: { value } })
-    const decoration = () => overlay().children.at(-1).children[0]
-    const frost = decoration()
-    check('无效配置回退到落雪', select.props.value === 'snow' && sky()?.props['aria-hidden'] === 'true')
-    check('角霜复用有效的 SVG 路径', frost === decoration() && frost.length === 3 && frost.every(svg =>
-      svg.type === 'svg' && svg.children.every(({ props: { d } }) => d.startsWith('M') && !/NaN|Infinity/.test(d))))
-    for (const mode of ['stars', 'bubbles', 'rain']) {
-      choose(mode)
-      check(`${mode} 只渲染对应粒子`, saved === mode && sky() === null && decoration().length > 0 &&
-        decoration().every(node => node.props.className.includes(`sce-${mode}`)))
-    }
-    choose('snow')
-    props.useMediaQuery = query => query === '(prefers-reduced-motion: reduce)'
-    check('减少动态效果时隐藏两层，保留选择', overlay() === null && sky() === null && saved === 'snow')
-    props.useMediaQuery = () => false
-    check('恢复动态效果后继续落雪', decoration() === frost && sky() !== null)
-    storage.setItem = () => { throw new Error('storage full') }
-    choose('off')
-    check('无法写入存储时仍能关闭氛围', overlay() === null && sky() === null)
-  }
 }
 
 console.log('')
