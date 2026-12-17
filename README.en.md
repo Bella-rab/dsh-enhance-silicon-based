@@ -46,7 +46,7 @@ Choose **Delete session** in the session `…` menu, check the title, then selec
 
 | Seasonal & holiday atmosphere |
 | :---: |
-| <img src="./assets/seasonal-atmosphere.png" alt="Seasonal & holiday atmosphere: snowfall, a snowdrift crest, and corner frost around the composer" width="900" /> |
+| <img src="./assets/seasonal-atmosphere.png" alt="Pale blue snow falls above the new session composer, with a snowdrift along the top and frost in the upper right and both lower corners" width="900" /> |
 
 ## Compatibility
 

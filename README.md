@@ -46,7 +46,7 @@
 
 | 季节&节日氛围 |
 | :---: |
-| <img src="./assets/seasonal-atmosphere.png" alt="季节&节日氛围：落雪覆盖的输入框、雪脊与角霜" width="900" /> |
+| <img src="./assets/seasonal-atmosphere.png" alt="新会话界面中，淡蓝色雪花飘落在输入框上方，顶边积起雪脊，右上角和底部两角结出霜花" width="900" /> |
 
 ## 兼容性
 
