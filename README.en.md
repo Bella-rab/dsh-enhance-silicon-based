@@ -22,7 +22,9 @@ Better DSH is a collection of interface enhancements for [DeepSeek Harness](http
 
 `model-picker-silicon-based`
 
-Click the model name in the composer to open a searchable two-pane picker: filter by provider on the left, choose a model on the right, and drag the thinking-effort control at the bottom. Model rows carry brand logos and the top effort level has glowing particles. The selection stays in sync with `/model`, and the provider-rail width is remembered. Disable the package to restore DSH's built-in model menu.
+Click the model name in the composer to open the two-pane picker. Search is scoped to the selected provider. Switching providers keeps your query. Reopening the panel clears the query and shows all providers. In the search field, use `↑` and `↓` to move through results, `Enter` to select, and `Esc` to close. Selection stays in sync with `/model`, and the picker remembers the provider column width.
+
+When the current model supports thinking effort, a slider appears at the bottom with glowing particles at the highest level. Filtering out the current model hides its slider. Disable the picker to access Agent Team settings or other plugins’ entries and labels in the built-in menu.
 
 ### ❄️ [Silicon-based] Seasonal & holiday atmosphere
 
@@ -34,7 +36,7 @@ Add an optional layer around the composer: snowfall (with a snowdrift crest and 
 
 `delete-session-silicon-based`
 
-Adds **Delete session** to the session `…` menu. Confirming removes that session's local directory and message history, **with no backup and no way to undo it**. Deleting the session you are viewing switches to the most recently used session in the same workspace first; running sessions and sessions with queued input are refused. Disabling this package removes both its menu entry and its Host route, so no broken button is left behind.
+Choose **Delete session** in the session `…` menu, check the title, then select **Delete permanently**. **This removes local session logs with no backup and no way to undo it.** For the current session, the plugin first switches to the most recent regular conversation in the same workspace or opens a blank session if needed. Deletion stops if the switch fails, work is running, or input is queued. Disabling the plugin removes both the menu entry and the Host route.
 
 ## Preview
 
@@ -70,7 +72,8 @@ When installing directly from Git, point each package at its own subdirectory in
 ## Data and boundaries
 
 - All three packages work locally and add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state.
-- **Delete session removes a session's directory from disk, with no backup.** It uses an operation that DSH does not officially expose, so confirm before deleting.
+- Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
+- DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
 - The model picker's provider-rail width and the atmosphere selection are stored in browser `localStorage`.
 - Disabling a package unloads its own Host and Client. When the model picker unloads, DSH's built-in model menu returns automatically.
 
@@ -84,7 +87,7 @@ dsh-enhance-silicon-based/
 │   ├── delete-session-silicon-based/   [Silicon-based] Delete session
 │   ├── model-picker-silicon-based/     [Silicon-based] Model picker
 │   └── composer-effects-silicon-based/ [Silicon-based] Seasonal & holiday atmosphere
-└── scripts/              package contract, client smoke and delete-session tests
+└── scripts/              package contract, client interaction and deletion tests
 ```
 
 Each `packages/<name>/` directory is a complete DSH bundle with its own `package.json`, Host entry, Client entry, `cordis.patch.yml`, locale and icon.

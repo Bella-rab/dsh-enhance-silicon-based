@@ -14,6 +14,6 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "node scripts/test-packages.mjs && node scripts/test-clients.mjs && node scripts/test-delete-session.mjs"
+    "test": "node scripts/test-packages.mjs && node scripts/test-clients.mjs && node scripts/test-delete-session.mjs && node --test scripts/test-delete-dialog.mjs scripts/test-model-picker.mjs"
   }
 }
