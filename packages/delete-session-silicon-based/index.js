@@ -6,18 +6,10 @@
  * Loader row's enablement controls the whole feature: disabling it unloads
  * both halves.
  *
- * DSH ships no delete-session API, so this package removes the on-disk session
- * artifacts itself. It resolves the session through `sessionPersistence.stat`
- * to obtain the backend-owned location and then removes that session's own
- * directory (the log plus its lock).
- *
- * DSH has no close-session API either, and a Session the user has opened stays
- * live in this process until the app quits, so "open another session first"
- * never frees it. This route therefore allows removing a live but idle
- * Session: the Client half moves the main view off it first, its files are
- * gone for good, and archiving hides the fileless row the Host would otherwise
- * keep listing from memory until the next launch. Only work in flight is
- * refused — a running turn or queued input would write into the removed path.
+ * DSH has no delete-session API. Validate the JSONL layout before removing
+ * individual log generations and the lock. Only remove an empty directory.
+ * A live session keeps its writer even after the main view moves away, so
+ * flush it and archive its in-memory row after removing its logs.
  *
  * This is not an officially supported operation: another window holding the
  * Session, or an already-built search index, can disagree with the removal
@@ -26,8 +18,8 @@
  * @module delete-session-silicon-based
  */
 
-import { rm } from 'node:fs/promises'
-import { basename, dirname } from 'node:path'
+import { lstatSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs'
+import { basename, dirname, isAbsolute, join } from 'node:path'
 
 /** Absolute path of the route the Client posts one deletion to. */
 export const DELETE_SESSION_PATH = '/api/delete-session-silicon-based'
@@ -38,8 +30,9 @@ export const DELETE_SESSION_PATH = '/api/delete-session-silicon-based'
  */
 export const inject = ['connection']
 
-/** Errors a locked file reports; every platform spells "in use" differently. */
-const LOCKED = new Set(['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY'])
+const LOCKED = new Set(['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY', 'EAGAIN'])
+const LOG_NAME = /^session(?:\.v[1-9]\d*)?\.jsonl(?:\.zstd)?$/
+const LOCK_NAME = 'session.lock'
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
@@ -62,50 +55,70 @@ class DeleteError extends Error {
   }
 }
 
-/** Whether one filesystem failure means "still in use"; Node reports several codes. */
-const isLocked = (error) => LOCKED.has(error?.code)
+const unsafePath = () => new DeleteError('Unexpected session storage layout.', 409, 'unsafe-path')
+const unavailable = () => new DeleteError('Cannot verify session activity.', 503, 'activity-unavailable')
 
-/**
- * Resolve the directory holding one stored session.
- * @param {object} persistence - session persistence service.
- * @param {string} sessionId - session to locate.
- * @returns {Promise<string>} the directory that owns the session's log.
- */
-async function sessionDirectory(persistence, sessionId) {
-  const snapshot = await persistence.stat(sessionId)
-  const artifact = snapshot?.location?.path
-  if (artifact === undefined) throw new DeleteError('No stored log was found for this session.', 404, 'not-found')
-  const directory = dirname(artifact)
-  // The artifact is a file inside the session's own directory, which also
-  // holds the lock; that directory is the unit of removal. Refuse anything
-  // that does not look like one session directory.
-  const name = basename(directory)
-  if (name === '' || name === '.' || name === '..' || name === 'sessions') {
-    throw new DeleteError('Refusing to delete an unexpected storage path.', 500, 'unsafe-path')
-  }
-  return directory
+// JSONL encodes individual UTF-16 units. A slash in an id is never a separator.
+function encodeSegment(raw) {
+  if (raw === '.' || raw === '..') return '~002E'.repeat(raw.length)
+  return raw.replace(/[^A-Za-z0-9._-]/g, ch => `~${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`)
 }
 
-/**
- * Report whether the Session still owns work in flight: a running turn, input
- * queued for the next turn or step, or any activity DSH itself counts (jobs,
- * schedules, subagents) through the same waterfall its archive dialog asks.
- * Only then do later writes matter, because a removed path fails every append.
- * @param {object} ctx - Host context carrying the Agent registry.
- * @param {string} sessionId - the session to inspect.
- * @returns {Promise<boolean>} whether the Session is mid-work.
- */
-async function busy(ctx, sessionId) {
-  const agent = ctx.get('agents')?.get(sessionId)
-  if (agent?.status === 'running') return true
-  if ((agent?.inbox?.nextTurn?.length ?? 0) > 0 || (agent?.inbox?.nextStep?.length ?? 0) > 0) return true
-  try {
-    const activity = await ctx.waterfall('workspace/session-activity', { sessionId }, () => Promise.resolve([]))
-    return activity.length > 0
-  } catch {
-    // An unavailable activity provider cannot block a removal the user asked for.
-    return false
+function projectName(cwd) {
+  if (cwd === undefined) return '_no-cwd'
+  if (typeof cwd !== 'string' || !cwd) throw unsafePath()
+  const slug = cwd.replace(/[/\\:]+/g, '-').replace(/^-+/, '') || 'root'
+  const key = slug === '.' || slug === '..' ? slug : encodeSegment(slug)
+  return `--${key.slice(0, 251)}--`
+}
+
+// Only the JSONL backend owns a directory per session. Never infer ownership
+// from dirname(location.path) alone, e.g. for a shared database file.
+function sessionLog(persistence, snapshot, sessionId) {
+  const path = snapshot?.location?.path
+  if (!snapshot || !snapshot.location) throw new DeleteError('No stored log was found.', 404, 'not-found')
+  const root = persistence.config?.root
+  if (snapshot.location.kind !== 'jsonl' || typeof root !== 'string' || !isAbsolute(root)) {
+    throw new DeleteError('A local JSONL store with an absolute root is required.', 503, 'no-storage')
   }
+  if (snapshot.header?.id !== sessionId || typeof path !== 'string' || !isAbsolute(path)) throw unsafePath()
+  const project = projectName(snapshot.header.cwd)
+  if (!LOG_NAME.test(basename(path)) || path !== join(root, project, encodeSegment(sessionId), basename(path))) throw unsafePath()
+  return path
+}
+
+// Validate before open('write') too, since DSH opens session.lock for writing.
+function inspectFiles(log) {
+  const dir = dirname(log)
+  for (const path of [dirname(dirname(dir)), dirname(dir), dir]) {
+    if (!lstatSync(path).isDirectory()) throw unsafePath()
+  }
+  const files = readdirSync(dir)
+  if (!files.includes(basename(log))) throw unsafePath()
+  for (const name of files) {
+    if (name !== LOCK_NAME && !LOG_NAME.test(name)) throw unsafePath()
+    const file = lstatSync(join(dir, name))
+    if (!file.isFile() || file.nlink !== 1) throw unsafePath()
+  }
+  return files
+}
+
+async function requireIdle(ctx, sessionId) {
+  let activity
+  try {
+    activity = await ctx.waterfall('workspace/session-activity', { sessionId }, async () => [])
+  } catch {
+    throw unavailable()
+  }
+  const agents = ctx.get('agents')
+  if (!Array.isArray(activity) || !agents) throw unavailable()
+  const agent = agents.get(sessionId)
+  if (activity.length || agent?.status === 'running' || agent?.inbox?.hasPending ||
+      agent?.inbox?.nextTurn?.length || agent?.inbox?.nextStep?.length) {
+    throw new DeleteError('This session still has work in progress.', 409, 'session-running')
+  }
+  if (agent && (agent.status !== 'idle' || !agent.inbox)) throw unavailable()
+  return agent
 }
 
 /**
@@ -119,55 +132,80 @@ async function busy(ctx, sessionId) {
  * @returns {Promise<boolean>} whether the Session is now archived.
  */
 async function archiveRemoved(ctx, sessionId) {
-  const registry = ctx.get('workspaceRegistry')
-  if (registry === undefined) return false
   try {
-    await registry.archiveSession(sessionId)
+    await ctx.get('workspaceRegistry').archiveSession(sessionId)
     return true
   } catch {
     return false
   }
 }
 
-/**
- * Remove one stored session's artifacts.
- * @param {object} ctx - Host context carrying persistence and live-session lookup.
- * @param {string} sessionId - the session to delete.
- * @returns {Promise<object>} what happened to the artifacts.
- */
 async function deleteSession(ctx, sessionId) {
-  const live = ctx.get('sessions')?.get(sessionId) !== undefined
-  if (live && await busy(ctx, sessionId)) {
-    throw new DeleteError(
-      'This session is still running. Stop it, then delete it again.',
-      409,
-      'session-running',
-    )
-  }
-  const persistence = ctx.get('sessionPersistence')
-  if (persistence === undefined) {
-    throw new DeleteError('Session storage is unavailable in this profile.', 503, 'no-storage')
-  }
-  const directory = await sessionDirectory(persistence, sessionId)
+  const agent = await requireIdle(ctx, sessionId)
+  if (!agent) return removeLogs(ctx, sessionId)
+  // A maintenance job can own the driver even when public status is idle.
+  // Only a synchronous refusal means we failed to reserve the idle phase.
+  if (typeof agent.runMaintenance !== 'function') throw unavailable()
   try {
-    await rm(directory, { recursive: true, force: true })
-  } catch (error) {
-    if (!isLocked(error)) throw error
-    throw new DeleteError(
-      'The session files are still in use, so the system refused to remove them.',
-      409,
-      'session-locked',
-    )
+    return agent.runMaintenance(signal => removeLogs(ctx, sessionId, agent, signal))
+  } catch {
+    throw new DeleteError('The session is busy.', 409, 'session-running')
   }
-  // Satisfy the "gone" expectation now: a live Session would otherwise stay
-  // listed until the process restarts.
+}
+
+async function removeLogs(ctx, sessionId, agent, signal) {
+  const persistence = ctx.get('sessionPersistence')
+  if (!persistence) throw new DeleteError('Session storage is unavailable.', 503, 'no-storage')
+  const sessions = ctx.get('sessions')
+  if (!sessions) throw unavailable()
+  const live = sessions.get(sessionId)
+  if (agent && agent.session !== live) throw unavailable()
+  const seq = live?.seq
+  const snapshot = await persistence.stat(sessionId)
+  // A fresh blank session has a header but no path until its first flush.
+  const pending = live && snapshot?.header?.id === sessionId && !snapshot.location
+  const first = pending ? undefined : sessionLog(persistence, snapshot, sessionId)
+  if (first) inspectFiles(first)
+
+  // A live session already owns its writer. For a cold session, let DSH
+  // acquire the process and OS locks and keep them until the logs are gone.
+  let writer
+  let cleanupPending = false
+  try {
+    if (live) {
+      if (!await sessions.flush(live)) throw unavailable()
+    } else {
+      writer = await persistence.open(sessionId, 'write')
+    }
+    // A write open can publish a newer generation in this same directory.
+    const latest = await persistence.stat(sessionId)
+    const log = sessionLog(persistence, latest, sessionId)
+    const dir = dirname(log)
+    if (first && dir !== dirname(first)) throw unsafePath()
+    const current = await requireIdle(ctx, sessionId)
+    if (signal?.aborted || agent !== current || sessions.get(sessionId) !== live || live?.seq !== seq ||
+        ctx.get('sessionPersistence')?.identity !== persistence.identity) throw unavailable()
+
+    // No event-loop gap between the final check and unlinking the current
+    // log. Remove older generations first so they cannot reappear on restart.
+    const files = inspectFiles(log)
+    for (const name of files) {
+      if (name !== LOCK_NAME && name !== basename(log)) unlinkSync(join(dir, name))
+    }
+    unlinkSync(log)
+    try {
+      if (files.includes(LOCK_NAME)) unlinkSync(join(dir, LOCK_NAME))
+      rmdirSync(dir)
+    } catch {
+      cleanupPending = true
+    }
+  } finally {
+    if (writer) {
+      try { await writer.close() } catch { cleanupPending = true }
+    }
+  }
   const archived = live ? await archiveRemoved(ctx, sessionId) : false
-  return {
-    ok: true,
-    removed: directory,
-    open: live,
-    archived,
-  }
+  return { ok: true, open: Boolean(live), archived, cleanupPending }
 }
 
 /**
@@ -177,11 +215,16 @@ async function deleteSession(ctx, sessionId) {
 export function apply(ctx) {
   const connection = ctx.get('connection')
   if (connection === undefined) return
+  const deleting = new Set()
   ctx.effect(() => connection.fetch.register({
     path: DELETE_SESSION_PATH,
     methods: ['POST'],
     requestBody: 'buffered',
     fetch: async (request) => {
+      if (request.headers.get('x-dsh-delete-session') !== '1' ||
+          request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+        return json(400, { ok: false, code: 'bad-request' })
+      }
       let body
       try {
         body = await request.json()
@@ -189,16 +232,24 @@ export function apply(ctx) {
         return json(400, { ok: false, code: 'bad-body', error: 'Expected a JSON body.' })
       }
       const sessionId = body?.sessionId
-      if (typeof sessionId !== 'string' || sessionId === '') {
+      if (typeof sessionId !== 'string' || !sessionId.trim()) {
         return json(400, { ok: false, code: 'bad-request', error: 'A session id is required.' })
       }
+      if (deleting.has(sessionId)) return json(409, { ok: false, code: 'delete-in-progress' })
+      deleting.add(sessionId)
       try {
         return json(200, await deleteSession(ctx, sessionId))
       } catch (error) {
-        const status = error instanceof DeleteError ? error.status : 500
-        const code = error instanceof DeleteError ? error.code : 'internal'
-        const message = error instanceof Error ? error.message : String(error)
-        return json(status, { ok: false, code, error: message })
+        if (error instanceof DeleteError) return json(error.status, { ok: false, code: error.code, error: error.message })
+        if (error?.name === 'SessionAlreadyOwnedError' || LOCKED.has(error?.code)) {
+          return json(409, { ok: false, code: 'session-locked' })
+        }
+        if (error?.name === 'SessionPersistenceNotFoundError' || error?.code === 'ENOENT') {
+          return json(404, { ok: false, code: 'not-found' })
+        }
+        return json(500, { ok: false, code: 'internal' })
+      } finally {
+        deleting.delete(sessionId)
       }
     },
   }), 'delete-session-silicon-based: delete-session route')

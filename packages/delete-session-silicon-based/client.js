@@ -21,45 +21,70 @@ window.__ModuleLoader__.load({
       en: {
         action: 'Delete session',
         title: 'Delete this session?',
-        body: 'Its messages are removed from disk. The interface cannot undo this.',
+        body: 'This session’s local messages will be permanently deleted. No backup will be kept. This cannot be undone.',
         cancel: 'Cancel',
-        confirm: 'Delete',
+        confirm: 'Delete permanently',
         working: 'Deleting…',
         failed: 'Could not delete the session',
-        errorRunning: 'This session is still running. Stop it, then delete it again.',
-        errorLocked: 'Its files are still in use, so the system refused to remove them. Restart DeepSeek Harness, then delete it again.',
+        errorRunning: 'This session is active. Stop its work first.',
+        errorLocked: 'Session files are in use. Try again later.',
+        errorActivity: 'Could not check session activity. Deletion stopped.',
+        errorPath: 'Could not verify the session directory. Deletion stopped.',
+        errorMissing: 'No stored messages were found for this session.',
+        errorStorage: 'Session storage is unavailable.',
+        errorDeleting: 'This session is already being deleted.',
+        errorSwitch: 'Could not switch sessions. Open another session first.',
+        unconfirmed: 'Deletion not confirmed',
+        errorUnknown: 'Refresh the session list to check whether the messages were deleted.',
+        deleted: 'Messages deleted',
+        unsynced: 'The session list hasn’t updated yet.',
+        refreshFailed: 'Messages deleted. The session list could not be refreshed.',
+        cleanupPending: 'Some files could not be removed.',
         close: 'Close',
       },
       zh: {
         action: '删除会话',
         title: '删除这个会话？',
-        body: '它的消息记录会从磁盘移除，界面上无法撤销。',
+        body: '会话消息将从本地永久删除，不留备份，无法恢复。',
         cancel: '取消',
-        confirm: '删除',
+        confirm: '永久删除',
         working: '正在删除…',
         failed: '无法删除该会话',
-        errorRunning: '这个会话还在运行。先停止它，再删除。',
-        errorLocked: '它的文件仍被占用，系统不允许删除。请重启 DeepSeek Harness 后再删除。',
+        errorRunning: '会话仍有任务在运行，请先停止任务。',
+        errorLocked: '会话文件被占用，请稍后再试。',
+        errorActivity: '无法确认会话活动，已停止删除。',
+        errorPath: '无法确认会话目录安全，已停止删除。',
+        errorMissing: '未找到这个会话的本地记录。',
+        errorStorage: '会话存储暂不可用。',
+        errorDeleting: '这个会话正在删除中。',
+        errorSwitch: '切换失败，请先打开另一个会话再删除。',
+        unconfirmed: '无法确认删除结果',
+        errorUnknown: '请刷新会话列表，核对消息是否已删除。',
+        deleted: '消息已删除',
+        unsynced: '会话列表暂未同步。',
+        refreshFailed: '消息已删除，会话列表刷新失败。',
+        cleanupPending: '部分文件未能清理。',
         close: '关闭',
       },
     }
 
-    /**
-     * Refusal codes the Host answers with, mapped to this bundle's own words.
-     * An unknown code keeps the Host's message, which is English only.
-     */
-    const REFUSALS = {
-      'session-running': 'errorRunning',
-      'session-locked': 'errorLocked',
-    }
+    // Only display known local messages. Host errors may contain storage paths.
+    const REFUSALS = new Map([
+      ['session-running', 'errorRunning'],
+      ['session-locked', 'errorLocked'],
+      ['activity-unavailable', 'errorActivity'],
+      ['unsafe-path', 'errorPath'],
+      ['not-found', 'errorMissing'],
+      ['no-storage', 'errorStorage'],
+      ['delete-in-progress', 'errorDeleting'],
+    ])
 
-    // Copied from the host Modal (dsh-client-ui-primitives Modal.module.css) and
-    // Button.module.css. A plugin may not import those packages, so the exact
-    // markup, metrics and tokens are reproduced here instead.
+    // Adapt the host Modal and Button metrics without importing Client packages.
     const styles = {
       root: {
         position: 'fixed',
         inset: 0,
+        pointerEvents: 'auto',
         zIndex: 1000,
         display: 'flex',
         alignItems: 'center',
@@ -80,8 +105,9 @@ window.__ModuleLoader__.load({
         flexDirection: 'column',
         gap: '20px',
         width: 'min(380px, 100%)',
+        maxHeight: '100%',
         padding: '0 0 24px',
-        overflow: 'hidden',
+        overflowY: 'auto',
         border: 0,
         borderRadius: 'var(--dsw-radius-panel)',
         background: 'var(--dsw-alias-bg-layer-2)',
@@ -105,11 +131,11 @@ window.__ModuleLoader__.load({
         color: 'var(--dsw-alias-label-secondary)',
         cursor: 'pointer',
       },
-      description: { margin: 0, padding: '0 24px', fontSize: '14px', lineHeight: '22px', fontWeight: 400, color: 'var(--dsw-alias-label-primary)' },
-      body: { display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0, marginTop: '8px', padding: '0 24px' },
-      subject: { margin: 0, fontSize: '13px', lineHeight: '20px', color: 'var(--dsw-alias-label-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      description: { margin: 0, fontSize: '14px', lineHeight: '22px', color: 'var(--dsw-alias-label-primary)' },
+      body: { display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0, padding: '0 24px' },
+      subject: { margin: 0, fontSize: '13px', lineHeight: '20px', color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere', maxHeight: '60px', overflowY: 'auto' },
       error: { margin: 0, fontSize: '12px', lineHeight: '18px', color: 'var(--dsw-alias-state-error-primary)' },
-      footer: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', padding: '0 24px' },
+      footer: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', padding: '0 24px' },
       // Host Button, md size, outline variant.
       button: {
         boxSizing: 'border-box',
@@ -128,24 +154,10 @@ window.__ModuleLoader__.load({
         lineHeight: '22px',
         cursor: 'pointer',
       },
-      // Solid destructive confirm. The host has no danger-fill token, so the
-      // error colour fills it and the primary foreground carries the label;
-      // both are theme tokens, so dark mode adapts on its own.
       danger: {
-        boxSizing: 'border-box',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '4px',
-        height: '36px',
-        padding: '0 14px',
-        border: 'none',
-        borderRadius: 'var(--dsw-radius-md)',
+        boxShadow: 'none',
         background: 'var(--dsw-alias-state-error-primary)',
-        color: 'var(--dsw-alias-label-primary-foreground)',
-        fontSize: '14px',
-        lineHeight: '22px',
-        cursor: 'pointer',
+        color: 'var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-layer-2))',
       },
       // Hover/disabled states the inline style cannot express as a pseudo-class.
       dangerHover: { filter: 'brightness(0.92)' },
@@ -181,94 +193,113 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** Tiny observable for the one pending deletion request. */
-    function createPendingStore() {
+    /** Keep the target and submission guard together, even if the overlay remounts. */
+    function createPendingStore(removeSession) {
       let value = null
       const listeners = new Set()
-      const emit = () => { for (const listener of listeners) listener() }
+      const set = (next) => {
+        value = next
+        for (const listener of listeners) listener()
+      }
       return {
         get: () => value,
         subscribe(listener) {
           listeners.add(listener)
           return () => { listeners.delete(listener) }
         },
-        request(next) { value = next; emit() },
-        settle() { value = null; emit() },
+        request(next) { if (value === null) set(next) },
+        dismiss(request) { if (value === request && !request.busy) set(null) },
+        async confirm(request) {
+          if (value !== request || request.busy || request.result) return
+          set({ ...request, busy: true, error: null })
+          const next = await removeSession(request.sessionId).catch(() => ({ error: 'failed' }))
+          set(next ? { ...request, error: null, ...next } : null)
+        },
       }
     }
 
-    /**
-     * One confirmation dialog; in-flight and error state die with the request.
-     * `onDelete` owns the whole removal (navigation included) and rejects with a
-     * user-facing message, so the dialog only paints progress and that message.
-     */
-    function DeleteSessionDialog({ request, onSettle, onDelete, onDeleted, t }) {
-      const [busy, setBusy] = React.useState(false)
-      const [error, setError] = React.useState(null)
+    function DeleteSessionDialog({ request, pending, t }) {
+      const { busy, error, result } = request
+      const dialog = React.useRef(null)
+      const cancel = React.useRef(null)
       const [hovering, setHovering] = React.useState(false)
+      const dismiss = () => pending.dismiss(request)
+      const title = t(result?.title ?? 'title')
 
-      React.useEffect(() => {
-        const onKey = (event) => { if (event.key === 'Escape' && !busy) onSettle() }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-      }, [busy, onSettle])
+      React.useLayoutEffect(() => {
+        const element = dialog.current
+        const previous = element.ownerDocument.activeElement
+        return () => {
+          if (previous?.isConnected && element.contains(element.ownerDocument.activeElement)) {
+            previous.focus({ preventScroll: true })
+          }
+        }
+      }, [])
+      React.useLayoutEffect(() => {
+        const target = busy ? dialog.current : cancel.current
+        target.focus({ preventScroll: true })
+      }, [busy, error, result])
 
-      const confirm = () => {
-        setBusy(true)
-        setError(null)
-        Promise.resolve()
-          .then(() => onDelete(request.sessionId))
-          .then(() => {
-            setBusy(false)
-            onSettle()
-            onDeleted()
-          })
-          .catch((reason) => {
-            setBusy(false)
-            setError(`${t('failed')}: ${reason instanceof Error ? reason.message : String(reason)}`)
-          })
+      const onKeyDown = (event) => {
+        if (event.defaultPrevented || event.nativeEvent?.isComposing || event.metaKey || event.altKey || event.ctrlKey) return
+        if (event.key === 'Escape' && !event.shiftKey) {
+          event.preventDefault()
+          event.stopPropagation()
+          if (!event.repeat) dismiss()
+        } else if (event.key === 'Tab') {
+          const controls = event.currentTarget.querySelectorAll('button:not(:disabled)')
+          const first = controls[0] ?? dialog.current
+          const last = controls[controls.length - 1] ?? dialog.current
+          if (event.target === dialog.current || event.target === (event.shiftKey ? first : last)) {
+            event.preventDefault()
+            const next = event.shiftKey ? last : first
+            next.focus()
+          }
+        }
       }
 
       return h(
         'div',
         { style: styles.root, role: 'presentation' },
-        h('div', { style: styles.mask, 'aria-hidden': true, onClick: () => { if (!busy) onSettle() } }),
+        h('div', { style: styles.mask, 'aria-hidden': true, onMouseDown: event => event.preventDefault(), onClick: dismiss }),
         h(
           'div',
-          { style: styles.dialog, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('title'), tabIndex: -1 },
+          {
+            ref: dialog, style: styles.dialog, role: 'dialog', 'aria-modal': true, 'aria-label': title,
+            'aria-describedby': `${NS}-description`, 'aria-busy': !!busy, tabIndex: -1, onKeyDown,
+          },
           h(
             'div',
             { style: styles.content },
             h(
               'div',
               { style: styles.header },
-              h('h2', { style: styles.title }, t('title')),
-              h('button', { type: 'button', style: styles.close, 'aria-label': t('close'), disabled: busy, onClick: onSettle }, h(CloseIcon)),
+              h('h2', { style: styles.title }, title),
+              h('button', { type: 'button', style: styles.close, 'aria-label': t('close'), disabled: busy, onClick: dismiss }, h(CloseIcon)),
             ),
-            h('p', { style: styles.description }, t('body')),
             h(
               'div',
-              { style: styles.body },
-              request.displayTitle ? h('p', { style: styles.subject }, request.displayTitle) : null,
-              error === null ? null : h('p', { style: styles.error, role: 'alert' }, error),
+              { style: styles.body, id: `${NS}-description` },
+              h('p', { style: styles.subject, dir: 'auto' }, request.displayTitle || request.sessionId),
+              h('p', { style: styles.description, role: result ? 'status' : undefined }, result?.text ?? t('body')),
+              error ? h('p', { style: styles.error, role: 'alert' }, t(error)) : null,
             ),
           ),
           h(
             'div',
             { style: styles.footer },
             h('button', {
+              ref: cancel,
               type: 'button',
               style: busy ? { ...styles.button, ...styles.buttonDisabled } : styles.button,
               disabled: busy,
-              onClick: onSettle,
-            }, t('cancel')),
-            h('button', {
+              onClick: dismiss,
+            }, t(result ? 'close' : 'cancel')),
+            result ? null : h('button', {
               type: 'button',
-              style: busy
-                ? { ...styles.danger, ...styles.buttonDisabled }
-                : hovering ? { ...styles.danger, ...styles.dangerHover } : styles.danger,
+              style: { ...styles.button, ...styles.danger, ...(busy ? styles.buttonDisabled : hovering && styles.dangerHover) },
               disabled: busy,
-              onClick: confirm,
+              onClick: () => pending.confirm(request),
               onMouseEnter: () => setHovering(true),
               onMouseLeave: () => setHovering(false),
             }, busy ? t('working') : t('confirm')),
@@ -285,110 +316,92 @@ window.__ModuleLoader__.load({
           'delete-session-silicon-based: dictionaries',
         )
         const t = ctx.locale.bind(NS)
-        const pending = createPendingStore()
-
-        /** This window's Session list, or undefined while the Client still loads it. */
-        const sessionState = () => {
-          try {
-            return ctx.get('sessions')?.list?.getSnapshot?.()
-          } catch {
-            return undefined
-          }
-        }
-
-        /** Workspace registry snapshot; the delete flow needs it only to pick a successor. */
-        const workspaceState = () => {
-          try {
-            return ctx.get('workspaces')?.list?.getSnapshot?.()
-          } catch {
-            return undefined
-          }
-        }
-
-        /** Workspace owning one Session, when the registry knows it. */
-        const workspaceOf = (workspaces, sessionId) =>
-          workspaces?.items?.find(item => item.sessionIds.includes(sessionId))?.workspaceId
-
-        /** Whether this window's main view shows the Session right now. */
+        // A live session can stay listed in memory even after its log is gone.
+        const removed = new Set()
         const shownHere = (row) => (row?.retainedBy?.mainView ?? 0) > 0
 
-        /**
-         * The Session to show after the deleted one: same Workspace first, then
-         * a started Session over a blank draft, then the most recently used.
-         * @param {string} sessionId - the Session about to disappear.
-         * @returns {string | undefined} the next main-view Session, when one exists.
-         */
-        const successorOf = (sessionId) => {
-          const sessions = sessionState()
-          if (sessions === undefined) return undefined
-          const workspaces = workspaceState()
-          const archived = new Set(workspaces?.archivedSessionIds ?? [])
-          const home = workspaceOf(workspaces, sessionId)
-          const candidates = (sessions.ids ?? [])
-            .filter(id => id !== sessionId && !archived.has(id))
-            .map(id => ({ id, row: sessions.byId?.[id] }))
-            // A subagent's own Session is not a conversation the main view should show.
-            .filter(candidate => candidate.row !== undefined && candidate.row.origin !== 'subagent')
-          if (candidates.length === 0) return undefined
-          const rank = (candidate) => [
-            workspaceOf(workspaces, candidate.id) === home ? 0 : 1,
-            candidate.row.blank === true ? 1 : 0,
-            -(candidate.row.updatedAt ?? 0),
-          ]
-          candidates.sort((left, right) => {
-            const a = rank(left)
-            const b = rank(right)
-            for (let index = 0; index < a.length; index += 1) {
-              if (a[index] !== b[index]) return a[index] - b[index]
-            }
-            return 0
-          })
-          return candidates[0].id
+        /** Prefer recent conversations over blank drafts, within this workspace only. */
+        const leaveMainView = async (sessionId, sessions) => {
+          const ui = ctx.get('uiWorkspace')
+          const workspaces = ctx.get('workspaces')?.list.getSnapshot()
+          if (!ui || !workspaces || workspaces.phase === 'pending' || workspaces.state === 'error') return false
+          const home = workspaces.items.find(item => item.sessionIds.includes(sessionId))
+          const row = sessions.byId[sessionId]
+          const members = new Set(home ? home.sessionIds : workspaces.items.flatMap(item => item.sessionIds))
+          const archived = new Set(workspaces.archivedSessionIds)
+          let successor
+          for (const id of sessions.ids) {
+            const candidate = sessions.byId[id]
+            if (!candidate || id === sessionId || archived.has(id) || removed.has(id)) continue
+            if (candidate.origin === 'subagent' || candidate.origin === 'side') continue
+            if (home ? !members.has(id) : members.has(id) || candidate.cwd !== row.cwd) continue
+            if (!successor || (successor.blank && !candidate.blank) ||
+                (candidate.blank === successor.blank && candidate.updatedAt > successor.updatedAt)) successor = candidate
+          }
+          if (successor) {
+            await ui.openSession(successor.id)
+          } else if (home && !row.blank) {
+            await ui.openWorkspace(home.workspaceId)
+          } else {
+            // openWorkspace can reuse the very blank being deleted. Request a distinct one.
+            const id = await ctx.sessions.create(home ? { workspaceId: home.workspaceId } : { cwd: row.cwd })
+            if (id === sessionId || !shownHere(ctx.sessions.list.getSnapshot().byId[sessionId])) return false
+            await ui.openSession(id)
+          }
+          return true
         }
 
-        /**
-         * Move the main view off the Session before its files disappear. DSH
-         * keeps an opened Session live for the whole app run, so this is about
-         * the interface, not about closing the Session; with no successor a
-         * fresh Session in the same Workspace takes the view.
-         * @param {string} sessionId - the Session about to disappear.
-         */
-        const leaveMainView = (sessionId) => {
-          const workspace = ctx.get('uiWorkspace')
-          if (workspace === undefined) return
-          const successor = successorOf(sessionId)
-          if (successor !== undefined) workspace.openSession(successor)
-          else workspace.startSession()
+        // A slow list refresh must not hold the user in a disabled confirmation dialog.
+        const refreshList = async (sessionId, unsynced) => {
+          try {
+            await ctx.sessions.refresh()
+            if (!ctx.sessions.list.getSnapshot().byId[sessionId]) removed.delete(sessionId)
+          } catch {
+            if (!unsynced) ctx.contextMenus.notify(t('refreshFailed'))
+          }
         }
 
-        /**
-         * Remove one Session: refuse early on work in flight, switch away when
-         * this window shows it, then post the removal to the Host.
-         * @param {string} sessionId - the Session to delete.
-         * @returns {Promise<object>} the Host's success payload.
-         */
+        const unconfirmed = () => ({ result: { title: 'unconfirmed', text: t('errorUnknown') } })
         const removeSession = async (sessionId) => {
-          const row = sessionState()?.byId?.[sessionId]
-          if (row?.running === true) throw new Error(t('errorRunning'))
+          const sessions = ctx.sessions.list.getSnapshot()
+          const row = sessions.byId[sessionId]
+          if (!row || !sessions.ids.includes(sessionId) || removed.has(sessionId)) return { error: 'errorMissing' }
+          if (row.running) return { error: 'errorRunning' }
           if (shownHere(row)) {
             try {
-              leaveMainView(sessionId)
+              if (!await leaveMainView(sessionId, sessions)) return { error: 'errorSwitch' }
+              // A superseded openWorkspace can resolve without changing the selection.
+              const current = ctx.sessions.list.getSnapshot().byId[sessionId]
+              if (!current || shownHere(current)) return { error: 'errorSwitch' }
+              if (current.running) return { error: 'errorRunning' }
             } catch {
-              // Deleting is what the user asked for; a failed switch must not block it.
+              return { error: 'errorSwitch' }
             }
           }
-          const response = await fetch(DELETE_ROUTE, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ sessionId }),
-          })
-          const payload = await response.json().catch(() => ({}))
-          if (!response.ok || payload.ok !== true) {
-            const refusal = REFUSALS[payload.code]
-            throw new Error(refusal === undefined ? (payload.error || `HTTP ${response.status}`) : t(refusal))
+          let payload
+          try {
+            const response = await fetch(DELETE_ROUTE, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', 'x-dsh-delete-session': '1' },
+              body: JSON.stringify({ sessionId }),
+            })
+            payload = await response.json()
+            if (payload?.ok !== response.ok) return unconfirmed()
+            if (!response.ok) return { error: REFUSALS.get(payload.code) ?? 'failed' }
+          } catch {
+            return unconfirmed()
           }
-          return payload
+
+          // The delete is final. Refresh and cleanup problems must never offer a retry.
+          removed.add(sessionId)
+          const unsynced = payload.open === true && payload.archived === false
+          void refreshList(sessionId, unsynced)
+          const notices = []
+          if (payload.cleanupPending === true) notices.push(t('cleanupPending'))
+          if (unsynced) notices.push(t('unsynced'))
+          return notices.length ? { result: { title: 'deleted', text: notices.join(' ') } } : null
         }
+        const pending = createPendingStore(removeSession)
 
         ctx.slots.inject('contextMenu.icon', () =>
           ctx.slots.register({ name: 'contextMenu.icon', key: `${NS}.trash` }, TrashIcon),
@@ -396,21 +409,9 @@ window.__ModuleLoader__.load({
 
         ctx.slots.inject('shell.overlay', () =>
           ctx.slots.register({ name: 'shell.overlay', id: `${NS}-delete-dialog`, order: 90 }, function DeleteOverlay() {
-            const [request, setRequest] = React.useState(pending.get())
-            React.useEffect(() => {
-              setRequest(pending.get())
-              return pending.subscribe(() => setRequest(pending.get()))
-            }, [])
+            const request = React.useSyncExternalStore(pending.subscribe, pending.get)
             if (request === null) return null
-            return h(DeleteSessionDialog, {
-              request,
-              onSettle: pending.settle,
-              onDelete: removeSession,
-              // The Host removed files the Session list was built from, so ask
-              // it for the list again; a failure here must not undo the delete.
-              onDeleted: () => { void Promise.resolve(ctx.get('sessions')?.refresh?.()).catch(() => undefined) },
-              t,
-            })
+            return h(DeleteSessionDialog, { request, pending, t })
           }),
         )
 
@@ -420,7 +421,7 @@ window.__ModuleLoader__.load({
           // The built-in Archive row uses order 600; this follows it.
           order: 700,
           observe: () => [ctx.locale],
-          resolve: (target) => [{
+          resolve: (target) => removed.has(target.sessionId) ? [] : [{
             id: 'delete',
             label: t('action'),
             danger: true,

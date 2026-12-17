@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "[Silicon-based] Delete session",
-    "description": "Adds Delete session to the session's … menu. Confirmation removes that session's local directory and message history permanently, with no backup. Deleting the session in view switches to another session in the same workspace first; running or queued sessions are refused."
+    "description": "Adds Delete session to the session’s … menu. Confirmation permanently removes local JSONL logs with no backup. Deleting the current session first switches to another session in the same workspace. Running work, queued input or an unknown activity state stop deletion."
   }
 }
