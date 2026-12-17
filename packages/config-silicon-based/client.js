@@ -42,7 +42,7 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react2 = __toESM(__require("react"), 1);
+  var import_react3 = __toESM(__require("react"), 1);
 
   // icon.svg
   var icon_default = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="189" viewBox="0 0 256 189">%0A  <title>Better DSH</title>%0A  <defs>%0A%0A    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="228" y2="189">%0A      <stop offset="0" stop-color="%23f8fcff"/>%0A      <stop offset=".12" stop-color="%23ccdbea"/>%0A      <stop offset=".27" stop-color="%237f95ad"/>%0A      <stop offset=".43" stop-color="%23eaf3fb"/>%0A      <stop offset=".54" stop-color="%238ea4bc"/>%0A      <stop offset=".67" stop-color="%23536b85"/>%0A      <stop offset=".79" stop-color="%23c5d6e7"/>%0A      <stop offset=".91" stop-color="%236c849e"/>%0A      <stop offset="1" stop-color="%2334495f"/>%0A    </linearGradient>%0A    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="256" y2="140">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".12" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".2" stop-color="%23ffffff" stop-opacity=".92"/>%0A      <stop offset=".245" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".31" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".44" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".485" stop-color="%23ffffff" stop-opacity=".6"/>%0A      <stop offset=".515" stop-color="%23ffffff" stop-opacity=".1"/>%0A      <stop offset=".55" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".66" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".715" stop-color="%23b7e4ff" stop-opacity=".38"/>%0A      <stop offset=".76" stop-color="%236fb9fa" stop-opacity=".12"/>%0A      <stop offset=".85" stop-color="%236fb9fa" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </linearGradient>%0A    <linearGradient id="horizon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="189">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".26"/>%0A      <stop offset=".32" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".53" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset=".63" stop-color="%230a1b2d" stop-opacity=".34"/>%0A      <stop offset=".69" stop-color="%230a1b2d" stop-opacity=".06"/>%0A      <stop offset=".78" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%2306111d" stop-opacity=".42"/>%0A    </linearGradient>%0A    <radialGradient id="hot" gradientUnits="userSpaceOnUse" cx="77" cy="48" r="92">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".38" stop-color="%23ffffff" stop-opacity=".12"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </radialGradient>%0A    <radialGradient id="bounce" gradientUnits="userSpaceOnUse" cx="190" cy="162" r="88">%0A      <stop offset="0" stop-color="%23b7e4ff" stop-opacity=".28"/>%0A      <stop offset=".52" stop-color="%2376bdf2" stop-opacity=".1"/>%0A      <stop offset="1" stop-color="%2376bdf2" stop-opacity="0"/>%0A    </radialGradient>%0A    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="36" y1="8" x2="216" y2="180">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".9"/>%0A      <stop offset=".36" stop-color="%23d9e7f4" stop-opacity=".55"/>%0A      <stop offset=".6" stop-color="%233e566f" stop-opacity=".5"/>%0A      <stop offset="1" stop-color="%23091725" stop-opacity=".72"/>%0A    </linearGradient>%0A  </defs>%0A<path fill="url(%23base)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23horizon)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23sheen)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23hot)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23bounce)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="none" stroke="url(%23edge)" stroke-width="1.4" stroke-linejoin="round" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A</svg>%0A';
@@ -191,6 +191,7 @@ var client = (() => {
   var dictionaries = {
     zh: {
       title: "DSH 配置(硅基)",
+      mode: "明暗模式",
       plugins: "设置分类",
       general: "通用",
       empty: "暂无通用设置。",
@@ -202,6 +203,7 @@ var client = (() => {
     },
     en: {
       title: "Better DSH settings",
+      mode: "Color mode",
       plugins: "Settings categories",
       general: "General",
       empty: "No general settings yet.",
@@ -210,7 +212,13 @@ var client = (() => {
       unavailable: "Switch states are temporarily unavailable.",
       readonly: "These switches are read-only.",
       failed: "Couldn’t save changes. Try again."
-    }
+    },
+    ja: { mode: "カラーモード" },
+    es: { mode: "Modo de color" },
+    fr: { mode: "Mode de couleur" },
+    de: { mode: "Farbmodus" },
+    ru: { mode: "Цветовой режим" },
+    pt: { mode: "Modo de cor" }
   };
 
   // src/registry.js
@@ -239,11 +247,295 @@ var client = (() => {
     };
   }
 
+  // src/appearance.js
+  var import_react2 = __toESM(__require("react"), 1);
+
+  // src/launcher.js
+  var slot = "settings.launcher";
+  function followAccountLauncher(slots, decorate) {
+    let original, wrapper, remove;
+    function update() {
+      const entries = slots.entries(slot).filter((entry) => entry.component !== wrapper);
+      const candidate = entries.length === 1 ? entries[0] : void 0;
+      const next = candidate?.locale === "settings.account" && !candidate.children && !candidate.store && !candidate.select && (candidate.options.priority ?? 0) === 0 && typeof candidate.component === "function" && typeof candidate.inject === "function" ? candidate : void 0;
+      if (next === original) return;
+      remove?.();
+      remove = wrapper = void 0;
+      original = next;
+      if (!next) return;
+      wrapper = decorate(next.component);
+      remove = slots.register({ name: slot, priority: -1, locale: next.locale, inject: next.inject }, wrapper);
+    }
+    update();
+    const stop = slots.subscribe(slot, update);
+    return () => {
+      stop();
+      remove?.();
+    };
+  }
+  function appearanceGroups({ theme, locale }, preference, t) {
+    const themeText = locale.bind("settings.theme");
+    const { active, locales } = locale.getLocale();
+    return [
+      {
+        id: "mode",
+        label: t("mode"),
+        choices: ["light", "dark", "system"].map((id) => ({
+          id: `silicon.theme.${id}`,
+          label: themeText(`appearance.${id}`),
+          icon: id,
+          selected: id === preference,
+          select: () => theme.setTheme(id)
+        }))
+      },
+      {
+        id: "language",
+        label: locale.bind("settings.locale")("language.title"),
+        choices: locales.map(({ id, label }) => ({
+          id: `silicon.locale.${id}`,
+          label,
+          selected: id === active,
+          select: () => {
+            if (locale.getLocale().locales.some((option) => option.id === id)) locale.setLocale(id);
+          }
+        }))
+      }
+    ];
+  }
+  function placeChoices(row, width, height, viewportWidth, viewportHeight, inset) {
+    const right = row.right + 8;
+    const top = Math.max(inset, Math.min(row.top, viewportHeight - height - 12));
+    if (right + width <= viewportWidth - 12) return { top, left: right };
+    return null;
+  }
+  function extendMenu({ items, onSelect }, appearance) {
+    if (!Array.isArray(items) || typeof onSelect !== "function" || items.some((item) => item.id === appearance.id)) return;
+    const index = items.findIndex((item) => item.id === "settings");
+    if (index < 0 || items[index + 1]?.id !== "contact") return;
+    return {
+      items: [...items.slice(0, index + 1), appearance, ...items.slice(index + 1)],
+      onSelect(id) {
+        if (items.some((item) => item.id === id && !item.disabled && !item.type)) onSelect(id);
+      }
+    };
+  }
+
+  // src/appearance.css
+  var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n";
+
+  // src/appearance.js
+  var h2 = import_react2.default.createElement;
+  var icons = {
+    appearance: "M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1v12a6 6 0 0 1 0-12Z",
+    light: "M11.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1",
+    dark: "M14.5 9.2A6.7 6.7 0 0 1 6.8 1.5a6.7 6.7 0 1 0 7.7 7.7Z",
+    system: "M3 2h10q1.5 0 1.5 1.5v6Q14.5 11 13 11H3q-1.5 0-1.5-1.5v-6Q1.5 2 3 2ZM8 11v3m-3 0h6",
+    check: "M2.5 8.2 6 11.7 13.5 4",
+    language: "M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM1 8h14M8 1C4 4 4 12 8 15c4-3 4-11 0-14Z",
+    next: "m6 3 5 5-5 5",
+    back: "m10 3-5 5 5 5"
+  };
+  function icon(name2) {
+    const filled = name2 === "appearance";
+    return h2("svg", {
+      width: 14,
+      height: 14,
+      viewBox: "0 0 16 16",
+      "aria-hidden": true,
+      fill: filled ? "currentColor" : "none",
+      fillRule: "evenodd",
+      stroke: filled ? "none" : "currentColor",
+      strokeWidth: name2 === "check" ? 1.6 : 1.2,
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }, h2("path", { d: icons[name2] }));
+  }
+  function walk(event, rows) {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    const { key } = event;
+    if (!["Home", "End", "ArrowDown", "ArrowUp"].includes(key)) return;
+    const step = key === "ArrowDown" ? 1 : -1;
+    const next = key === "Home" ? 0 : key === "End" ? rows.length - 1 : (rows.indexOf(event.target) + step + rows.length) % rows.length;
+    event.preventDefault();
+    event.stopPropagation();
+    rows[next].focus();
+    return true;
+  }
+  function AppearanceGroups({ groups }) {
+    const id = import_react2.default.useId();
+    const triggers = import_react2.default.useRef([]);
+    const panel = import_react2.default.useRef(null);
+    const restore = import_react2.default.useRef(null);
+    const hoverTimer = import_react2.default.useRef(null);
+    const [open, setOpen] = import_react2.default.useState(null);
+    const group = groups[open?.index];
+    function cancelHover() {
+      clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+    function hover(index) {
+      cancelHover();
+      if (open?.index === index) return;
+      if (!open) return setOpen({ index, enter: false });
+      hoverTimer.current = setTimeout(() => {
+        const trigger = triggers.current[index];
+        if (panel.current?.contains(trigger.ownerDocument.activeElement)) trigger.focus();
+        setOpen({ index, enter: false });
+      }, 180);
+    }
+    function back() {
+      cancelHover();
+      restore.current = open.index;
+      setOpen(null);
+    }
+    import_react2.default.useLayoutEffect(() => {
+      if (!open) {
+        if (restore.current !== null) triggers.current[restore.current]?.focus();
+        restore.current = null;
+        return;
+      }
+      const list = panel.current;
+      const trigger = triggers.current[open.index];
+      const win = list.ownerDocument.defaultView;
+      let observer;
+      function position() {
+        const row = trigger.getBoundingClientRect();
+        const inset = parseFloat(win.getComputedStyle(list).getPropertyValue("--dsh-frame-overlay-top")) || 0;
+        const pos = placeChoices(row, list.offsetWidth, list.offsetHeight, win.innerWidth, win.innerHeight, Math.max(12, inset));
+        if (pos) {
+          list.style.left = `${pos.left}px`;
+          list.style.top = `${pos.top}px`;
+        } else setOpen(open.enter || list.contains(list.ownerDocument.activeElement) ? { ...open, page: true } : null);
+      }
+      if (!open.page) {
+        if (!list.showPopover) {
+          setOpen(open.enter ? { ...open, page: true } : null);
+          return;
+        }
+        list.showPopover();
+        position();
+        observer = new win.ResizeObserver(position);
+        observer.observe(list);
+        observer.observe(trigger);
+        win.addEventListener("resize", position);
+      }
+      if (open.enter || open.page) {
+        const selected = list.querySelector('[aria-checked="true"]') ?? list.querySelector('[role="menuitemradio"]');
+        selected?.focus();
+      }
+      function escape(event) {
+        if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) back();
+      }
+      win.addEventListener("keydown", escape, true);
+      return () => {
+        cancelHover();
+        win.removeEventListener("keydown", escape, true);
+        win.removeEventListener("resize", position);
+        observer?.disconnect();
+        if (!open.page && list.isConnected) list.hidePopover();
+      };
+    }, [open]);
+    function navigate(event) {
+      cancelHover();
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "ArrowLeft") back();
+      else if (event.key === "Tab" && !event.shiftKey) event.target.click();
+      else return walk(event, [...panel.current.querySelectorAll("button")]);
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    return h2(
+      "div",
+      { className: "sbc-appearance" },
+      h2("style", null, appearance_default),
+      !open?.page && groups.map(({ id: key, label }, index) => h2("button", {
+        key,
+        type: "button",
+        role: "menuitem",
+        ref: (node) => {
+          triggers.current[index] = node;
+        },
+        "aria-haspopup": "menu",
+        "aria-expanded": open?.index === index,
+        "aria-controls": open?.index === index ? id : void 0,
+        onPointerEnter(event) {
+          if (event.pointerType === "mouse") hover(index);
+        },
+        onKeyDown(event) {
+          cancelHover();
+          if (open && event.key === "ArrowLeft") {
+            event.preventDefault();
+            back();
+          } else if (walk(event, triggers.current)) setOpen(null);
+        },
+        onClick() {
+          cancelHover();
+          setOpen({ index, enter: true });
+        }
+      }, icon(key === "mode" ? "appearance" : "language"), h2("span", null, label), icon("next"))),
+      group && h2(
+        "div",
+        {
+          key: `${group.id}-${!!open.page}`,
+          ref: panel,
+          role: "menu",
+          id,
+          "aria-label": group.label,
+          className: "sbc-choices",
+          popover: open.page ? void 0 : "manual",
+          onKeyDown: navigate,
+          onPointerEnter: cancelHover
+        },
+        open.page && h2("button", { type: "button", role: "menuitem", onClick: back }, icon("back"), group.label),
+        group.choices.map((choice) => h2("button", {
+          key: choice.id,
+          type: "button",
+          role: "menuitemradio",
+          "aria-checked": choice.selected,
+          onClick: choice.select
+        }, choice.icon && icon(choice.icon), h2("span", null, choice.label), choice.selected && icon("check")))
+      )
+    );
+  }
+  function appearanceMenu(ctx, t, preference, menu) {
+    const appearance = {
+      id: "silicon.appearance",
+      label: ctx.locale.bind("settings.theme")("appearance.title"),
+      icon: icon("appearance"),
+      // Stock submenu entries are leaf buttons. Use its presentation container
+      // to host both triggers and the next level without nesting buttons.
+      submenu: [{ type: "label", id: "groups", text: h2(AppearanceGroups, {
+        groups: appearanceGroups(ctx, preference, t)
+      }) }]
+    };
+    return extendMenu(menu, appearance);
+  }
+  function installAppearance(ctx, t) {
+    const { slots } = ctx;
+    if (!slots.entries || !slots.subscribe) return;
+    slots.inject("settings.launcher", () => followAccountLauncher(slots, (useLauncher) => {
+      return function AppearanceLauncher(props) {
+        const preference = props.useTheme((snapshot) => snapshot.preference);
+        const root = useLauncher(props);
+        const children = root?.props?.children;
+        if (!Array.isArray(children)) return root;
+        const menu = children.find((child) => child?.props?.open && Array.isArray(child.props.items));
+        if (!menu) return root;
+        const extra = appearanceMenu(ctx, t, preference, menu.props);
+        if (!extra) return root;
+        return import_react2.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react2.default.cloneElement(menu, extra) : child) });
+      };
+    }));
+  }
+
   // src/main.js
   var name = "config-silicon-based";
-  var h2 = import_react2.default.createElement;
+  var h3 = import_react3.default.createElement;
   function SettingsIcon({ size }) {
-    return h2("img", {
+    return h3("img", {
       src: icon_default,
       width: size,
       height: size,
@@ -258,6 +550,7 @@ var client = (() => {
     apply(ctx) {
       ctx.effect(() => ctx.locale.register(name, dictionaries), `${name}: dictionaries`);
       const t = ctx.locale.bind(name);
+      ctx.inject(["theme"], (child) => installAppearance(child, t));
       const tabs = createPanelRegistry();
       const sections = createPanelRegistry();
       ctx.provide("siliconSettings", {
@@ -273,7 +566,7 @@ var client = (() => {
         order: 30,
         label: () => t("title"),
         locale: name
-      }, (props) => h2(SettingsPage, { tabs, sections, t: props.t, useMediaQuery: props.useMediaQuery })));
+      }, (props) => h3(SettingsPage, { tabs, sections, t: props.t, useMediaQuery: props.useMediaQuery })));
       ctx.slots.inject("settings.section.icon", () => ctx.slots.register({
         name: "settings.section.icon",
         id: name

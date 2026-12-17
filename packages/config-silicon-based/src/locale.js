@@ -1,6 +1,7 @@
 export const dictionaries = {
   zh: {
     title: 'DSH 配置(硅基)',
+    mode: '明暗模式',
     plugins: '设置分类',
     general: '通用',
     empty: '暂无通用设置。',
@@ -12,6 +13,7 @@ export const dictionaries = {
   },
   en: {
     title: 'Better DSH settings',
+    mode: 'Color mode',
     plugins: 'Settings categories',
     general: 'General',
     empty: 'No general settings yet.',
@@ -21,4 +23,10 @@ export const dictionaries = {
     readonly: 'These switches are read-only.',
     failed: 'Couldn’t save changes. Try again.',
   },
+  ja: { mode: 'カラーモード' },
+  es: { mode: 'Modo de color' },
+  fr: { mode: 'Mode de couleur' },
+  de: { mode: 'Farbmodus' },
+  ru: { mode: 'Цветовой режим' },
+  pt: { mode: 'Modo de cor' },
 }

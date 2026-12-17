@@ -1,0 +1,70 @@
+.sbc-appearance {
+  /* Cancel the host's heading inset so these rows align with native rows. */
+  margin: -6px -8px;
+}
+
+.sbc-appearance button {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 6px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-primary);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sbc-appearance button span {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sbc-appearance svg { flex: none; }
+.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }
+.sbc-choices [aria-checked='false']::after {
+  content: '';
+  flex: 0 0 14px;
+}
+
+/* Only one back action on the stacked, narrow-screen page. */
+[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),
+[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {
+  display: none;
+}
+
+.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {
+  outline: none;
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+@media (hover: hover) {
+  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }
+}
+
+.sbc-choices[popover] {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px;
+  width: max-content;
+  min-width: min(163px, 100vw - 24px);
+  max-width: min(360px, 100vw - 24px);
+  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  overflow: auto;
+  border: 0;
+  border-radius: var(--dsw-radius-lg);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  box-shadow: var(--dsw-elevation-prominent);
+  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));
+  backdrop-filter: var(--dsw-menu-backdrop-filter, none);
+}

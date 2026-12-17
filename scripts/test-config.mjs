@@ -3,6 +3,104 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
 import { createPanelRegistry } from '../packages/config-silicon-based/src/registry.js'
+import { appearanceGroups, extendMenu, followAccountLauncher, placeChoices } from '../packages/config-silicon-based/src/launcher.js'
+
+test('外观二级仅显示两个分类，三级菜单连续切换并标记当前偏好', () => {
+  const writes = []
+  let preference = 'system', active = 'zh'
+  const locales = [{ id: 'zh', label: '中文' }, { id: 'ja', label: '日本語' }]
+  const ctx = {
+    theme: { setTheme(id) { preference = id; writes.push(['theme', id]) } },
+    locale: {
+      getLocale: () => ({ active, locales }), bind: () => key => key,
+      setLocale(id) { active = id; writes.push(['locale', id]) },
+    },
+  }
+  const read = () => appearanceGroups(ctx, preference, key => key)
+  const groups = read()
+  assert.deepEqual(groups.map(group => group.label), ['mode', 'language.title'])
+  assert.ok(groups.every(group => !group.select))
+  const [modes, languages] = groups.map(group => group.choices)
+  assert.deepEqual(modes.map(item => item.selected), [false, false, true])
+  assert.deepEqual(languages.map(item => [item.label, item.selected]), [['中文', true], ['日本語', false]])
+  assert.deepEqual(writes, [])
+  for (const [index, group] of groups.entries()) {
+    for (const choice of group.choices) {
+      choice.select()
+      assert.deepEqual(read()[index].choices.filter(item => item.selected).map(item => item.id), [choice.id])
+    }
+  }
+  locales.pop()
+  languages[1].select()
+  assert.deepEqual(writes, [['theme', 'light'], ['theme', 'dark'], ['theme', 'system'], ['locale', 'zh'], ['locale', 'ja']])
+})
+
+test('三级菜单靠右展开，底部上移，右侧放不下时使用单页以免遮住账户菜单', () => {
+  const row = { left: 200, right: 355, top: 340 }
+  assert.deepEqual(placeChoices(row, 163, 110, 800, 600, 12), { left: 363, top: 340 })
+  assert.deepEqual(placeChoices(row, 163, 280, 800, 600, 12), { left: 363, top: 308 })
+  assert.deepEqual(placeChoices(row, 163, 280, 800, 300, 36), { left: 363, top: 36 })
+  assert.equal(placeChoices(row, 163, 280, 460, 300, 36), null)
+  assert.equal(placeChoices({ ...row, left: 16, right: 171 }, 163, 110, 320, 600, 12), null)
+})
+
+test('外观只插入设置和反馈之间，子菜单和未知操作不会触发退出登录', () => {
+  for (const account of ['signin', 'signout']) {
+    const selected = []
+    const items = [{ id: 'settings', shortcut: { keys: ['⌘', ','] } }, { id: 'contact' }, { id: account }]
+    const original = { items, onSelect: id => selected.push(id), onClose: () => selected.push('close') }
+    const appearance = { id: 'silicon.appearance' }
+    const menu = extendMenu(original, appearance)
+    assert.deepEqual(menu.items, [items[0], appearance, items[1], items[2]])
+    assert.equal(items.length, 3)
+    for (const id of ['settings', appearance.id, 'silicon.theme.dark', 'silicon.locale.zh', 'silicon.locale.missing', 'other', 'contact']) menu.onSelect(id)
+    assert.deepEqual(selected, ['settings', 'contact'])
+    menu.onSelect(account)
+    assert.equal(selected.at(-1), account)
+    assert.equal(extendMenu(menu, appearance), undefined)
+    assert.equal(extendMenu({ ...original, items: items.slice(1) }, appearance), undefined)
+  }
+})
+
+test('账户入口延迟挂载、撤销和重载时只保留一个外观入口，卸载后恢复原菜单', () => {
+  const entries = new Set()
+  let update
+  const stop = followAccountLauncher({
+    entries: () => [...entries],
+    subscribe(key, fn) {
+      assert.equal(key, 'settings.launcher')
+      update = fn
+      return () => { update = undefined }
+    },
+    register(options, component) {
+      const entry = { options, component }
+      entries.add(entry)
+      return () => entries.delete(entry)
+    },
+  }, component => () => component())
+  const account = { locale: 'settings.account', options: {}, inject: () => ({}), component: () => 'original' }
+  entries.add(account)
+  update()
+  const enhanced = [...entries][1]
+  update()
+  assert.equal(entries.size, 2)
+  assert.equal(enhanced.options.inject, account.inject)
+  assert.equal(enhanced.component(), 'original')
+  entries.delete(account)
+  update()
+  assert.equal(entries.size, 0)
+  const other = { options: { priority: -1 }, component: () => 'third party' }
+  entries.add(other)
+  entries.add(account)
+  update()
+  assert.equal(entries.size, 2)
+  entries.delete(other)
+  update()
+  assert.equal(entries.size, 2)
+  stop()
+  assert.equal(update, undefined)
+  assert.deepEqual([...entries], [account])
+})
 
 test('配置项按插件排序，重复注册被拒绝，旧清理函数不移除新面板', () => {
   const panels = createPanelRegistry()
@@ -52,6 +150,7 @@ function fixture() {
       slots: { inject: (_, run) => run(), register: (opts, view) => slots.set(opts.name, view) },
       provide(name, value) { assert.equal(name, 'siliconSettings'); service = value },
       inject([name], run) {
+        if (pkg === 'config' && name === 'theme') return
         assert.equal(name, 'siliconSettings')
         run({ siliconSettings: service, effect: fn => cleanup.push(fn()) })
       },

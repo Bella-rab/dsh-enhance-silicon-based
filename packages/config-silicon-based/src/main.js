@@ -3,6 +3,7 @@ import icon from '../icon.svg'
 import { SettingsPage } from './page.js'
 import { dictionaries } from './locale.js'
 import { createPanelRegistry } from './registry.js'
+import { installAppearance } from './appearance.js'
 
 const name = 'config-silicon-based'
 const h = React.createElement
@@ -20,6 +21,7 @@ export default {
   apply(ctx) {
     ctx.effect(() => ctx.locale.register(name, dictionaries), `${name}: dictionaries`)
     const t = ctx.locale.bind(name)
+    ctx.inject(['theme'], child => installAppearance(child, t))
     const tabs = createPanelRegistry()
     const sections = createPanelRegistry()
     ctx.provide('siliconSettings', {
