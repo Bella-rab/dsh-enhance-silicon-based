@@ -1,7 +1,7 @@
 {
   "name": "composer-effects-silicon-based",
   "version": "1.1.0",
-  "description": "[硅基]季节&节日氛围：为输入框添加落雪、星光、气泡或雨滴等可选季节装饰。",
+  "description": "[硅基]氛围，为输入框增添氛围动效。",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -31,7 +31,7 @@
     "deepseek-harness",
     "silicon-based",
     "composer-effects",
-    "seasonal"
+    "atmosphere"
   ],
   "engines": {
     "dsh": "^0.3.0-rc.2"

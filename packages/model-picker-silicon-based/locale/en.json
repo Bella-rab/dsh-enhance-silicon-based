@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "[Silicon-based] Model picker",
-    "description": "Click the model name in the composer to open a searchable two-pane picker: filter providers on the left, browse models with brand logos and adjust thinking effort on the right, with a glowing particle effect at the top level. The selection stays in sync with /model; disabling the plugin restores DSH's own model menu."
+    "description": "Find and switch between models across providers."
   }
 }

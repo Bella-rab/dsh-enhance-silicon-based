@@ -81,7 +81,7 @@ function fixture(overrides = {}) {
     },
   }
   definition.factory(() => react).apply({
-    locale: { register() {} }, effect: fn => fn(),
+    locale: { register() {} }, effect: fn => fn(), inject() {},
     slots: { inject: (_, fn) => fn(), register(options, component) { registration = options; seat = component } },
     sessions: { subagentAddress: id => id === 'main' ? undefined : { mode: id } },
     modelDirectories: { directoryFor: () => directory },

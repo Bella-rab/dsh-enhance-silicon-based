@@ -1,7 +1,7 @@
 {
   "name": "delete-session-silicon-based",
   "version": "1.1.0",
-  "description": "[硅基]删除会话：在 DSH 会话菜单中加入永久删除会话的确认入口，二次确认、不保留备份。",
+  "description": "[硅基]删除会话，永久删除本地会话记录，无法撤销。",
   "license": "MIT",
   "repository": {
     "type": "git",

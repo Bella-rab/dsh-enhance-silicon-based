@@ -1,6 +1,4 @@
 import snow from './snow/index.js'
-import stars from './stars.js'
-import bubbles from './bubbles.js'
 import rain from './rain.js'
 
 // Registration order is the order in Settings. Each layer factory returns
@@ -8,8 +6,6 @@ import rain from './rain.js'
 const definitions = [
   { id: 'off', label: { en: 'Off', zh: '关闭' } },
   snow,
-  stars,
-  bubbles,
   rain,
 ]
 
@@ -31,5 +27,6 @@ export const effects = Array.from(registry.values())
 
 // Stable references also serve as useSyncExternalStore snapshots.
 export function resolveEffect(id) {
+  if (id === 'stars' || id === 'bubbles') return registry.get('off')
   return registry.get(id) ?? registry.get(snow.id)
 }

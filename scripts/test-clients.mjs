@@ -17,6 +17,12 @@ const check = (name, condition, detail) => {
 
 const cases = [
   {
+    dir: 'config-silicon-based',
+    name: 'config-silicon-based',
+    slots: ['settings.section', 'settings.section.icon'],
+    menus: 0,
+  },
+  {
     dir: 'delete-session-silicon-based',
     name: 'delete-session-silicon-based',
     slots: ['contextMenu.icon', 'shell.overlay'],
@@ -31,7 +37,7 @@ const cases = [
   {
     dir: 'composer-effects-silicon-based',
     name: 'composer-effects-silicon-based',
-    slots: ['conversation.input.overlay', 'conversation.input.dock', 'settings.general.item'],
+    slots: ['conversation.input.overlay', 'conversation.input.dock'],
     menus: 0,
   },
 ]
@@ -70,6 +76,11 @@ for (const expected of cases) {
       bind: () => (key) => key,
     },
     effect(fn) { return fn() },
+    inject() {}, // No optional services in the standalone case.
+    provide(key, service) {
+      check('配置页提供插件注册服务', key === 'siliconSettings' && typeof service.register === 'function')
+    },
+    configForms: { get(id) { check('配置页面使用自身的设置', id === expected.name); return {} } },
     slots: {
       inject(_slot, fn) { return fn() },
       register(options) {

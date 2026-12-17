@@ -42,9 +42,10 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
+  var import_react8 = __toESM(__require("react"), 1);
 
   // src/layers.js
-  var import_react4 = __toESM(__require("react"), 1);
+  var import_react5 = __toESM(__require("react"), 1);
 
   // src/effects/snow/index.js
   var import_react3 = __toESM(__require("react"), 1);
@@ -174,66 +175,42 @@ var client = (() => {
     }
   };
 
-  // src/effects/stars.css
-  var stars_default = ".sce-stars {\n  top: var(--sce-y);\n  left: var(--sce-x);\n  width: var(--sce-size);\n  height: var(--sce-size);\n  background: var(--sce-star);\n  clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);\n  animation: sce-twinkle var(--sce-dur) ease-in-out var(--sce-delay) infinite both;\n}\n\n@keyframes sce-twinkle {\n  0%, 100% {\n    opacity: calc(var(--sce-o) * .15);\n    transform: scale(.5) rotate(0deg);\n  }\n\n  50% {\n    opacity: var(--sce-o);\n    transform: scale(1) rotate(calc(var(--sce-rot) * 1deg));\n  }\n}\n";
-
-  // src/effects/stars.js
-  var stars_default2 = {
-    id: "stars",
-    label: { en: "Starlight", zh: "星光" },
-    createOverlay() {
-      const content = particles("sce-p sce-stars", 20, 22434, (rnd) => ({
-        "--sce-x": `${range(rnd, 3, 96, 1)}%`,
-        "--sce-y": `${range(rnd, 5, 88, 1)}%`,
-        "--sce-size": `${range(rnd, 3.5, 8, 1)}px`,
-        "--sce-dur": `${range(rnd, 2.4, 6.2, 2)}s`,
-        "--sce-delay": `-${range(rnd, 0, 6.2, 2)}s`,
-        "--sce-rot": String(range(rnd, 0, 90, 0)),
-        "--sce-o": String(range(rnd, 0.5, 0.95, 2))
-      }));
-      return { css: stars_default, content };
-    }
-  };
-
-  // src/effects/bubbles.css
-  var bubbles_default = ".sce-bubbles {\n  box-sizing: border-box;\n  top: 100%;\n  left: var(--sce-x);\n  width: var(--sce-size);\n  height: var(--sce-size);\n  border: 1px solid color-mix(in srgb, var(--sce-ice) 70%, transparent);\n  border-radius: 50%;\n  corner-shape: round;\n  background:\n    radial-gradient(\n      circle at 32% 30%,\n      color-mix(in srgb, var(--sce-gleam) 80%, transparent) 0%,\n      color-mix(in srgb, var(--sce-gleam) 80%, transparent) 9%,\n      transparent 32%\n    ),\n    color-mix(in srgb, var(--sce-ice) 10%, transparent);\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sce-ice) 16%, transparent);\n  animation: sce-bubble-rise var(--sce-dur) ease-in-out var(--sce-delay) infinite both;\n}\n\n@keyframes sce-bubble-rise {\n  0% {\n    transform: translate3d(0, 0, 0) scale(.86);\n    opacity: 0;\n  }\n\n  10% {\n    opacity: var(--sce-o);\n  }\n\n  25% {\n    transform: translate3d(var(--sce-drift), calc((var(--sce-h) + 24px) * -.25), 0) scale(.96);\n  }\n\n  50% {\n    transform: translate3d(0, calc((var(--sce-h) + 24px) * -.5), 0) scale(1);\n  }\n\n  75% {\n    transform: translate3d(calc(var(--sce-drift) * -.6), calc((var(--sce-h) + 24px) * -.75), 0) scale(1.03);\n  }\n\n  88% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(0, calc((var(--sce-h) + 24px) * -1), 0) scale(1.08);\n    opacity: 0;\n  }\n}\n";
-
-  // src/effects/bubbles.js
-  var bubbles_default2 = {
-    id: "bubbles",
-    label: { en: "Bubbles", zh: "气泡" },
-    createOverlay() {
-      const content = particles("sce-p sce-bubbles", 16, 11582238, (rnd) => ({
-        "--sce-x": `${range(rnd, 4, 95, 1)}%`,
-        "--sce-size": `${range(rnd, 7, 19, 1)}px`,
-        "--sce-dur": `${range(rnd, 6, 13.5, 2)}s`,
-        "--sce-delay": `-${range(rnd, 0, 13.5, 2)}s`,
-        "--sce-drift": `${range(rnd, -14, 14, 1)}px`,
-        "--sce-o": String(range(rnd, 0.3, 0.6, 2))
-      }));
-      return { css: bubbles_default, content };
-    }
-  };
+  // src/effects/rain.js
+  var import_react4 = __toESM(__require("react"), 1);
 
   // src/effects/rain.css
-  var rain_default = ".sce-rain {\n  top: -24px;\n  left: var(--sce-x);\n  width: var(--sce-w);\n  height: var(--sce-len);\n  border-radius: 999px;\n  corner-shape: round;\n  background: linear-gradient(to bottom, transparent, var(--sce-ice));\n  animation: sce-rain-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n@keyframes sce-rain-fall {\n  0% {\n    transform: translate3d(0, 0, 0) rotate(var(--sce-tilt));\n    opacity: 0;\n  }\n\n  12% {\n    opacity: var(--sce-o);\n  }\n\n  82% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(var(--sce-drift), calc(var(--sce-h) + 30px), 0) rotate(var(--sce-tilt));\n    opacity: 0;\n  }\n}\n";
+  var rain_default = ".sce-rain, .sce-wet-edge {\n  --water: color-mix(in srgb, var(--dsw-alias-state-business-primary) 65%, var(--dsw-alias-label-primary));\n  --glint: color-mix(in srgb, var(--water) 38%, var(--dsw-alias-bg-base));\n  position: absolute;\n  pointer-events: none;\n}\n\n.sce-wet-edge {\n  inset: 0 0 auto;\n  height: 16px;\n  background: linear-gradient(transparent, color-mix(in srgb, var(--water) 9%, transparent) 1px, transparent),\n    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--glint) 70%, transparent), transparent 70%) top / 100% 3px no-repeat;\n}\n\n.sce-rain {\n  left: var(--sce-x);\n  bottom: 3px;\n  opacity: var(--sce-o);\n  color: var(--water);\n}\n\n.sce-rain::before, .sce-near::after, .sce-splash::before, .sce-splash::after {\n  content: '';\n  position: absolute;\n  animation: sce-rain-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n.sce-rain::before {\n  left: -.5px;\n  bottom: 0;\n  width: 1px;\n  height: var(--sce-len);\n  border-radius: 100%;\n  transform-origin: 50% 100%;\n  background: linear-gradient(transparent, currentColor 83%, var(--glint));\n}\n.sce-near::before { width: 1.5px; left: -.75px; }\n\n/* Rotate the local fall axis so the tip always meets the ripple at t=42%. */\n@keyframes sce-rain-fall {\n  0% { transform: rotate(var(--sce-angle)) translateY(calc(-1 * var(--sce-sky-h))); opacity: 0; }\n  13%, 40% { opacity: 1; }\n  42% { transform: rotate(var(--sce-angle)) translateY(0); opacity: 1; }\n  43%, 100% { transform: rotate(var(--sce-angle)) scaleY(0); opacity: 0; }\n}\n\n.sce-near::after {\n  left: -12px;\n  top: -2px;\n  width: 24px;\n  height: 4px;\n  border: 1px solid currentColor;\n  border-radius: 50%;\n  box-sizing: border-box;\n  animation-name: sce-ripple;\n}\n@keyframes sce-ripple {\n  0%, 41% { opacity: 0; transform: scale(.08); }\n  43% { opacity: .85; transform: scale(.22, .4); }\n  57% { opacity: .4; transform: scale(.72, .85); }\n  82%, 100% { opacity: 0; transform: scale(1.25, 1); }\n}\n\n.sce-splash::before, .sce-splash::after {\n  --arc: 7px;\n  left: -1px;\n  bottom: 0;\n  height: 2px;\n  width: 2px;\n  border-radius: 50%;\n  background: currentColor;\n  animation-name: sce-spray;\n}\n.sce-splash::after { --arc: -5px; height: 1.5px; width: 1.5px; }\n@keyframes sce-spray {\n  0%, 42% { transform: translate(0, 0); opacity: 0; }\n  44% { opacity: .92; }\n  48% { transform: translate(calc(var(--arc) * .25), -5px); }\n  54% { transform: translate(calc(var(--arc) * .5), -6.5px); opacity: .68; }\n  60% { transform: translate(calc(var(--arc) * .75), -5px); }\n  66%, 100% { transform: translate(var(--arc), 0); opacity: 0; }\n}\n";
 
   // src/effects/rain.js
+  var h4 = import_react4.default.createElement;
+  function shower() {
+    const rnd = seededRandom(31258);
+    return Array.from({ length: 36 }, (_, i) => {
+      const near = i % 3 === 0;
+      const period = near ? range(rnd, 0.95, 1.42, 2) : range(rnd, 1.35, 2, 2);
+      const style = {
+        "--sce-x": `${range(rnd, 3 + i * 2.6, 5.6 + i * 2.6, 2)}%`,
+        "--sce-len": `${near ? range(rnd, 13, 19, 1) : range(rnd, 7, 12, 1)}px`,
+        "--sce-dur": `${period}s`,
+        "--sce-delay": `-${range(rnd, 0, period, 3)}s`,
+        "--sce-o": near ? range(rnd, 0.58, 0.85, 2) : range(rnd, 0.22, 0.46, 2),
+        "--sce-angle": `${range(rnd, -13, -8, 1)}deg`
+      };
+      return h4(
+        "i",
+        { key: i, className: near ? "sce-rain sce-near" : "sce-rain", style },
+        near && h4("span", { className: "sce-splash" })
+      );
+    });
+  }
   var rain_default2 = {
     id: "rain",
-    label: { en: "Rain", zh: "雨滴" },
+    label: { en: "Rain", zh: "下雨" },
+    createSky() {
+      return { css: rain_default, content: shower() };
+    },
     createOverlay() {
-      const content = particles("sce-p sce-rain", 24, 31258, (rnd) => ({
-        "--sce-x": `${range(rnd, 0, 100, 1)}%`,
-        "--sce-len": `${range(rnd, 8, 20, 1)}px`,
-        "--sce-w": `${range(rnd, 1, 1.6, 1)}px`,
-        "--sce-dur": `${range(rnd, 0.7, 1.5, 2)}s`,
-        "--sce-delay": `-${range(rnd, 0, 1.5, 2)}s`,
-        "--sce-drift": `${range(rnd, 10, 30, 1)}px`,
-        "--sce-tilt": `${range(rnd, -16, -8, 0)}deg`,
-        "--sce-o": String(range(rnd, 0.3, 0.6, 2))
-      }));
-      return { css: rain_default, content };
+      return { css: "", content: h4("div", { className: "sce-wet-edge" }) };
     }
   };
 
@@ -241,8 +218,6 @@ var client = (() => {
   var definitions = [
     { id: "off", label: { en: "Off", zh: "关闭" } },
     snow_default2,
-    stars_default2,
-    bubbles_default2,
     rain_default2
   ];
   function lazyLayer(create) {
@@ -257,17 +232,23 @@ var client = (() => {
   }
   var effects = Array.from(registry.values());
   function resolveEffect(id) {
+    if (id === "stars" || id === "bubbles") return registry.get("off");
     return registry.get(id) ?? registry.get(snow_default2.id);
   }
 
   // src/preference.js
-  var storageKey = "dsh.silicon-based.composer-effects.effect";
+  var storageKey = "dsh.silicon-based.composer-effects.environment";
+  var legacyKey = "dsh.silicon-based.composer-effects.effect";
   var listeners = /* @__PURE__ */ new Set();
   var sessionEffect;
   function readComposerEffect() {
     if (sessionEffect !== void 0) return sessionEffect;
     try {
-      return resolveEffect(window.localStorage?.getItem(storageKey));
+      const selected = window.localStorage?.getItem(storageKey);
+      if (selected != null) return resolveEffect(selected);
+      const snapshot = settings?.getSnapshot();
+      if (snapshot?.status === "ready" && snapshot.value.seasonal === false) return resolveEffect("off");
+      return resolveEffect(window.localStorage?.getItem(legacyKey));
     } catch {
       return resolveEffect();
     }
@@ -275,17 +256,36 @@ var client = (() => {
   function notify() {
     for (const listener of Array.from(listeners)) listener();
   }
+  var settings;
+  function connectSettings(form) {
+    settings = form;
+    const unsubscribe = form.subscribe(notify);
+    notify();
+    return () => {
+      unsubscribe();
+      settings = void 0;
+      notify();
+    };
+  }
+  function readActiveEffect() {
+    if (settings?.getSnapshot().status === "loading") return resolveEffect("off");
+    return readComposerEffect();
+  }
   function onStorage(event) {
-    if (event.key !== null && event.key !== storageKey) return;
+    if (event.key !== null && event.key !== storageKey && event.key !== legacyKey) return;
     sessionEffect = void 0;
     notify();
   }
   function subscribeComposerEffect(listener) {
     listeners.add(listener);
-    if (listeners.size === 1) window.addEventListener?.("storage", onStorage);
+    if (listeners.size === 1) {
+      window.addEventListener("storage", onStorage);
+    }
     return () => {
       listeners.delete(listener);
-      if (listeners.size === 0) window.removeEventListener?.("storage", onStorage);
+      if (listeners.size === 0) {
+        window.removeEventListener("storage", onStorage);
+      }
     };
   }
   function writeComposerEffect(value) {
@@ -300,23 +300,23 @@ var client = (() => {
   }
 
   // src/overlay.css
-  var overlay_default = "[data-composer-card]:has(.sce-fx) {\n  isolation: isolate;\n}\n\n.sce-root {\n  --sce-ice: light-dark(\n    color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, var(--dsw-alias-bg-base)),\n    var(--dsw-alias-label-primary)\n  );\n  --sce-star: light-dark(var(--dsw-alias-state-warn-primary), var(--dsw-alias-state-warn-secondary, var(--dsw-alias-state-warn-primary)));\n  --sce-gleam: light-dark(var(--dsw-alias-label-primary-foreground), var(--dsw-alias-label-primary));\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: 0;\n  z-index: -1;\n  pointer-events: none;\n}\n\n.sce-fx {\n  box-sizing: border-box;\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: var(--sce-h, 0px);\n  z-index: -1;\n  overflow: hidden;\n  border-radius: var(--dsw-radius-panel);\n  pointer-events: none;\n  user-select: none;\n  -webkit-user-select: none;\n  contain: strict;\n}\n\n.sce-p {\n  position: absolute;\n  display: block;\n  pointer-events: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-root {\n    display: none;\n  }\n}\n";
+  var overlay_default = "[data-composer-card]:has(.sce-fx) {\n  isolation: isolate;\n}\n\n.sce-root {\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: 0;\n  z-index: -1;\n  pointer-events: none;\n}\n\n.sce-fx {\n  box-sizing: border-box;\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: var(--sce-h, 0px);\n  z-index: -1;\n  overflow: hidden;\n  border-radius: var(--dsw-radius-panel);\n  pointer-events: none;\n  user-select: none;\n  -webkit-user-select: none;\n  contain: strict;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-root {\n    display: none;\n  }\n}\n";
 
   // src/sky.css
-  var sky_default = ".sce-sky-dock {\n  position: relative;\n  height: 0;\n  margin-top: calc(-1 * var(--dsh-composer-stack-gap));\n  pointer-events: none;\n}\n\n.sce-sky {\n  --sce-sky-h: 80px;\n  position: absolute;\n  left: 50%;\n  bottom: calc(-1 * var(--dsh-composer-stack-gap));\n  transform: translateX(-50%);\n  width: min(calc(100% - 2 * var(--dsh-composer-side-clearance)), var(--dsh-composer-card-max-width));\n  height: var(--sce-sky-h);\n  overflow: hidden;\n  pointer-events: none;\n  z-index: 3;\n}\n\n[data-queue-dock]:has(~ .sce-sky-dock) {\n  position: relative;\n  z-index: 2;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-sky-dock {\n    display: none;\n  }\n}\n";
+  var sky_default = ".sce-sky-dock {\n  position: relative;\n  height: 0;\n  margin-top: calc(-1 * var(--dsh-composer-stack-gap));\n  pointer-events: none;\n}\n\n.sce-sky {\n  --sce-sky-h: 80px;\n  position: absolute;\n  left: 50%;\n  bottom: calc(-1 * var(--dsh-composer-stack-gap));\n  transform: translateX(-50%);\n  width: min(calc(100% - 2 * var(--dsh-composer-side-clearance)), var(--dsh-composer-card-max-width));\n  height: var(--sce-sky-h);\n  overflow: hidden;\n  pointer-events: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-sky-dock {\n    display: none;\n  }\n}\n";
 
   // src/layers.js
-  var h4 = import_react4.default.createElement;
+  var h5 = import_react5.default.createElement;
   function useActiveEffect(useMediaQuery) {
-    const selected = import_react4.default.useSyncExternalStore(subscribeComposerEffect, readComposerEffect);
+    const selected = import_react5.default.useSyncExternalStore(subscribeComposerEffect, readActiveEffect);
     return useMediaQuery("(prefers-reduced-motion: reduce)") ? resolveEffect("off") : selected;
   }
   function ComposerEffects({ useMediaQuery }) {
     const effect = useActiveEffect(useMediaQuery);
     const overlay = effect.overlay();
     const active = Boolean(overlay);
-    const rootRef = import_react4.default.useRef(null);
-    import_react4.default.useLayoutEffect(() => {
+    const rootRef = import_react5.default.useRef(null);
+    import_react5.default.useLayoutEffect(() => {
       if (!active) return;
       const root = rootRef.current;
       const card = root?.closest("[data-composer-card]") ?? root?.parentElement?.parentElement;
@@ -329,12 +329,12 @@ var client = (() => {
       return () => observer.disconnect();
     }, [active]);
     if (!active) return null;
-    return h4(
+    return h5(
       "div",
       { ref: rootRef, className: "sce-root", "data-sce-effect": effect.id, "aria-hidden": "true" },
-      h4("style", { key: "sce-css" }, overlay_default + overlay.css),
+      h5("style", { key: "sce-css" }, overlay_default + overlay.css),
       overlay.edge ?? false,
-      h4(
+      h5(
         "div",
         { className: "sce-fx", "data-sce-effect": effect.id, "aria-hidden": "true" },
         overlay.content
@@ -344,11 +344,11 @@ var client = (() => {
   function ComposerEffectsSky({ useMediaQuery }) {
     const sky = useActiveEffect(useMediaQuery).sky();
     if (!sky) return null;
-    return h4(
+    return h5(
       "div",
       { className: "sce-sky-dock", "aria-hidden": "true" },
-      h4("style", { key: "sce-sky-css" }, sky_default + sky.css),
-      h4("div", { key: "sce-sky", className: "sce-sky" }, sky.content)
+      h5("style", { key: "sce-sky-css" }, sky_default + sky.css),
+      h5("div", { key: "sce-sky", className: "sce-sky" }, sky.content)
     );
   }
 
@@ -358,55 +358,162 @@ var client = (() => {
   }
   var dictionaries = {
     en: {
-      title: "Seasonal & holiday atmosphere",
-      description: "Decorate the message box with snow and frost, starlight, bubbles, or rain. Effects pause when Reduce Motion is on.",
-      label: "Seasonal & holiday atmosphere",
+      title: "Atmosphere",
+      holiday: "Holiday atmosphere",
+      description: "Choose a background effect for the composer.",
+      reduced: "Reduce Motion is on. All effects are paused.",
+      label: "Ambient effects",
       ...optionLabels("en")
     },
     zh: {
-      title: "季节&节日氛围",
-      description: "为输入框添加落雪与冰霜、星光、气泡或雨滴。系统开启「减少动态效果」时自动暂停。",
-      label: "季节&节日氛围",
+      title: "氛围",
+      holiday: "节日氛围",
+      description: "选择输入框周围的效果。",
+      reduced: "系统已开启「减少动态效果」，所有氛围动效已暂停。",
+      label: "环境氛围",
       ...optionLabels("zh")
     }
   };
 
   // src/setting.js
-  var import_react5 = __toESM(__require("react"), 1);
+  var import_react7 = __toESM(__require("react"), 1);
+
+  // src/effect-menu.js
+  var import_react6 = __toESM(__require("react"), 1);
+  var h6 = import_react6.default.createElement;
+  function icon(path) {
+    return h6("svg", {
+      width: 16,
+      height: 16,
+      viewBox: "0 0 16 16",
+      "aria-hidden": true,
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 1.5,
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }, h6("path", { d: path }));
+  }
+  function EffectMenu({ label, hintId, items, selectedId, onSelect }) {
+    const [open, setOpen] = import_react6.default.useState(false);
+    const trigger = import_react6.default.useRef(null);
+    const menu = import_react6.default.useRef(null);
+    const menuId = import_react6.default.useId();
+    const selected = items.find((item) => item.id === selectedId);
+    import_react6.default.useLayoutEffect(() => {
+      if (!open) return;
+      const popup = menu.current;
+      const doc = popup.ownerDocument;
+      const topLayer = popup.showPopover && doc.defaultView.CSS.supports("position-anchor: --sce-anchor");
+      if (topLayer) {
+        popup.setAttribute("popover", "manual");
+        popup.showPopover();
+      }
+      popup.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+      function dismiss(event) {
+        if (!popup.contains(event.target) && !trigger.current.contains(event.target)) setOpen(false);
+      }
+      doc.addEventListener("pointerdown", dismiss, true);
+      doc.addEventListener("focusin", dismiss, true);
+      return () => {
+        doc.removeEventListener("pointerdown", dismiss, true);
+        doc.removeEventListener("focusin", dismiss, true);
+        if (topLayer && popup.matches(":popover-open")) popup.hidePopover();
+      };
+    }, [open]);
+    function close() {
+      setOpen(false);
+      trigger.current.focus({ preventScroll: true });
+    }
+    function onKeyDown(event) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
+      const { key } = event;
+      if (key === "Escape" || key === "Tab") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (key === "Tab" && !event.shiftKey) event.target.click();
+        else close();
+        return;
+      }
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const rows = Array.from(event.currentTarget.children);
+      const offset = key === "ArrowDown" ? 1 : -1;
+      const index = (rows.indexOf(event.target) + offset + rows.length) % rows.length;
+      rows[key === "Home" ? 0 : key === "End" ? rows.length - 1 : index].focus();
+    }
+    return h6(
+      "div",
+      { className: "sce-setting-control" },
+      h6("button", {
+        ref: trigger,
+        type: "button",
+        className: "sce-select",
+        "aria-label": `${label} ${selected.label}`,
+        "aria-describedby": hintId,
+        "aria-haspopup": "menu",
+        "aria-expanded": open,
+        "aria-controls": open ? menuId : void 0,
+        onClick: () => setOpen(!open),
+        onKeyDown(event) {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }
+      }, selected.label, icon("M3.5 6 8 10.5 12.5 6")),
+      open && h6(
+        "div",
+        { ref: menu, id: menuId, role: "menu", "aria-label": label, className: "sce-menu", onKeyDown },
+        items.map(({ id, label: label2 }) => h6("button", {
+          key: id,
+          type: "button",
+          role: "menuitemradio",
+          tabIndex: -1,
+          "aria-checked": id === selectedId,
+          onPointerMove(event) {
+            if (event.pointerType === "mouse") event.currentTarget.focus({ preventScroll: true });
+          },
+          onClick() {
+            onSelect(id);
+            close();
+          }
+        }, label2, id === selectedId && icon("M3 8.5 6.5 12 13 4.5")))
+      )
+    );
+  }
 
   // src/setting.css
-  var setting_default = ".sce-setting {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 16px 0;\n  border-bottom: 0.5px solid var(--dsw-alias-border-l2);\n}\n\n.sce-setting-text {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  padding-right: 48px;\n}\n\n.sce-setting-title {\n  font-size: 14px;\n  font-weight: 400;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sce-setting-desc {\n  margin: 0;\n  font-size: 12px;\n  font-weight: 400;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sce-setting-control {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n\n.sce-select {\n  box-sizing: border-box;\n  height: 36px;\n  min-width: 132px;\n  padding: 0 10px;\n  border: 0.5px solid var(--dsw-alias-border-l4);\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-layer-3);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n\n.sce-select:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-business-primary);\n  outline-offset: 2px;\n}\n\n@media (hover: hover) {\n  .sce-select:hover {\n    border-color: var(--dsw-alias-border-l3);\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n@media (max-width: 640px) {\n  .sce-setting {\n    flex-wrap: wrap;\n  }\n\n  .sce-setting-text {\n    padding-right: 0;\n  }\n}\n";
+  var setting_default = ".sce-setting {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n  padding: 16px 0;\n  border-top: 0.5px solid var(--dsw-alias-border-l2);\n}\n\n.sce-setting-text {\n  flex: 1 1 120px;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.sce-setting-title {\n  font-size: 14px;\n  font-weight: 400;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sce-setting-desc {\n  margin: 0;\n  font-size: 12px;\n  font-weight: 400;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sce-setting-control {\n  position: relative;\n  anchor-scope: --sce-anchor;\n  margin-inline-start: auto;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n\n.sce-select {\n  anchor-name: --sce-anchor;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n\n.sce-select:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-business-primary);\n  outline-offset: 2px;\n}\n\n.sce-menu {\n  position: absolute;\n  inset: calc(100% + 4px) 0 auto auto;\n  z-index: 100;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(144px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100vh - 24px);\n  overflow: auto;\n  margin: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n  color: var(--dsw-alias-label-primary);\n}\n\n.sce-menu[popover] {\n  position: fixed;\n  position-anchor: --sce-anchor;\n  inset: calc(anchor(bottom) + 4px) max(12px, anchor(right)) auto auto;\n  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;\n}\n\n.sce-menu button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sce-menu button:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n@media (hover: hover) {\n  .sce-select:hover, .sce-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
 
   // src/setting.js
-  var h5 = import_react5.default.createElement;
-  function ComposerEffectsSetting({ t }) {
-    const effect = import_react5.default.useSyncExternalStore(subscribeComposerEffect, readComposerEffect);
-    return h5(
+  var h7 = import_react7.default.createElement;
+  function ComposerEffectsSetting({ t, useMediaQuery }) {
+    const effect = import_react7.default.useSyncExternalStore(subscribeComposerEffect, readComposerEffect);
+    const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+    const hintId = import_react7.default.useId();
+    return h7(
       "div",
       { className: "sce-setting" },
-      h5("style", { key: "sce-setting-css" }, setting_default),
-      h5(
+      h7("style", { key: "sce-setting-css" }, setting_default),
+      h7(
         "div",
         { className: "sce-setting-text" },
-        h5("div", { className: "sce-setting-title" }, t("title")),
-        h5("p", { className: "sce-setting-desc" }, t("description"))
-      ),
-      h5(
-        "div",
-        { className: "sce-setting-control" },
-        h5(
-          "select",
-          {
-            className: "sce-select",
-            value: effect.id,
-            "aria-label": t("label"),
-            onChange: (event) => {
-              writeComposerEffect(event.target.value);
-            }
-          },
-          effects.map(({ id }) => h5("option", { key: id, value: id }, t(`option.${id}`)))
+        h7("div", { className: "sce-setting-title" }, t("label")),
+        h7(
+          "p",
+          { id: hintId, className: "sce-setting-desc", role: "status" },
+          t(reduced ? "reduced" : "description")
         )
-      )
+      ),
+      h7(EffectMenu, {
+        label: t("label"),
+        hintId,
+        selectedId: effect.id,
+        items: effects.map(({ id }) => ({ id, label: t(`option.${id}`) })),
+        onSelect: writeComposerEffect
+      })
     );
   }
 
@@ -417,6 +524,19 @@ var client = (() => {
     inject: ["slots", "locale"],
     apply(ctx) {
       ctx.effect(() => ctx.locale.register(name, dictionaries), `${name}: dictionaries`);
+      ctx.inject(["siliconSettings"], (child) => {
+        const t = ctx.locale.bind(name);
+        const { form, registerGeneralSection } = child.siliconSettings;
+        child.effect(() => registerGeneralSection({
+          id: name,
+          order: 10,
+          title: () => t("title"),
+          form,
+          switches: [{ field: "holiday", label: () => t("holiday") }],
+          Content: ({ useMediaQuery }) => import_react8.default.createElement(ComposerEffectsSetting, { t, useMediaQuery })
+        }));
+        child.effect(() => connectSettings(form));
+      });
       ctx.slots.inject("conversation.input.overlay", () => ctx.slots.register({
         name: "conversation.input.overlay",
         id: name,
@@ -427,17 +547,10 @@ var client = (() => {
       ctx.slots.inject("conversation.input.dock", () => ctx.slots.register({
         name: "conversation.input.dock",
         id: `${name}-sky`,
-        order: 30,
-        // After the queue dock (20).
+        order: 15,
+        // Keep the falling layer above the queue (20), clear of its controls.
         locale: name
       }, ComposerEffectsSky));
-      ctx.slots.inject("settings.general.item", () => ctx.slots.register({
-        name: "settings.general.item",
-        id: name,
-        order: 12,
-        // After Appearance (10) and Font size (11).
-        locale: name
-      }, ComposerEffectsSetting));
     }
   };
   return __toCommonJS(main_exports);

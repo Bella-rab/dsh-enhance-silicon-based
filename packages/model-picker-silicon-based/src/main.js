@@ -28,6 +28,12 @@ export default {
       () => pctx.locale.register(MODEL_NS, MODEL_DICTIONARIES),
       'model-picker-silicon-based: dictionaries',
     )
+    pctx.inject(['siliconSettings'], child => {
+      const t = pctx.locale.bind(MODEL_NS)
+      child.effect(() => child.siliconSettings.register({
+        id: MODEL_NS, order: 20, title: () => t('settingsTitle'),
+      }))
+    })
     pctx.slots.inject('conversation.input.model', () => pctx.slots.register({
       name: 'conversation.input.model',
       // Lower than the shipped selector's priority 0: a `single` slot

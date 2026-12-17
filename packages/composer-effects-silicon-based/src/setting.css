@@ -2,17 +2,17 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
   padding: 16px 0;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
 }
 
 .sce-setting-text {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-right: 48px;
 }
 
 .sce-setting-title {
@@ -31,19 +31,24 @@
 }
 
 .sce-setting-control {
+  position: relative;
+  anchor-scope: --sce-anchor;
+  margin-inline-start: auto;
   flex: none;
   display: inline-flex;
   align-items: center;
 }
 
 .sce-select {
-  box-sizing: border-box;
+  anchor-name: --sce-anchor;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   height: 36px;
-  min-width: 132px;
-  padding: 0 10px;
-  border: 0.5px solid var(--dsw-alias-border-l4);
+  padding: 0 14px;
+  border: none;
   border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-layer-3);
+  background: var(--dsw-alias-bg-module-platform);
   color: var(--dsw-alias-label-primary);
   font: inherit;
   font-size: 14px;
@@ -56,19 +61,57 @@
   outline-offset: 2px;
 }
 
-@media (hover: hover) {
-  .sce-select:hover {
-    border-color: var(--dsw-alias-border-l3);
-    background: var(--dsw-alias-interactive-bg-hover);
-  }
+.sce-menu {
+  position: absolute;
+  inset: calc(100% + 4px) 0 auto auto;
+  z-index: 100;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(144px, 100vw - 24px);
+  max-width: min(360px, 100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--dsw-radius-lg);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  box-shadow: var(--dsw-elevation-prominent);
+  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));
+  backdrop-filter: var(--dsw-menu-backdrop-filter, none);
+  color: var(--dsw-alias-label-primary);
 }
 
-@media (max-width: 640px) {
-  .sce-setting {
-    flex-wrap: wrap;
-  }
+.sce-menu[popover] {
+  position: fixed;
+  position-anchor: --sce-anchor;
+  inset: calc(anchor(bottom) + 4px) max(12px, anchor(right)) auto auto;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+}
 
-  .sce-setting-text {
-    padding-right: 0;
-  }
+.sce-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.sce-menu button:focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .sce-select:hover, .sce-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }
 }

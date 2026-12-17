@@ -15,12 +15,6 @@
   height: var(--sce-sky-h);
   overflow: hidden;
   pointer-events: none;
-  z-index: 3;
-}
-
-[data-queue-dock]:has(~ .sce-sky-dock) {
-  position: relative;
-  z-index: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 /**
- * Checks the repository-level contract of the three standalone plugin packages.
+ * Checks the repository-level contract of the standalone plugin packages.
  * Run: node scripts/test-packages.mjs
  */
 import fs from 'node:fs'
@@ -14,6 +14,13 @@ const check = (name, condition, detail) => {
 }
 
 const expected = [
+  {
+    dir: 'config-silicon-based',
+    name: 'config-silicon-based',
+    zh: '[硅基]更好的 DSH 配置',
+    en: '[Silicon-based] Better DSH settings',
+    forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects', 'localStorage'],
+  },
   {
     dir: 'delete-session-silicon-based',
     name: 'delete-session-silicon-based',
@@ -31,8 +38,8 @@ const expected = [
   {
     dir: 'composer-effects-silicon-based',
     name: 'composer-effects-silicon-based',
-    zh: '[硅基]季节&节日氛围',
-    en: '[Silicon-based] Seasonal & holiday atmosphere',
+    zh: '[硅基]氛围',
+    en: '[Silicon-based] Atmosphere',
     forbidden: ['ModelPicker', 'DeleteSession', 'MODEL_NS', 'delete-session-silicon-based', 'model-picker-silicon-based'],
   },
 ]
@@ -44,7 +51,7 @@ check('仓库根没有遗留单包入口', !fs.existsSync(path.join(ROOT, 'clien
 
 const actualDirs = fs.readdirSync(path.join(ROOT, 'packages'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
-check('packages/ 恰好是三个插件', JSON.stringify(actualDirs) === JSON.stringify(expected.map((pkg) => pkg.dir).sort()), JSON.stringify(actualDirs))
+check('packages/ 与插件清单一致', JSON.stringify(actualDirs) === JSON.stringify(expected.map((pkg) => pkg.dir).sort()), JSON.stringify(actualDirs))
 
 for (const pkg of expected) {
   const pkgRoot = path.join(ROOT, 'packages', pkg.dir)
@@ -63,9 +70,11 @@ for (const pkg of expected) {
   check('根导出指向 Host、Client、locale 和 icon',
     manifest.exports?.['.'] === './index.js' && manifest.exports?.['./client'] === './client.js'
     && manifest.exports?.['./locale/*.json'] === './locale/*.json' && manifest.exports?.['./icon'] === './icon.svg')
+  const settings = pkg.dir === 'config-silicon-based'
   check('每个包只带自己需要的 client 依赖',
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
-    && manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
+    && settings === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
+    && !settings === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))
 
   const brandIcon = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'))
@@ -96,7 +105,7 @@ for (const pkg of expected) {
   const id = /window\.__ModuleLoader__\.load\(\{\s*id:\s*'([^']+)'/.exec(client)?.[1]
   check('client 注册 id 等于包名', id === pkg.name, id)
   check('client 不再嵌套挂载其他功能', !client.includes('ctx.plugin('))
-  check('client 不包含另两个功能的代码',
+  check('client 不包含其他功能的代码',
     pkg.forbidden.every((token) => !client.includes(token)),
     pkg.forbidden.filter((token) => client.includes(token)).join(', '))
 

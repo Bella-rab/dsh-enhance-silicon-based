@@ -1,6 +1,7 @@
 export const MODEL_DICTIONARIES = {
   en: {
     title: 'Models',
+    settingsTitle: 'Model picker',
     search: 'Search models…',
     empty: 'No models available.',
     noResults: 'No matching models.',
@@ -19,6 +20,7 @@ export const MODEL_DICTIONARIES = {
   },
   zh: {
     title: '选择模型',
+    settingsTitle: '模型选择器',
     search: '搜索模型…',
     empty: '暂无可用模型',
     noResults: '没有匹配的模型',

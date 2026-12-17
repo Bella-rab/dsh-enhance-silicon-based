@@ -5,7 +5,7 @@
 
 # Better DSH
 
-**Three independently installable interface upgrades for DeepSeek Harness.**
+**Interface enhancements for DeepSeek Harness**
 
 **English** · [简体中文](./README.md)
 
@@ -14,29 +14,33 @@
 
 </div>
 
-Better DSH is a collection of interface enhancements for [DeepSeek Harness](https://www.deepseek.com) (DSH). The repository contains three independent bundles, each with its own Host, Client, switches, icon and description. Install only what you need.
+You can install, enable, or disable each plugin independently in [DeepSeek Harness](https://www.deepseek.com) (DSH).
 
-## The three plugins
+## Plugins
 
 ### 🎛️ [Silicon-based] Model picker
 
 `model-picker-silicon-based`
 
-Click the model name in the composer to open the two-pane picker. Search is scoped to the selected provider. Switching providers keeps your query. Reopening the panel clears the query and shows all providers. In the search field, use `↑` and `↓` to move through results, `Enter` to select, and `Esc` to close. Selection stays in sync with `/model`, and the picker remembers the provider column width.
+Find and switch between models across providers.
 
-When the current model supports thinking effort, a slider appears at the bottom with glowing particles at the highest level. Filtering out the current model hides its slider. Disable the picker to access Agent Team settings or other plugins’ entries and labels in the built-in menu.
-
-### ❄️ [Silicon-based] Seasonal & holiday atmosphere
+### ❄️ [Silicon-based] Atmosphere
 
 `composer-effects-silicon-based`
 
-Add an optional layer around the composer: snowfall (with a snowdrift crest and corner frost), starlight, bubbles, or rain. Switch it or turn it off in **Settings → General → Preferences → Seasonal & holiday atmosphere**. Your choice is remembered and shared across windows. It pauses when reduced motion is preferred, and never blocks the pointer or keyboard.
+Adds ambient animations around the composer.
+
+### ⚙️ [Silicon-based] Better DSH settings
+
+`config-silicon-based`
+
+Brings settings for supported plugins together in one place.
 
 ### 🗑️ [Silicon-based] Delete session
 
 `delete-session-silicon-based`
 
-Choose **Delete session** in the session `…` menu, check the title, then select **Delete permanently**. **This removes local session logs with no backup and no way to undo it.** For the current session, the plugin first switches to the most recent regular conversation in the same workspace or opens a blank session if needed. Deletion stops if the switch fails, work is running, or input is queued. Disabling the plugin removes both the menu entry and the Host route.
+Permanently deletes local session logs. **This cannot be undone.**
 
 ## Preview
 
@@ -44,38 +48,38 @@ Choose **Delete session** in the session `…` menu, check the title, then selec
 | :---: | :---: |
 | <img src="./assets/model-picker.png" alt="Model picker" width="400" /> | <img src="./assets/delete-session.png" alt="Delete session" width="180" /> |
 
-| Seasonal & holiday atmosphere |
+| Ambient effects · Snow & frost |
 | :---: |
 | <img src="./assets/seasonal-atmosphere.png" alt="Pale blue snow falls above the new session composer, with a snowdrift along the top and frost in the upper right and both lower corners" width="900" /> |
 
 ## Compatibility
 
-- DeepSeek Harness `^0.3.0-rc.2`, verified on `0.3.0-rc.3`.
+- Better DSH settings requires DeepSeek Harness `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
-- No extra runtime dependencies.
 
 ## Installation
 
-Install the three packages separately. **The repository root is not a DSH bundle.**
+Install individual packages from their subdirectories. Run `npm ci` in the repository root before installing Better DSH settings from a local checkout.
 
 1. Open **Plugins → Add plugin** and choose the package directories you want, or call `plugin_manager`'s `install_bundle` with the absolute path of the directory as `target`:
    - `packages/delete-session-silicon-based`
    - `packages/model-picker-silicon-based`
    - `packages/composer-effects-silicon-based`
+   - `packages/config-silicon-based`
 2. Enable them separately on the Plugins page. Each package has its own switch.
 3. Refresh the interface to see each package's name and description.
 
-> **Upgrading from 0.x is a breaking change.** The old single-package `dsh-enhance-silicon-based` has been split into three packages; the repository root is no longer a plugin. Disable or remove the old package before installing the new ones, and do not enable both.
+> **Upgrading from 0.x?** Disable or remove the old `dsh-enhance-silicon-based` package before installing individual plugins from their subdirectories. Do not enable the old and new versions together.
 
 When installing directly from Git, point each package at its own subdirectory in this repository and pin a full commit. Installing the repository root gives you no plugin.
 
 ## Data and boundaries
 
-- All three packages work locally and add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state.
+- All plugins work locally and add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state.
 - Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
 - DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
 - The model picker's provider-rail width and the atmosphere selection are stored in browser `localStorage`.
-- Disabling a package unloads its own Host and Client. When the model picker unloads, DSH's built-in model menu returns automatically.
+- The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.
 
 ## Project structure
 
@@ -86,7 +90,8 @@ dsh-enhance-silicon-based/
 ├── packages/
 │   ├── delete-session-silicon-based/   [Silicon-based] Delete session
 │   ├── model-picker-silicon-based/     [Silicon-based] Model picker
-│   └── composer-effects-silicon-based/ [Silicon-based] Seasonal & holiday atmosphere
+│   ├── config-silicon-based/           [Silicon-based] Better DSH settings
+│   └── composer-effects-silicon-based/ [Silicon-based] Atmosphere
 └── scripts/              client build and plugin tests
 ```
 
@@ -101,6 +106,20 @@ npm test
 ```
 
 Run `npm run dev` to rebuild clients as you edit each plugin’s `src/` directory. Commit the generated `client.js` with your changes.
+
+### Register plugin settings
+
+Use the optional service in your client plugin’s `apply(ctx)`. `Preferences` is your own React settings component.
+
+```js
+ctx.inject(['siliconSettings'], child => {
+  child.effect(() => child.siliconSettings.registerGeneralSection({
+    id: 'example-plugin', order: 10, title: () => 'Example plugin', Content: Preferences,
+  }))
+})
+```
+
+Use `registerTab` for a dedicated tab. Existing calls to `register` still work. Tabs and General sections each sort by ascending `order` and require unique IDs within their own list. `child.effect` removes registrations on unload. Both placements accept `Content` or a `form` with `switches`.
 
 ## License
 

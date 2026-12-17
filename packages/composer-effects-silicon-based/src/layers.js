@@ -1,13 +1,13 @@
 import React from 'react'
 import { resolveEffect } from './effects/registry.js'
-import { readComposerEffect, subscribeComposerEffect } from './preference.js'
+import { readActiveEffect, subscribeComposerEffect } from './preference.js'
 import overlayCss from './overlay.css'
 import skyCss from './sky.css'
 
 const h = React.createElement
 
 function useActiveEffect(useMediaQuery) {
-  const selected = React.useSyncExternalStore(subscribeComposerEffect, readComposerEffect)
+  const selected = React.useSyncExternalStore(subscribeComposerEffect, readActiveEffect)
   return useMediaQuery('(prefers-reduced-motion: reduce)') ? resolveEffect('off') : selected
 }
 
@@ -46,8 +46,7 @@ export function ComposerEffects({ useMediaQuery }) {
   )
 }
 
-// A separate dock keeps the sky above the queue while the queue can still
-// cover the card's edge. Its zero-height wrapper cancels the extra flex gap.
+// The sky sits before the queue. Its zero-height wrapper cancels the extra flex gap.
 export function ComposerEffectsSky({ useMediaQuery }) {
   const sky = useActiveEffect(useMediaQuery).sky()
   if (!sky) return null

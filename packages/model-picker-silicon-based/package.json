@@ -1,7 +1,7 @@
 {
   "name": "model-picker-silicon-based",
   "version": "1.1.0",
-  "description": "[硅基]模型选择器：可搜索的双栏模型面板，支持供应商筛选、品牌图标与思考强度调节。",
+  "description": "[硅基]模型选择器，快速查找和切换不同供应商的模型。",
   "license": "MIT",
   "repository": {
     "type": "git",

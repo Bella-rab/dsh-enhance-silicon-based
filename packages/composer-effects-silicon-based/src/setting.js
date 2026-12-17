@@ -1,12 +1,15 @@
 import React from 'react'
 import { effects } from './effects/registry.js'
+import { EffectMenu } from './effect-menu.js'
 import { readComposerEffect, subscribeComposerEffect, writeComposerEffect } from './preference.js'
 import css from './setting.css'
 
 const h = React.createElement
 
-export function ComposerEffectsSetting({ t }) {
+export function ComposerEffectsSetting({ t, useMediaQuery }) {
   const effect = React.useSyncExternalStore(subscribeComposerEffect, readComposerEffect)
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const hintId = React.useId()
   return h(
     'div',
     { className: 'sce-setting' },
@@ -14,22 +17,14 @@ export function ComposerEffectsSetting({ t }) {
     h(
       'div',
       { className: 'sce-setting-text' },
-      h('div', { className: 'sce-setting-title' }, t('title')),
-      h('p', { className: 'sce-setting-desc' }, t('description')),
+      h('div', { className: 'sce-setting-title' }, t('label')),
+      h('p', { id: hintId, className: 'sce-setting-desc', role: 'status' },
+        t(reduced ? 'reduced' : 'description')),
     ),
-    h(
-      'div',
-      { className: 'sce-setting-control' },
-      h(
-        'select',
-        {
-          className: 'sce-select',
-          value: effect.id,
-          'aria-label': t('label'),
-          onChange: (event) => { writeComposerEffect(event.target.value) },
-        },
-        effects.map(({ id }) => h('option', { key: id, value: id }, t(`option.${id}`))),
-      ),
-    ),
+    h(EffectMenu, {
+      label: t('label'), hintId, selectedId: effect.id,
+      items: effects.map(({ id }) => ({ id, label: t(`option.${id}`) })),
+      onSelect: writeComposerEffect,
+    }),
   )
 }
