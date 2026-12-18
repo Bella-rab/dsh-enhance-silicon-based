@@ -15,6 +15,11 @@ const check = (name, condition, detail) => {
 
 const expected = [
   {
+    dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
+    zh: '[硅基]回溯', en: '[Silicon-based] Rewind',
+    forbidden: ['DeleteSession', 'ComposerEffects', 'ModelPicker', 'archiveSession('],
+  },
+  {
     dir: 'mermaid-silicon-based',
     name: 'mermaid-silicon-based',
     zh: '[硅基]Mermaid',
@@ -78,11 +83,12 @@ for (const pkg of expected) {
     manifest.exports?.['.'] === './index.js' && manifest.exports?.['./client'] === './client.js'
     && manifest.exports?.['./locale/*.json'] === './locale/*.json' && manifest.exports?.['./icon'] === './icon.svg')
   const settings = pkg.dir === 'config-silicon-based'
+  const rewind = pkg.dir === 'rewind-silicon-based'
   check('每个包只带自己需要的 client 依赖',
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
-    && settings === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
+    && (settings || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
     && !settings === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
-    && (pkg.dir === 'mermaid-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
+    && (pkg.dir === 'mermaid-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))
 
   const brandIcon = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'))

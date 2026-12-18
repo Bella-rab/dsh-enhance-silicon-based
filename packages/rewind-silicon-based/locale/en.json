@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "[Silicon-based] Rewind",
+    "description": "Rewind a conversation at a message and optionally restore tracked files. Discarded messages are permanently deleted."
+  }
+}

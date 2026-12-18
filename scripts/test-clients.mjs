@@ -17,6 +17,11 @@ const check = (name, condition, detail) => {
 
 const cases = [
   {
+    dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
+    slots: ['conversation.chat.user-actions', 'conversation.chat.assistant-actions', 'shell.overlay'],
+    menus: 0,
+  },
+  {
     dir: 'mermaid-silicon-based',
     name: 'mermaid-silicon-based',
     slots: ['conversation.chat.markdown.fence'],
