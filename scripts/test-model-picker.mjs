@@ -74,13 +74,14 @@ test('Step 型号不跨字段拼接，明确品牌优先于路由，普通短语
     { id: 'stepfun/qwen3', name: 'Qwen multi-step-3' },
     { id: 'openai/alias', name: 'StepFun' },
     { id: 'openai/step-3.5-flash', name: 'Flash' },
+    { id: 'superapi/step-canvas-internal', name: 'step-canvas-internal · SuperAPI' },
     { id: 'other', name: 'o3' },
   ] }] })
   const logos = f.all('logo')
   for (const i of [0, 1]) assert.ok('data-generic' in logos[i].props)
   assert.equal(logos[2].props.style.color, '#615CED')
-  for (const i of [3, 4]) assert.equal(logos[i].children[0].props.viewBox, '0 0 36 36')
-  assert.equal(logos[5].children[0].props.viewBox, '0 0 256 260')
+  for (const i of [3, 4, 5]) assert.equal(logos[i].children[0].props.viewBox, '0 0 36 36')
+  assert.equal(logos[6].children[0].props.viewBox, '0 0 256 260')
 })
 
 test('图标偏好随其他窗口更新，清空后默认开启，存储不可用时仍能切换', () => {

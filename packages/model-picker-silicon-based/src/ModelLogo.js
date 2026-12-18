@@ -18,9 +18,12 @@ const MODEL_LOGO_RULES = [
   ['deepseek', /\bdeepseek\b|\bds\b/i],
   ['claude', /claude|anthropic/i],
   // Match explicit Step models ahead of OpenAI-compatible routes. Requiring
-  // a model or route boundary excludes phrases such as "multi-step-3".
+  // a model or route boundary excludes phrases such as "multi-step-3"; the
+  // separator or leading digit covers every "step-<family>" model, including
+  // ones without a version such as "step-canvas-internal", and a repeated
+  // "step" keeps ordinary phrases such as "Step-by-step" generic.
   ['stepfun', STEP_BRAND],
-  ['stepfun', /(?:^|[/:])step[-_ ]?(?:\d|r\d|audio\b|video\b|image\b|flash\b)/i],
+  ['stepfun', /(?:^|[/:])step(?!.*\bstep\b)(?:[-_ ][a-z0-9]|\d)/i],
   ['openai', /openai|chatgpt|\bgpt-|\bo[134](?:[\s-]|$)/i],
   ['gemini', /gemini|bard/i],
   ['minimax', /minimax|\babab\b/i],
