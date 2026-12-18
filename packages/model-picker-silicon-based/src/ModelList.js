@@ -1,6 +1,7 @@
 import React from 'react'
 import { ModelLogo } from './ModelLogo.js'
 import { PickerCheckIcon } from './icons.js'
+import { pickerPreferences } from './preferences.js'
 
 const h = React.createElement
 
@@ -8,6 +9,7 @@ export function ModelList({
   visibleGroups, showHeadings, selectedIndex, activeIndex, highlight, highlightedRef,
   anchorName, rowsBusy, chooseModel, initialLoading, showEmpty, hasProviders, t,
 }) {
+  const { showModelIcons } = React.useSyncExternalStore(pickerPreferences.subscribe, pickerPreferences.getSnapshot)
   const rows = []
   let rowIndex = 0
   for (const group of visibleGroups) {
@@ -35,7 +37,7 @@ export function ModelList({
           onMouseDown: event => event.preventDefault(),
           onClick: () => chooseModel(index),
         },
-        h(ModelLogo, { key: 'logo', model }),
+        showModelIcons && h(ModelLogo, { key: 'logo', model, group }),
         h('span', { className: 'lmp-name' }, model.name),
         selected ? h('span', { className: 'lmp-check' }, h(PickerCheckIcon)) : null,
       ))

@@ -21,9 +21,9 @@ var client = (() => {
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
-      for (let key of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key) && key !== except)
-          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+      for (let key2 of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key2) && key2 !== except)
+          __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
     }
     return to;
   };
@@ -95,6 +95,8 @@ var client = (() => {
 
   // src/logos.js
   var MODEL_LOGOS = {
+    // Only the circular mark from assets/stepfun-model-icon.svg, without the wordmark.
+    stepfun: { viewBox: "0 0 36 36", color: null, paths: ["M18 0C8.05758 0 0 8.05758 0 18C0 27.9424 8.05758 36 18 36C27.9424 36 36 27.9424 36 18C36 8.05758 27.9424 0 18 0ZM13.1431 29.4208H6.56393V22.8417H13.1431V29.4208ZM21.2769 29.4208H14.6977V22.8417H21.2769V29.4208ZM21.2769 21.2921H14.6977V14.713H21.2769V21.2921ZM21.2769 13.1634H14.6977V6.58425H21.2769V13.1634ZM29.4107 13.1583H22.8315V6.57917H29.4107V13.1583Z"] },
     openai: { viewBox: "0 0 256 260", color: null, paths: ["M239.184 106.203a64.72 64.72 0 0 0-5.576-53.103C219.452 28.459 191 15.784 163.213 21.74A65.586 65.586 0 0 0 52.096 45.22a64.72 64.72 0 0 0-43.23 31.36c-14.31 24.602-11.061 55.634 8.033 76.74a64.67 64.67 0 0 0 5.525 53.102c14.174 24.65 42.644 37.324 70.446 31.36a64.72 64.72 0 0 0 48.754 21.744c28.481.025 53.714-18.361 62.414-45.481a64.77 64.77 0 0 0 43.229-31.36c14.137-24.558 10.875-55.423-8.083-76.483m-97.56 136.338a48.4 48.4 0 0 1-31.105-11.255l1.535-.87l51.67-29.825a8.6 8.6 0 0 0 4.247-7.367v-72.85l21.845 12.636c.218.111.37.32.409.563v60.367c-.056 26.818-21.783 48.545-48.601 48.601M37.158 197.93a48.35 48.35 0 0 1-5.781-32.589l1.534.921l51.722 29.826a8.34 8.34 0 0 0 8.441 0l63.181-36.425v25.221a.87.87 0 0 1-.358.665l-52.335 30.184c-23.257 13.398-52.97 5.431-66.404-17.803M23.549 85.38a48.5 48.5 0 0 1 25.58-21.333v61.39a8.29 8.29 0 0 0 4.195 7.316l62.874 36.272l-21.845 12.636a.82.82 0 0 1-.767 0L41.353 151.53c-23.211-13.454-31.171-43.144-17.804-66.405zm179.466 41.695l-63.08-36.63L161.73 77.86a.82.82 0 0 1 .768 0l52.233 30.184a48.6 48.6 0 0 1-7.316 87.635v-61.391a8.54 8.54 0 0 0-4.4-7.213m21.742-32.69l-1.535-.922l-51.619-30.081a8.39 8.39 0 0 0-8.492 0L99.98 99.808V74.587a.72.72 0 0 1 .307-.665l52.233-30.133a48.652 48.652 0 0 1 72.236 50.391zM88.061 139.097l-21.845-12.585a.87.87 0 0 1-.41-.614V65.685a48.652 48.652 0 0 1 79.757-37.346l-1.535.87l-51.67 29.825a8.6 8.6 0 0 0-4.246 7.367zm11.868-25.58L128.067 97.3l28.188 16.218v32.434l-28.086 16.218l-28.188-16.218z"] },
     claude: { viewBox: "0 0 24 24", color: "#D97757", paths: ["m4.714 15.956l4.718-2.648l.079-.23l-.08-.128h-.23l-.79-.048l-2.695-.073l-2.337-.097l-2.265-.122l-.57-.121l-.535-.704l.055-.353l.48-.321l.685.06l1.518.104l2.277.157l1.651.098l2.447.255h.389l.054-.158l-.133-.097l-.103-.098l-2.356-1.596l-2.55-1.688l-1.336-.972l-.722-.491L2 6.223l-.158-1.008l.656-.722l.88.06l.224.061l.893.686l1.906 1.476l2.49 1.833l.364.304l.146-.104l.018-.072l-.164-.274l-1.354-2.446l-1.445-2.49l-.644-1.032l-.17-.619a3 3 0 0 1-.103-.729L6.287.133L6.7 0l.995.134l.42.364l.619 1.415L9.735 4.14l1.555 3.03l.455.898l.243.832l.09.255h.159V9.01l.127-1.706l.237-2.095l.23-2.695l.08-.76l.376-.91l.747-.492l.583.28l.48.685l-.067.444l-.286 1.851l-.558 2.903l-.365 1.942h.213l.243-.242l.983-1.306l1.652-2.064l.728-.82l.85-.904l.547-.431h1.032l.759 1.129l-.34 1.166l-1.063 1.347l-.88 1.142l-1.263 1.7l-.79 1.36l.074.11l.188-.02l2.853-.606l1.542-.28l1.84-.315l.832.388l.09.395l-.327.807l-1.967.486l-2.307.462l-3.436.813l-.043.03l.049.061l1.548.146l.662.036h1.62l3.018.225l.79.522l.473.638l-.08.485l-1.213.62l-1.64-.389l-3.825-.91l-1.31-.329h-.183v.11l1.093 1.068l2.003 1.81l2.508 2.33l.127.578l-.321.455l-.34-.049l-2.204-1.657l-.85-.747l-1.925-1.62h-.127v.17l.443.649l2.343 3.521l.122 1.08l-.17.353l-.607.213l-.668-.122l-1.372-1.924l-1.415-2.168l-1.141-1.943l-.14.08l-.674 7.254l-.316.37l-.728.28l-.607-.461l-.322-.747l.322-1.476l.388-1.924l.316-1.53l.285-1.9l.17-.632l-.012-.042l-.14.018l-1.432 1.967l-2.18 2.945l-1.724 1.845l-.413.164l-.716-.37l.066-.662l.401-.589l2.386-3.036l1.439-1.882l.929-1.086l-.006-.158h-.055L4.138 18.56l-1.13.146l-.485-.456l.06-.746l.231-.243l1.907-1.312Z"] },
     anthropic: { viewBox: "0 0 24 24", color: "#D97757", paths: ["M17.304 3.541h-3.672l6.696 16.918H24Zm-10.608 0L0 20.459h3.744l1.37-3.553h7.005l1.369 3.553h3.744L10.536 3.541Zm-.371 10.223L8.616 7.82l2.291 5.945Z"] },
@@ -123,13 +125,18 @@ var client = (() => {
 
   // src/ModelLogo.js
   var h2 = import_react2.default.createElement;
+  var STEP_BRAND = /^(?:step(?:[-_ ]?fun(?:[-_ ]?ai)?)?|阶跃星辰)$/i;
   var MODEL_LOGO_RULES = [
     // 商汤小浣熊 models carry the platform suffix in their name (e.g.
     // "MiniMax-M4 · 商汤小浣熊"); prefer the raccoon mark the user supplied.
     ["xiaohuanxiong", /小浣熊|xiaohuanxiong|\braccoon\b/i],
     ["deepseek", /\bdeepseek\b|\bds\b/i],
     ["claude", /claude|anthropic/i],
-    ["openai", /openai|chatgpt|\bgpt-|\bo[134][\s-]/i],
+    // Match explicit Step models ahead of OpenAI-compatible routes. Requiring
+    // a model or route boundary excludes phrases such as "multi-step-3".
+    ["stepfun", STEP_BRAND],
+    ["stepfun", /(?:^|[/:])step[-_ ]?(?:\d|r\d|audio\b|video\b|image\b|flash\b)/i],
+    ["openai", /openai|chatgpt|\bgpt-|\bo[134](?:[\s-]|$)/i],
     ["gemini", /gemini|bard/i],
     ["minimax", /minimax|\babab\b/i],
     ["kimi", /\bkimi\b|moonshot/i],
@@ -143,19 +150,21 @@ var client = (() => {
     ["hunyuan", /\bhy\d|hunyuan|混元/i],
     ["doubao", /doubao|豆包|bytedance|volcengine/i],
     ["ernie", /\bernie\b|wenxin|文心/i],
+    ["stepfun", /(?:^|[^a-z0-9])step[-_ ]?fun(?:ai)?(?![a-z])|阶跃星辰/i],
     ["nvidia", /nvidia|nemotron/i],
     ["ollama", /\bollama\b/i],
     ["huggingface", /hugging\s?face|\bhf\b/i],
     ["trae", /\btrae\b/i]
   ];
-  function matchModelLogo(name, id) {
-    const haystack = `${name || ""} ${id || ""}`;
+  function matchModelLogo(name, id, group) {
+    const label = name?.trim() ?? "";
+    const modelId = id?.trim() ?? "";
     for (const [slug, pattern] of MODEL_LOGO_RULES) {
-      if (!pattern.test(haystack)) continue;
+      if (!pattern.test(label) && !pattern.test(modelId)) continue;
       const logo = MODEL_LOGOS[slug];
       if (logo !== void 0) return logo;
     }
-    return null;
+    return STEP_BRAND.test(group?.id?.trim()) || STEP_BRAND.test(group?.displayName?.trim()) ? MODEL_LOGOS.stepfun : null;
   }
   function PlaceholderLogo() {
     return h2(
@@ -174,8 +183,8 @@ var client = (() => {
       h2("circle", { cx: 8, cy: 8, r: 2.1, fill: "currentColor", opacity: 0.5 })
     );
   }
-  function ModelLogo({ model }) {
-    const logo = matchModelLogo(model.name, model.id);
+  function ModelLogo({ model, group }) {
+    const logo = matchModelLogo(model.name, model.id, group);
     if (logo === null) return h2("span", { className: "lmp-logo", "data-generic": "" }, h2(PlaceholderLogo));
     return h2(
       "span",
@@ -186,6 +195,54 @@ var client = (() => {
         logo.paths.map((d, index) => h2("path", { key: index, d }))
       )
     );
+  }
+
+  // src/preferences.js
+  var key = "dsh.silicon-based.model-picker.show-icons";
+  var listeners = /* @__PURE__ */ new Set();
+  var snapshot = { showModelIcons: true };
+  var memoryOnly = false;
+  function restore() {
+    try {
+      const showModelIcons = window.localStorage.getItem(key) !== "false";
+      if (showModelIcons !== snapshot.showModelIcons) snapshot = { showModelIcons };
+      memoryOnly = false;
+    } catch {
+    }
+  }
+  function onStorage(event) {
+    if (event.key !== key && event.key !== null) return;
+    const previous = snapshot;
+    restore();
+    if (snapshot !== previous) for (const notify of listeners) notify();
+  }
+  var pickerPreferences = {
+    getSnapshot() {
+      if (!listeners.size && !memoryOnly) restore();
+      return snapshot;
+    },
+    subscribe(notify) {
+      if (!listeners.size) {
+        window.addEventListener("storage", onStorage);
+        if (!memoryOnly) restore();
+      }
+      listeners.add(notify);
+      return () => {
+        listeners.delete(notify);
+        if (!listeners.size) window.removeEventListener("storage", onStorage);
+      };
+    }
+  };
+  function setShowModelIcons(showModelIcons) {
+    if (showModelIcons === snapshot.showModelIcons) return;
+    snapshot = { showModelIcons };
+    try {
+      window.localStorage.setItem(key, String(showModelIcons));
+      memoryOnly = false;
+    } catch {
+      memoryOnly = true;
+    }
+    for (const notify of listeners) notify();
   }
 
   // src/ModelList.js
@@ -205,6 +262,7 @@ var client = (() => {
     hasProviders,
     t
   }) {
+    const { showModelIcons } = import_react3.default.useSyncExternalStore(pickerPreferences.subscribe, pickerPreferences.getSnapshot);
     const rows = [];
     let rowIndex = 0;
     for (const group of visibleGroups) {
@@ -232,7 +290,7 @@ var client = (() => {
             onMouseDown: (event) => event.preventDefault(),
             onClick: () => chooseModel(index)
           },
-          h3(ModelLogo, { key: "logo", model }),
+          showModelIcons && h3(ModelLogo, { key: "logo", model, group }),
           h3("span", { className: "lmp-name" }, model.name),
           selected ? h3("span", { className: "lmp-check" }, h3(PickerCheckIcon)) : null
         ));
@@ -341,13 +399,13 @@ var client = (() => {
     const [railW, setRailW] = import_react5.default.useState(readRailWidth);
     const resize = import_react5.default.useRef(null);
     import_react5.default.useEffect(() => {
-      const onStorage = (event) => {
+      const onStorage2 = (event) => {
         if (event.key !== RAIL_WIDTH_KEY) return;
         const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
         if (Number.isFinite(next)) setRailW(clampRailWidth(next));
       };
-      window.addEventListener("storage", onStorage);
-      return () => window.removeEventListener("storage", onStorage);
+      window.addEventListener("storage", onStorage2);
+      return () => window.removeEventListener("storage", onStorage2);
     }, []);
     const panelWidth = Math.max(0, Math.min(520, viewportWidth - 24));
     const railMax = Math.round(Math.max(panelWidth * 0.35, panelWidth - 160));
@@ -477,15 +535,15 @@ var client = (() => {
     }
     return true;
   }
-  function fuzzyNameScore(term, key) {
-    if (!inOrder(term, key.folded)) return void 0;
+  function fuzzyNameScore(term, key2) {
+    if (!inOrder(term, key2.folded)) return void 0;
     let best;
-    for (const start of key.starts) {
-      if (key.folded[start] !== term[0]) continue;
+    for (const start of key2.starts) {
+      if (key2.folded[start] !== term[0]) continue;
       let matched = 0;
       let last = start;
-      for (let index = start; index < key.folded.length && matched < term.length; index += 1) {
-        if (key.folded[index] === term[matched]) {
+      for (let index = start; index < key2.folded.length && matched < term.length; index += 1) {
+        if (key2.folded[index] === term[matched]) {
           matched += 1;
           last = index;
         }
@@ -506,12 +564,12 @@ var client = (() => {
     const take = (score) => {
       if (best === void 0 || score > best) best = score;
     };
-    for (const key of fuzzy) {
-      const at = key.folded.indexOf(term);
+    for (const key2 of fuzzy) {
+      const at = key2.folded.indexOf(term);
       if (at === 0) take(FUZZY_PREFIX);
       else if (at > 0) take(FUZZY_SUBSTRING);
       else {
-        const score = fuzzyNameScore(term, key);
+        const score = fuzzyNameScore(term, key2);
         if (score !== void 0) take(FUZZY_SUBSEQUENCE + Math.min(score, 0.99));
       }
     }
@@ -1085,6 +1143,8 @@ var client = (() => {
     en: {
       title: "Models",
       settingsTitle: "Model picker",
+      showModelIcons: "Automatically match and show model icons",
+      modelIconsHint: "Show an icon before each model name. Unrecognized models use a generic icon.",
       search: "Search models…",
       empty: "No models available.",
       noResults: "No matching models.",
@@ -1104,6 +1164,8 @@ var client = (() => {
     zh: {
       title: "选择模型",
       settingsTitle: "模型选择器",
+      showModelIcons: "自动匹配并显示模型图标",
+      modelIconsHint: "在模型名称前显示图标，未匹配的模型使用通用图标。",
       search: "搜索模型…",
       empty: "暂无可用模型",
       noResults: "没有匹配的模型",
@@ -1135,10 +1197,17 @@ var client = (() => {
       );
       pctx.inject(["siliconSettings"], (child) => {
         const t = pctx.locale.bind(MODEL_NS);
-        child.effect(() => child.siliconSettings.register({
+        child.effect(() => child.siliconSettings.registerTab({
           id: MODEL_NS,
           order: 20,
-          title: () => t("settingsTitle")
+          title: () => t("settingsTitle"),
+          store: pickerPreferences,
+          rows: [{
+            field: "showModelIcons",
+            label: () => t("showModelIcons"),
+            hint: () => t("modelIconsHint"),
+            onChange: setShowModelIcons
+          }]
         }));
       });
       pctx.slots.inject("conversation.input.model", () => pctx.slots.register({

@@ -16,7 +16,7 @@ const groups = [
   { id: 'empty', name: 'Empty', models: [] },
 ]
 
-function fixture(overrides = {}) {
+function fixture(overrides = {}, { localStorage, withSettings = false } = {}) {
   let state = { current: route, pending: null, groups, status: 'ready', failures: [], error: null, ...overrides }
   const calls = []
   let settle, loads = 0
@@ -45,9 +45,9 @@ function fixture(overrides = {}) {
     addEventListener(name, fn) { listeners.set(name, fn) },
     removeEventListener(name, fn) { if (listeners.get(name) === fn) listeners.delete(name) },
   }
-  let definition, registration, seat
+  let definition, registration, seat, settingsTab
   vm.runInNewContext(source, {
-    window: { ...events, __ModuleLoader__: { load(value) { definition = value } } },
+    window: { ...events, localStorage, __ModuleLoader__: { load(value) { definition = value } } },
     document: events,
     setTimeout(fn) { timers.add(fn); return fn },
     clearTimeout(fn) { timers.delete(fn) },
@@ -81,7 +81,12 @@ function fixture(overrides = {}) {
     },
   }
   definition.factory(() => react).apply({
-    locale: { register() {} }, effect: fn => fn(), inject() {},
+    locale: { register() {}, bind: () => key => key }, effect: fn => fn(),
+    inject([service], run) {
+      if (!withSettings) return
+      assert.equal(service, 'siliconSettings')
+      run({ effect: fn => fn(), siliconSettings: { registerTab(tab) { settingsTab = tab } } })
+    },
     slots: { inject: (_, fn) => fn(), register(options, component) { registration = options; seat = component } },
     sessions: { subagentAddress: id => id === 'main' ? undefined : { mode: id } },
     modelDirectories: { directoryFor: () => directory },
@@ -126,7 +131,7 @@ function fixture(overrides = {}) {
   one('trigger').onClick()
   refresh()
   return {
-    calls, slot, props, key, all, one, search, refresh, timers, listeners,
+    calls, slot, props, key, all, one, search, refresh, timers, listeners, settingsTab,
     css: () => nodes.find(node => node.type === 'style').children[0],
     loads: () => loads,
     query(value) { search().onChange({ target: { value } }); refresh() },

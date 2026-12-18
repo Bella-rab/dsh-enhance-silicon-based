@@ -10,7 +10,7 @@ const storageKey = 'dsh.silicon-based.composer-effects.environment'
 const legacyKey = 'dsh.silicon-based.composer-effects.effect'
 
 function fixture(initial = 'invalid', form = { getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} }) {
-  let definition, dictionaries, subscribe, measure, connect, content
+  let definition, dictionaries, subscribe, measure, connect, registration
   let language = 'zh'
   const events = new Map()
   const saved = new Map([[legacyKey, initial]])
@@ -48,12 +48,12 @@ function fixture(initial = 'invalid', form = { getSnapshot: () => ({ status: 're
         run({
           effect(fn) { disposers.push(fn()) },
           siliconSettings: { form, registerGeneralSection(panel) {
-            content = panel.Content
+            registration = panel
             assert.equal(panel.id, 'composer-effects-silicon-based')
             assert.equal(panel.form, form)
             assert.deepEqual(Array.from(panel.switches, item => item.label()), ['节日氛围'])
             assert.equal(panel.switches[0].hint, undefined)
-            return () => { content = undefined }
+            return () => { registration = undefined }
           } },
         })
         return () => disposers.reverse().forEach(dispose => dispose())
@@ -67,18 +67,19 @@ function fixture(initial = 'invalid', form = { getSnapshot: () => ({ status: 're
   })
   assert.equal(slots['settings.general.item'], undefined)
   const disconnect = connect(form)
-  const row = (lang = 'zh') => {
+  const settings = (lang = 'zh') => {
     language = lang
-    const element = content(props)
-    return element.type(element.props)
+    const { store, rows: [row] } = registration
+    return { value: store.getSnapshot()[row.field], onChange: row.onChange,
+      options: row.options.map(({ id, label }) => ({ id, label: label() })),
+      hint: row.hint({ reducedMotion: props.useMediaQuery() }) }
   }
-  const settings = lang => row(lang).children.at(-1)
   const props = { useMediaQuery: () => false }
   return {
     saved, events, nodes, props, settings, observer, disconnect, storage: window.localStorage,
-    hint: () => row().children[1].children.find(item => item?.props?.role === 'status')?.children[0] ?? '',
+    hint: () => settings().hint,
     subscribe: listener => subscribe(listener), measure: () => measure(),
-    choose: value => settings().props.onSelect(value),
+    choose: value => settings().onChange(value),
     overlay: () => slots['conversation.input.overlay'](props),
     sky: () => slots['conversation.input.dock'](props),
   }
@@ -96,11 +97,11 @@ test('节日开关默认开启，保留已关闭的选择及旧版季节设置',
 test('旧版效果兼容，移除的效果和原先关闭的季节氛围保持关闭', () => {
   for (const value of ['off', 'snow', 'rain', 'stars', 'bubbles']) {
     const f = fixture(value)
-    assert.equal(f.settings().props.selectedId, ['snow', 'rain'].includes(value) ? value : 'off')
+    assert.equal(f.settings().value, ['snow', 'rain'].includes(value) ? value : 'off')
     assert.equal(f.saved.has(storageKey), false)
   }
   const f = fixture('rain', { getSnapshot: () => ({ status: 'ready', value: { seasonal: false } }), subscribe: () => () => {} })
-  assert.equal(f.settings().props.selectedId, 'off')
+  assert.equal(f.settings().value, 'off')
   f.choose('rain')
   assert.equal(f.overlay().props['data-sce-effect'], 'rain')
 })
@@ -144,7 +145,7 @@ test('配置载入和卸载不修改已选环境，仅监听存储变更', () =>
 
 test('设置按注册顺序提供双语选项，每项可保存，查看设置不创建粒子', () => {
   const f = fixture()
-  const options = lang => f.settings(lang).props.items
+  const options = lang => f.settings(lang).options
   const ids = lang => Array.from(options(lang), option => option.id)
   const available = ids('zh')
   assert.deepEqual(available, ids('en'))
@@ -154,7 +155,7 @@ test('设置按注册顺序提供双语选项，每项可保存，查看设置�
       assert.ok(option.label?.trim())
       f.choose(option.id)
       assert.equal(f.saved.get(storageKey), option.id)
-      assert.equal(f.settings(lang).props.selectedId, option.id)
+      assert.equal(f.settings(lang).value, option.id)
     }
   }
   assert.deepEqual(f.nodes, [])
@@ -167,7 +168,7 @@ test('设置按注册顺序提供双语选项，每项可保存，查看设置�
 
 test('无效配置回退到落雪，雪花与角霜分别按需创建并复用', () => {
   const f = fixture()
-  assert.equal(f.settings().props.selectedId, 'snow')
+  assert.equal(f.settings().value, 'snow')
   const sky = f.sky()
   assert.equal(sky.props['aria-hidden'], 'true')
   assert.equal(f.nodes.length, 56)
@@ -204,7 +205,7 @@ test('雨丝和近景水花按需创建，减少动态效果保留选择', () =>
   assert.equal(f.overlay(), null)
   assert.equal(f.sky(), null)
   assert.equal(f.nodes.length, 36)
-  assert.equal(f.settings().props.selectedId, 'rain')
+  assert.equal(f.settings().value, 'rain')
   f.props.useMediaQuery = () => false
   assert.equal(f.sky().children.at(-1).children[0], drops)
 })
@@ -230,9 +231,9 @@ test('存储失败仍可关闭，跨窗口同步和高度监听均可释放', ()
   assert.equal(f.overlay(), null)
   assert.equal(f.sky(), null)
   f.events.get('storage')({ key: 'other' })
-  assert.equal(f.settings().props.selectedId, 'off')
+  assert.equal(f.settings().value, 'off')
   f.events.get('storage')({ key: storageKey })
-  assert.equal(f.settings().props.selectedId, 'snow')
+  assert.equal(f.settings().value, 'snow')
   assert.equal(updates, 2)
   unsubscribe()
   assert.equal(f.events.size, 0)

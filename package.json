@@ -17,9 +17,12 @@
     "build": "node scripts/build-clients.mjs",
     "dev": "node scripts/build-clients.mjs --watch",
     "check:build": "node scripts/build-clients.mjs --check",
-    "test": "npm run check:build && node scripts/test-packages.mjs && node scripts/test-clients.mjs && node scripts/test-delete-session.mjs && node --test scripts/test-delete-dialog.mjs scripts/test-model-picker.mjs scripts/test-effort-slider.mjs scripts/test-composer-effects.mjs scripts/test-config.mjs"
+    "test": "npm run check:build && node scripts/test-packages.mjs && node scripts/test-clients.mjs && node scripts/test-delete-session.mjs && node --test scripts/test-delete-dialog.mjs scripts/test-model-picker.mjs scripts/test-effort-slider.mjs scripts/test-composer-effects.mjs scripts/test-config.mjs scripts/test-mermaid.mjs scripts/test-mermaid-preview.mjs scripts/test-mermaid-settings.mjs"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "@mermaid-js/diagram-sankey": "13.0.0",
+    "dompurify": "3.5.1",
+    "esbuild": "0.28.2",
+    "mermaid": "13.0.0"
   }
 }

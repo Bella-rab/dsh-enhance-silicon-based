@@ -1,6 +1,112 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fixture, groups, route } from './model-picker-fixture.mjs'
+
+test('StepFun 按型号、路由和供应商匹配随主题变色的圆标，保留原图五处镂空', () => {
+  const source = readFileSync(new URL('../packages/model-picker-silicon-based/assets/stepfun-model-icon.svg', import.meta.url), 'utf8')
+  const [path] = [...source.matchAll(/<path d="([^"]+)"/g)].map(match => match[1])
+  const f = fixture({ current: null, groups: [
+    { id: 'proxy', name: 'Proxy', models: [
+      { id: 'step-3.5-flash', name: 'Flash' },
+      { id: 'openai/step3', name: 'Step 3' },
+      { id: 'stepfun-ai/alternate', name: 'Alternate' },
+      { id: 'audio', name: 'Step-Audio 2' },
+      { id: 'alias', name: '阶跃星辰' },
+      { id: 'bare', name: 'Step' },
+      { id: 'multi-step-by-step', name: 'Step-by-step' },
+      { id: 'quickstep-3', name: 'QuickStep' },
+    ] },
+    { id: 'stepfun', name: 'StepFun', models: [{ id: 'default', name: 'Default' }, { id: 'qwen3', name: 'Qwen' }] },
+  ] }, { withSettings: true })
+  const logos = f.all('logo')
+  assert.equal(logos.length, 10)
+  for (const i of [0, 1, 2, 3, 4, 5, 8]) {
+    const logo = logos[i], svg = logo.children[0]
+    assert.equal(svg.props.viewBox, '0 0 36 36', `row ${i}`)
+    assert.equal(svg.props.fill, 'currentColor')
+    assert.equal(logo.props.style, undefined)
+    assert.deepEqual(svg.children.flat().map(child => child.props.d), [path])
+  }
+  assert.equal(path.match(/Z/g).length, 6)
+  for (const i of [6, 7]) assert.ok('data-generic' in logos[i].props)
+  assert.equal(logos[9].props.style.color, '#615CED')
+  f.settingsTab.rows[0].onChange(false)
+  f.refresh()
+  assert.equal(f.all('logo').length, 0)
+})
+
+test('模型名称前默认匹配图标，关闭时品牌图标和通用图标一起消失，不改变选择或搜索', () => {
+  const saved = new Map()
+  const localStorage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) }
+  const data = { groups: [...groups, { id: 'custom', name: 'Local', models: [{ id: 'other', name: 'Other' }] }] }
+  const f = fixture(data, { withSettings: true, localStorage })
+  const { store, rows: [icons] } = f.settingsTab
+  assert.equal(icons.field, 'showModelIcons')
+  assert.equal(store.getSnapshot().showModelIcons, true)
+  assert.equal(store.getSnapshot(), store.getSnapshot())
+  assert.equal(saved.size, 0)
+  assert.equal(f.all('logo').length, 4)
+  assert.equal(f.all('logo').filter(n => 'data-generic' in n.props).length, 1)
+  const before = f.all('row').map(n => n.props['aria-label'])
+  icons.onChange(false)
+  f.refresh()
+  assert.equal(f.all('logo').length, 0)
+  assert.deepEqual(f.all('row').map(n => n.props['aria-label']), before)
+  assert.equal(f.all('check').length, 1)
+  assert.equal(f.one('trigger')['aria-expanded'], true)
+  f.query('ds flash')
+  assert.equal(f.all('row').length, 2)
+  assert.equal(f.all('logo').length, 0)
+  assert.equal(fixture(data, { localStorage }).all('logo').length, 0)
+  icons.onChange(true)
+  f.refresh()
+  assert.equal(f.all('logo').length, 2)
+  assert.equal(f.search().value, 'ds flash')
+  assert.equal(fixture(data, { localStorage }).all('logo').length, 4)
+  assert.deepEqual(f.calls, [])
+})
+
+test('Step 型号不跨字段拼接，明确品牌优先于路由，普通短语不误匹配', () => {
+  const f = fixture({ current: null, groups: [{ id: 'proxy', name: 'Proxy', models: [
+    { id: '3', name: 'Next Step' },
+    { id: 'multi-step-3', name: 'Multi-step-3' },
+    { id: 'stepfun/qwen3', name: 'Qwen multi-step-3' },
+    { id: 'openai/alias', name: 'StepFun' },
+    { id: 'openai/step-3.5-flash', name: 'Flash' },
+    { id: 'other', name: 'o3' },
+  ] }] })
+  const logos = f.all('logo')
+  for (const i of [0, 1]) assert.ok('data-generic' in logos[i].props)
+  assert.equal(logos[2].props.style.color, '#615CED')
+  for (const i of [3, 4]) assert.equal(logos[i].children[0].props.viewBox, '0 0 36 36')
+  assert.equal(logos[5].children[0].props.viewBox, '0 0 256 260')
+})
+
+test('图标偏好随其他窗口更新，清空后默认开启，存储不可用时仍能切换', () => {
+  const key = 'dsh.silicon-based.model-picker.show-icons'
+  const storage = { raw: 'invalid', getItem(id) { return id === key ? this.raw : null }, setItem() { throw new Error('blocked') } }
+  const f = fixture({}, { withSettings: true, localStorage: storage })
+  const { store, rows: [icons] } = f.settingsTab
+  const seen = []
+  const stop = store.subscribe(() => seen.push(store.getSnapshot().showModelIcons))
+  const changed = f.listeners.get('storage')
+  assert.equal(f.all('logo').length, 3)
+  storage.raw = 'false'
+  changed({ key: 'unrelated' })
+  assert.deepEqual(seen, [])
+  changed({ key })
+  f.refresh()
+  assert.equal(f.all('logo').length, 0)
+  storage.raw = null
+  changed({ key: null })
+  icons.onChange(false)
+  assert.deepEqual(seen, [false, true, false])
+  stop()
+  assert.notEqual(f.listeners.get('storage'), changed)
+  f.refresh()
+  assert.equal(f.all('logo').length, 0)
+})
 
 test('供应商筛选约束同名模型搜索，保留关键词，空结果和输入法确认不提交', () => {
   const f = fixture()

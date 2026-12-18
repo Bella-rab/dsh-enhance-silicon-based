@@ -1,6 +1,7 @@
 import React from 'react'
 import { ModelPicker } from './ModelPicker.js'
 import { MODEL_DICTIONARIES } from './locale.js'
+import { pickerPreferences, setShowModelIcons } from './preferences.js'
 
 const h = React.createElement
 
@@ -30,8 +31,13 @@ export default {
     )
     pctx.inject(['siliconSettings'], child => {
       const t = pctx.locale.bind(MODEL_NS)
-      child.effect(() => child.siliconSettings.register({
+      child.effect(() => child.siliconSettings.registerTab({
         id: MODEL_NS, order: 20, title: () => t('settingsTitle'),
+        store: pickerPreferences,
+        rows: [{
+          field: 'showModelIcons', label: () => t('showModelIcons'),
+          hint: () => t('modelIconsHint'), onChange: setShowModelIcons,
+        }],
       }))
     })
     pctx.slots.inject('conversation.input.model', () => pctx.slots.register({

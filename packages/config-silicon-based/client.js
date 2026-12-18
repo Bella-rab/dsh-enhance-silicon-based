@@ -42,19 +42,200 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react3 = __toESM(__require("react"), 1);
+  var import_react4 = __toESM(__require("react"), 1);
 
   // icon.svg
   var icon_default = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="189" viewBox="0 0 256 189">%0A  <title>Better DSH</title>%0A  <defs>%0A%0A    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="228" y2="189">%0A      <stop offset="0" stop-color="%23f8fcff"/>%0A      <stop offset=".12" stop-color="%23ccdbea"/>%0A      <stop offset=".27" stop-color="%237f95ad"/>%0A      <stop offset=".43" stop-color="%23eaf3fb"/>%0A      <stop offset=".54" stop-color="%238ea4bc"/>%0A      <stop offset=".67" stop-color="%23536b85"/>%0A      <stop offset=".79" stop-color="%23c5d6e7"/>%0A      <stop offset=".91" stop-color="%236c849e"/>%0A      <stop offset="1" stop-color="%2334495f"/>%0A    </linearGradient>%0A    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="256" y2="140">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".12" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".2" stop-color="%23ffffff" stop-opacity=".92"/>%0A      <stop offset=".245" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".31" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".44" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".485" stop-color="%23ffffff" stop-opacity=".6"/>%0A      <stop offset=".515" stop-color="%23ffffff" stop-opacity=".1"/>%0A      <stop offset=".55" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".66" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".715" stop-color="%23b7e4ff" stop-opacity=".38"/>%0A      <stop offset=".76" stop-color="%236fb9fa" stop-opacity=".12"/>%0A      <stop offset=".85" stop-color="%236fb9fa" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </linearGradient>%0A    <linearGradient id="horizon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="189">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".26"/>%0A      <stop offset=".32" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".53" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset=".63" stop-color="%230a1b2d" stop-opacity=".34"/>%0A      <stop offset=".69" stop-color="%230a1b2d" stop-opacity=".06"/>%0A      <stop offset=".78" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%2306111d" stop-opacity=".42"/>%0A    </linearGradient>%0A    <radialGradient id="hot" gradientUnits="userSpaceOnUse" cx="77" cy="48" r="92">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".38" stop-color="%23ffffff" stop-opacity=".12"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </radialGradient>%0A    <radialGradient id="bounce" gradientUnits="userSpaceOnUse" cx="190" cy="162" r="88">%0A      <stop offset="0" stop-color="%23b7e4ff" stop-opacity=".28"/>%0A      <stop offset=".52" stop-color="%2376bdf2" stop-opacity=".1"/>%0A      <stop offset="1" stop-color="%2376bdf2" stop-opacity="0"/>%0A    </radialGradient>%0A    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="36" y1="8" x2="216" y2="180">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".9"/>%0A      <stop offset=".36" stop-color="%23d9e7f4" stop-opacity=".55"/>%0A      <stop offset=".6" stop-color="%233e566f" stop-opacity=".5"/>%0A      <stop offset="1" stop-color="%23091725" stop-opacity=".72"/>%0A    </linearGradient>%0A  </defs>%0A<path fill="url(%23base)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23horizon)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23sheen)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23hot)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23bounce)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="none" stroke="url(%23edge)" stroke-width="1.4" stroke-linejoin="round" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A</svg>%0A';
 
   // src/page.js
-  var import_react = __toESM(__require("react"), 1);
+  var import_react2 = __toESM(__require("react"), 1);
 
   // src/page.css
-  var page_default = ".sbc-page {\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-page h2 {\n  margin: 0 0 24px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n.sbc-plugins {\n  display: inline-flex;\n  flex-wrap: wrap;\n  gap: 2px;\n  margin-bottom: 16px;\n  padding: 3px;\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n\n.sbc-plugins button {\n  padding: 6px 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-plugins button:hover { color: var(--dsw-alias-label-primary); }\n.sbc-plugins button[aria-selected='true'] {\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-3);\n  box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l2);\n  font-weight: 500;\n}\n\n.sbc-section + .sbc-section { margin-top: 24px; }\n.sbc-section h3 {\n  margin: 0 0 8px;\n  font-size: 14px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 22px;\n}\n\n.sbc-row + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-switch {\n  display: flex;\n  justify-content: flex-start;\n  align-items: center;\n  flex: none;\n  box-sizing: border-box;\n  width: 36px;\n  height: 20px;\n  padding: 2px;\n  border: 0;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-border-l3);\n  cursor: pointer;\n}\n\n.sbc-switch::before {\n  content: '';\n  display: block;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--dsw-alias-switch-thumb);\n}\n\n.sbc-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }\n.sbc-switch[aria-checked='true']::before {\n  background: var(--dsw-alias-label-primary-foreground);\n  transform: translateX(16px);\n}\n.sbc-switch:disabled { opacity: 0.5; cursor: default; }\n.sbc-page button:focus-visible,\n.sbc-page [role='tabpanel']:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-business-primary);\n  outline-offset: 2px;\n}\n@media (prefers-reduced-motion: no-preference) {\n  .sbc-switch::before { transition: transform 120ms ease; }\n}\n";
+  var page_default = ".sbc-page {\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-page h2 {\n  margin: 0 0 24px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n.sbc-plugins {\n  display: inline-grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 1fr;\n  box-sizing: border-box;\n  max-width: 100%;\n  overflow-x: auto;\n  margin-bottom: 28px;\n  padding: 4px;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.sbc-plugins button {\n  height: 34px;\n  white-space: nowrap;\n  padding: 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-plugins button:hover { color: var(--dsw-alias-label-primary); }\n.sbc-plugins button[aria-selected='true'] {\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3);\n  font-weight: 500;\n}\n\n.sbc-section + .sbc-section { margin-top: 28px; }\n.sbc-section h3 {\n  margin: 0 0 10px;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1 1 120px; padding-inline-end: 48px; }\n@media (max-width: 767px) {\n  .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-switch {\n  display: flex;\n  justify-content: flex-start;\n  align-items: center;\n  flex: none;\n  box-sizing: border-box;\n  width: 36px;\n  height: 20px;\n  padding: 2px;\n  border: 0;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-border-l3);\n  cursor: pointer;\n}\n\n.sbc-switch::before {\n  content: '';\n  display: block;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--dsw-alias-switch-thumb);\n}\n\n.sbc-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }\n.sbc-switch[aria-checked='true']::before {\n  background: var(--dsw-alias-label-primary-foreground);\n  transform: translateX(16px);\n}\n.sbc-switch:disabled { opacity: 0.5; cursor: default; }\n.sbc-page :is(.sbc-switch, .sbc-select, [role='tab']):focus-visible,\n.sbc-page [role='tabpanel']:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n.sbc-page .sbc-plugins button:focus-visible { outline-offset: -2px; }\n@media (prefers-reduced-motion: no-preference) {\n  .sbc-switch::before { transition: transform 120ms ease; }\n}\n";
+
+  // src/menu.css
+  var menu_default = ".sbc-control {\n  position: relative;\n  anchor-scope: --sbc-anchor;\n  max-width: 100%;\n  margin-inline-start: auto;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n\n.sbc-select {\n  anchor-name: --sbc-anchor;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-control svg { flex: none; }\n\n.sbc-menu {\n  position: absolute;\n  inset: calc(100% + 4px) 0 auto auto;\n  z-index: 100;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(144px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  margin: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-menu[popover] {\n  position: fixed;\n  position-anchor: --sbc-anchor;\n  --sbc-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  inset: max(var(--sbc-window-top), anchor(bottom) + 4px) max(12px, anchor(right)) 12px 12px;\n  justify-self: end;\n  align-self: start;\n  height: fit-content;\n  position-try-fallbacks: --sbc-above, --sbc-window;\n}\n\n@position-try --sbc-above {\n  top: var(--sbc-window-top);\n  bottom: max(12px, anchor(top) + 4px);\n  align-self: end;\n}\n@position-try --sbc-window {\n  inset: var(--sbc-window-top) 12px 12px;\n  align-self: center;\n}\n\n.sbc-menu button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  text-align: start;\n  overflow-wrap: anywhere;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-menu button:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover, .sbc-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
+
+  // src/menu.js
+  var import_react = __toESM(__require("react"), 1);
+  var h = import_react.default.createElement;
+  function icon(path) {
+    return h("svg", {
+      width: 14,
+      height: 14,
+      viewBox: "0 0 16 16",
+      "aria-hidden": true,
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 1.2,
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }, h("path", { d: path }));
+  }
+  function ChoiceMenu({ label, hintId, options, value, onChange, disabled }) {
+    const [open, setOpen] = import_react.default.useState(false);
+    const trigger = import_react.default.useRef(null);
+    const menu = import_react.default.useRef(null);
+    const menuId = import_react.default.useId();
+    const selected = options.find((item) => item.id === value);
+    import_react.default.useLayoutEffect(() => {
+      if (!open) return;
+      const popup = menu.current;
+      const doc = popup.ownerDocument;
+      const topLayer = popup.showPopover && doc.defaultView.CSS.supports("anchor-scope: --sbc-anchor");
+      if (topLayer) {
+        popup.setAttribute("popover", "manual");
+        popup.showPopover();
+      }
+      const checked = popup.querySelector('[aria-checked="true"]');
+      checked?.focus({ preventScroll: true });
+      if (checked && popup.scrollHeight > popup.clientHeight) {
+        popup.scrollTop = checked.offsetTop - (popup.clientHeight - checked.offsetHeight) / 2;
+      }
+      function dismiss(event) {
+        if (!popup.contains(event.target) && !trigger.current.contains(event.target)) setOpen(false);
+      }
+      doc.addEventListener("pointerdown", dismiss, true);
+      doc.addEventListener("focusin", dismiss, true);
+      return () => {
+        doc.removeEventListener("pointerdown", dismiss, true);
+        doc.removeEventListener("focusin", dismiss, true);
+        if (topLayer && popup.matches(":popover-open")) popup.hidePopover();
+      };
+    }, [open]);
+    function close() {
+      setOpen(false);
+      trigger.current.focus({ preventScroll: true });
+    }
+    function onKeyDown(event) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
+      const { key } = event;
+      if (key === "Escape" || key === "Tab") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (key === "Tab" && !event.shiftKey) event.target.click();
+        else close();
+        return;
+      }
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const rows = Array.from(event.currentTarget.children);
+      const offset = key === "ArrowDown" ? 1 : -1;
+      const index = (rows.indexOf(event.target) + offset + rows.length) % rows.length;
+      rows[key === "Home" ? 0 : key === "End" ? rows.length - 1 : index].focus();
+    }
+    return h(
+      "div",
+      { className: "sbc-control" },
+      h("button", {
+        ref: trigger,
+        type: "button",
+        className: "sbc-select",
+        disabled: disabled || !selected,
+        "aria-label": `${label} ${selected?.label ?? ""}`,
+        "aria-describedby": hintId,
+        "aria-haspopup": "menu",
+        "aria-expanded": open,
+        "aria-controls": open ? menuId : void 0,
+        onClick: () => setOpen(!open),
+        onKeyDown(event) {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }
+      }, selected?.label ?? "—", icon("M4 6.25 8 10.25 12 6.25")),
+      open && h(
+        "div",
+        { ref: menu, id: menuId, role: "menu", "aria-label": label, className: "sbc-menu", onKeyDown },
+        options.map(({ id, label: label2 }) => h("button", {
+          key: id,
+          type: "button",
+          role: "menuitemradio",
+          tabIndex: -1,
+          "aria-checked": id === value,
+          onPointerMove(event) {
+            if (event.pointerType === "mouse") event.currentTarget.focus({ preventScroll: true });
+          },
+          onClick() {
+            if (!disabled) onChange(id);
+            close();
+          }
+        }, label2, id === value && icon("M3 8.5 6.5 12 13 4.5")))
+      )
+    );
+  }
+
+  // src/registry.js
+  function text(source, fallback = "", context) {
+    const value = typeof source === "function" ? source(context) : source;
+    return typeof value === "string" ? value : fallback;
+  }
+  function rejectExtra(extra) {
+    const keys = Object.keys(extra);
+    if (keys.length) throw new Error(`Unsupported settings options: ${keys.join(", ")}. Use rows or switches.`);
+  }
+  function fields(rows, local) {
+    if (!Array.isArray(rows)) throw new TypeError("Expected settings rows");
+    const seen = /* @__PURE__ */ new Set();
+    return Array.from(rows, ({ field, label, hint, options, onChange, ...extra }) => {
+      rejectExtra(extra);
+      if (typeof field !== "string" || !field.trim() || seen.has(field)) throw new Error("Invalid or duplicate settings field");
+      seen.add(field);
+      if (!local) return { field, label, hint };
+      if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
+      if (options !== void 0 && (!Array.isArray(options) || !options.length)) throw new TypeError(`Invalid options: ${field}`);
+      const ids = /* @__PURE__ */ new Set();
+      const choices = options && Array.from(options, ({ id, label: label2, ...extra2 }) => {
+        rejectExtra(extra2);
+        if (typeof id !== "string" || !id || ids.has(id)) throw new Error(`Invalid or duplicate option: ${field}`);
+        ids.add(id);
+        return { id, label: label2 };
+      });
+      return { field, label, hint, options: choices, onChange };
+    });
+  }
+  function createPanelRegistry() {
+    let panels = [];
+    const listeners = /* @__PURE__ */ new Set();
+    function publish(next) {
+      panels = next;
+      for (const notify of listeners) notify();
+    }
+    return {
+      getSnapshot: () => panels,
+      subscribe(notify) {
+        listeners.add(notify);
+        return () => listeners.delete(notify);
+      },
+      register({ id, order, title, form, switches = [], store, rows = [], ...extra }) {
+        if (typeof id !== "string" || !id.trim()) throw new Error("Missing settings panel id");
+        if (panels.some((item) => item.id === id)) throw new Error(`Duplicate settings panel: ${id}`);
+        rejectExtra(extra);
+        if (rows.length && (typeof store?.subscribe !== "function" || typeof store.getSnapshot !== "function")) {
+          throw new TypeError(`Missing settings store: ${id}`);
+        }
+        if (switches.length && !form) throw new TypeError(`Missing settings form: ${id}`);
+        const panel = {
+          id,
+          order,
+          title: () => text(title, id),
+          form,
+          store,
+          switches: fields(switches, false),
+          rows: fields(rows, true)
+        };
+        publish([...panels, panel].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)));
+        return () => {
+          if (panels.includes(panel)) publish(panels.filter((item) => item !== panel));
+        };
+      }
+    };
+  }
 
   // src/page.js
-  var h = import_react.default.createElement;
+  var h2 = import_react2.default.createElement;
   function navigateTabs(event) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const buttons = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
@@ -82,25 +263,29 @@ var client = (() => {
     buttons[next].click();
   }
   function SettingsPage({ tabs, sections, t, useMediaQuery }) {
-    const plugins = import_react.default.useSyncExternalStore(tabs.subscribe, tabs.getSnapshot);
-    const groups = import_react.default.useSyncExternalStore(sections.subscribe, sections.getSnapshot);
-    const [selected, select] = import_react.default.useState(null);
-    const [pending, setPending] = import_react.default.useState(() => /* @__PURE__ */ new Map());
-    const [failed, setFailed] = import_react.default.useState([]);
+    const plugins = import_react2.default.useSyncExternalStore(tabs.subscribe, tabs.getSnapshot);
+    const groups = import_react2.default.useSyncExternalStore(sections.subscribe, sections.getSnapshot);
+    const [selected, select] = import_react2.default.useState(null);
+    const [pending, setPending] = import_react2.default.useState(() => /* @__PURE__ */ new Map());
+    const [failed, setFailed] = import_react2.default.useState(() => /* @__PURE__ */ new Map());
     const items = [null, ...plugins];
     const current = plugins.includes(selected) ? selected : null;
-    const id = import_react.default.useId();
+    const id = import_react2.default.useId();
     async function toggle(panel, field, next) {
       const { form } = panel;
       if (pending.has(form)) return;
       setPending((previous) => new Map(previous).set(form, { panel, field }));
-      setFailed((previous) => previous.filter((item) => item !== panel));
+      setFailed((previous) => {
+        const remaining = new Map(previous);
+        remaining.delete(panel);
+        return remaining;
+      });
       let saved = false;
       try {
         saved = await form.set(field, next);
       } catch {
       } finally {
-        if (!saved) setFailed((previous) => [...previous, panel]);
+        if (!saved) setFailed((previous) => new Map(previous).set(panel, field));
         setPending((previous) => {
           const remaining = new Map(previous);
           remaining.delete(form);
@@ -109,31 +294,31 @@ var client = (() => {
       }
     }
     function renderPanel(panel) {
-      if (!panel.Content && !panel.switches?.length) return h("p", { className: "sbc-empty" }, t("noOptions"));
-      return h(
+      if (!panel.rows.length && !panel.switches.length) return h2("p", { className: "sbc-empty" }, t("noOptions"));
+      return h2(
         "div",
         { className: "sbc-card" },
-        Boolean(panel.switches?.length) && h(SwitchPanel, { panel, t, pending: pending.get(panel.form), toggle }),
-        panel.Content && h(panel.Content, { useMediaQuery })
+        panel.switches.length > 0 && h2(SwitchPanel, { panel, t, pending: pending.get(panel.form), failed: failed.get(panel), toggle }),
+        panel.rows.length > 0 && h2(PreferenceRows, { panel, useMediaQuery })
       );
     }
     function renderGeneral() {
-      if (!groups.length) return h("p", { className: "sbc-empty", role: "status" }, t("empty"));
-      return groups.map((group, index) => h("section", {
+      if (!groups.length) return h2("p", { className: "sbc-empty", role: "status" }, t("empty"));
+      return groups.map((group, index) => h2("section", {
         key: group.id,
         className: "sbc-section",
         "aria-labelledby": `${id}-group-${index}`
-      }, h("h3", { id: `${id}-group-${index}` }, group.title()), renderPanel(group)));
+      }, h2("h3", { id: `${id}-group-${index}` }, group.title()), renderPanel(group)));
     }
-    return h(
+    return h2(
       "section",
       { className: "sbc-page" },
-      h("style", null, page_default),
-      h("h2", null, t("title")),
-      h(
+      h2("style", null, page_default + "\n" + menu_default),
+      h2("h2", null, t("title")),
+      h2(
         "div",
         { className: "sbc-plugins", role: "tablist", "aria-label": t("plugins"), onKeyDown: navigateTabs },
-        items.map((item, index) => h("button", {
+        items.map((item, index) => h2("button", {
           key: item?.id ?? "",
           type: "button",
           role: "tab",
@@ -144,46 +329,78 @@ var client = (() => {
           onClick: () => select(item)
         }, item ? item.title() : t("general")))
       ),
-      items.map((item, index) => h("section", {
+      items.map((item, index) => h2("section", {
         key: item?.id ?? "",
         id: `${id}-panel-${index}`,
         role: "tabpanel",
         "aria-labelledby": `${id}-tab-${index}`,
         hidden: item !== current,
         tabIndex: 0
-      }, item === current && (item ? renderPanel(item) : renderGeneral()))),
-      failed.map((panel) => {
-        const group = groups.includes(panel);
-        if (!group && !plugins.includes(panel)) return null;
-        return h("p", { key: `${group ? "group" : "tab"}-${panel.id}`, role: "alert" }, panel.title(), " · ", t("failed"));
+      }, item === current && (item ? renderPanel(item) : renderGeneral())))
+    );
+  }
+  function PreferenceRows({ panel: { store, rows }, useMediaQuery }) {
+    const subscribe = import_react2.default.useCallback((listener) => store.subscribe(listener), [store]);
+    const snapshot = import_react2.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
+    const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+    return rows.map(({ field, label, hint, options, onChange }) => {
+      const value = snapshot?.[field];
+      const valid = options ? typeof value === "string" : typeof value === "boolean";
+      return h2(SettingRow, {
+        key: field,
+        label: text(label, field),
+        hint: text(hint, "", { reducedMotion }),
+        options: options?.map((item) => ({ id: item.id, label: text(item.label, item.id) })),
+        value: valid ? value : false,
+        disabled: !valid,
+        onChange
+      });
+    });
+  }
+  function SettingRow({ label, hint, options, value, onChange, disabled = false, busy = false, error }) {
+    const id = import_react2.default.useId();
+    const hintId = hint ? id : void 0;
+    return h2(
+      "div",
+      { className: "sbc-row", "data-control": options ? "choice" : "switch" },
+      h2(
+        "div",
+        { className: "sbc-text" },
+        label,
+        hint && h2("small", { id, role: "status" }, hint),
+        error && h2("div", { role: "alert" }, error)
+      ),
+      options ? h2(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) : h2("button", {
+        className: "sbc-switch",
+        type: "button",
+        role: "switch",
+        "aria-label": label,
+        "aria-describedby": hintId,
+        "aria-checked": value,
+        "aria-busy": busy,
+        disabled,
+        onClick: () => onChange(!value)
       })
     );
   }
-  function SwitchPanel({ panel, t, pending, toggle }) {
+  function SwitchPanel({ panel, t, pending, failed, toggle }) {
     const { form, switches } = panel;
-    const subscribe = import_react.default.useCallback((listener) => form.subscribe(listener), [form]);
-    const { status, writable, value } = import_react.default.useSyncExternalStore(subscribe, () => form.getSnapshot());
-    const id = import_react.default.useId();
-    return h(
-      import_react.default.Fragment,
+    const subscribe = import_react2.default.useCallback((listener) => form.subscribe(listener), [form]);
+    const { status, writable, value } = import_react2.default.useSyncExternalStore(subscribe, () => form.getSnapshot());
+    return h2(
+      import_react2.default.Fragment,
       null,
-      status !== "ready" ? h("p", { role: "status" }, t(status)) : switches.map(({ field, label, hint }) => h(
-        "div",
-        { key: field, className: "sbc-row" },
-        h("span", null, label(), hint && h("small", { id: `${id}-${field}` }, hint())),
-        h("button", {
-          className: "sbc-switch",
-          type: "button",
-          role: "switch",
-          "aria-label": label(),
-          "aria-describedby": hint ? `${id}-${field}` : void 0,
-          "aria-checked": value[field],
-          "aria-busy": pending?.panel === panel && pending.field === field,
-          disabled: !writable || Boolean(pending),
-          onClick: () => toggle(panel, field, !value[field])
-        })
-      )),
-      status === "ready" && !writable && h("p", { role: "status" }, t("readonly"))
+      status !== "ready" ? h2("p", { role: "status" }, t(status)) : switches.map(({ field, label, hint }) => h2(SettingRow, {
+        key: field,
+        label: text(label, field),
+        hint: text(hint),
+        value: value[field] === true,
+        error: failed === field && t("failed"),
+        busy: pending?.panel === panel && pending.field === field,
+        disabled: !writable || Boolean(pending),
+        onChange: (next) => toggle(panel, field, next)
+      })),
+      status === "ready" && !writable && h2("p", { role: "status" }, t("readonly"))
     );
   }
 
@@ -221,34 +438,8 @@ var client = (() => {
     pt: { mode: "Modo de cor" }
   };
 
-  // src/registry.js
-  function createPanelRegistry() {
-    let panels = [];
-    const listeners = /* @__PURE__ */ new Set();
-    function publish(next) {
-      panels = next;
-      for (const notify of listeners) notify();
-    }
-    return {
-      getSnapshot: () => panels,
-      subscribe(notify) {
-        listeners.add(notify);
-        return () => listeners.delete(notify);
-      },
-      register(options) {
-        const panel = { ...options };
-        if (typeof panel.id !== "string" || !panel.id.trim()) throw new Error("Missing settings panel id");
-        if (panels.some((item) => item.id === panel.id)) throw new Error(`Duplicate settings panel: ${panel.id}`);
-        publish([...panels, panel].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)));
-        return () => {
-          if (panels.includes(panel)) publish(panels.filter((item) => item !== panel));
-        };
-      }
-    };
-  }
-
   // src/appearance.js
-  var import_react2 = __toESM(__require("react"), 1);
+  var import_react3 = __toESM(__require("react"), 1);
 
   // src/launcher.js
   var slot = "settings.launcher";
@@ -324,7 +515,7 @@ var client = (() => {
   var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n";
 
   // src/appearance.js
-  var h2 = import_react2.default.createElement;
+  var h3 = import_react3.default.createElement;
   var icons = {
     appearance: "M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1v12a6 6 0 0 1 0-12Z",
     light: "M11.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1",
@@ -335,9 +526,9 @@ var client = (() => {
     next: "m6 3 5 5-5 5",
     back: "m10 3-5 5 5 5"
   };
-  function icon(name2) {
+  function icon2(name2) {
     const filled = name2 === "appearance";
-    return h2("svg", {
+    return h3("svg", {
       width: 14,
       height: 14,
       viewBox: "0 0 16 16",
@@ -348,7 +539,7 @@ var client = (() => {
       strokeWidth: name2 === "check" ? 1.6 : 1.2,
       strokeLinecap: "round",
       strokeLinejoin: "round"
-    }, h2("path", { d: icons[name2] }));
+    }, h3("path", { d: icons[name2] }));
   }
   function walk(event, rows) {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -362,12 +553,12 @@ var client = (() => {
     return true;
   }
   function AppearanceGroups({ groups }) {
-    const id = import_react2.default.useId();
-    const triggers = import_react2.default.useRef([]);
-    const panel = import_react2.default.useRef(null);
-    const restore = import_react2.default.useRef(null);
-    const hoverTimer = import_react2.default.useRef(null);
-    const [open, setOpen] = import_react2.default.useState(null);
+    const id = import_react3.default.useId();
+    const triggers = import_react3.default.useRef([]);
+    const panel = import_react3.default.useRef(null);
+    const restore = import_react3.default.useRef(null);
+    const hoverTimer = import_react3.default.useRef(null);
+    const [open, setOpen] = import_react3.default.useState(null);
     const group = groups[open?.index];
     function cancelHover() {
       clearTimeout(hoverTimer.current);
@@ -388,7 +579,7 @@ var client = (() => {
       restore.current = open.index;
       setOpen(null);
     }
-    import_react2.default.useLayoutEffect(() => {
+    import_react3.default.useLayoutEffect(() => {
       if (!open) {
         if (restore.current !== null) triggers.current[restore.current]?.focus();
         restore.current = null;
@@ -447,11 +638,11 @@ var client = (() => {
       event.preventDefault();
       event.stopPropagation();
     }
-    return h2(
+    return h3(
       "div",
       { className: "sbc-appearance" },
-      h2("style", null, appearance_default),
-      !open?.page && groups.map(({ id: key, label }, index) => h2("button", {
+      h3("style", null, appearance_default),
+      !open?.page && groups.map(({ id: key, label }, index) => h3("button", {
         key,
         type: "button",
         role: "menuitem",
@@ -475,8 +666,8 @@ var client = (() => {
           cancelHover();
           setOpen({ index, enter: true });
         }
-      }, icon(key === "mode" ? "appearance" : "language"), h2("span", null, label), icon("next"))),
-      group && h2(
+      }, icon2(key === "mode" ? "appearance" : "language"), h3("span", null, label), icon2("next"))),
+      group && h3(
         "div",
         {
           key: `${group.id}-${!!open.page}`,
@@ -489,14 +680,14 @@ var client = (() => {
           onKeyDown: navigate,
           onPointerEnter: cancelHover
         },
-        open.page && h2("button", { type: "button", role: "menuitem", onClick: back }, icon("back"), group.label),
-        group.choices.map((choice) => h2("button", {
+        open.page && h3("button", { type: "button", role: "menuitem", onClick: back }, icon2("back"), group.label),
+        group.choices.map((choice) => h3("button", {
           key: choice.id,
           type: "button",
           role: "menuitemradio",
           "aria-checked": choice.selected,
           onClick: choice.select
-        }, choice.icon && icon(choice.icon), h2("span", null, choice.label), choice.selected && icon("check")))
+        }, choice.icon && icon2(choice.icon), h3("span", null, choice.label), choice.selected && icon2("check")))
       )
     );
   }
@@ -504,10 +695,10 @@ var client = (() => {
     const appearance = {
       id: "silicon.appearance",
       label: ctx.locale.bind("settings.theme")("appearance.title"),
-      icon: icon("appearance"),
+      icon: icon2("appearance"),
       // Stock submenu entries are leaf buttons. Use its presentation container
       // to host both triggers and the next level without nesting buttons.
-      submenu: [{ type: "label", id: "groups", text: h2(AppearanceGroups, {
+      submenu: [{ type: "label", id: "groups", text: h3(AppearanceGroups, {
         groups: appearanceGroups(ctx, preference, t)
       }) }]
     };
@@ -526,16 +717,16 @@ var client = (() => {
         if (!menu) return root;
         const extra = appearanceMenu(ctx, t, preference, menu.props);
         if (!extra) return root;
-        return import_react2.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react2.default.cloneElement(menu, extra) : child) });
+        return import_react3.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react3.default.cloneElement(menu, extra) : child) });
       };
     }));
   }
 
   // src/main.js
   var name = "config-silicon-based";
-  var h3 = import_react3.default.createElement;
+  var h4 = import_react4.default.createElement;
   function SettingsIcon({ size }) {
-    return h3("img", {
+    return h4("img", {
       src: icon_default,
       width: size,
       height: size,
@@ -566,7 +757,7 @@ var client = (() => {
         order: 30,
         label: () => t("title"),
         locale: name
-      }, (props) => h3(SettingsPage, { tabs, sections, t: props.t, useMediaQuery: props.useMediaQuery })));
+      }, (props) => h4(SettingsPage, { tabs, sections, t: props.t, useMediaQuery: props.useMediaQuery })));
       ctx.slots.inject("settings.section.icon", () => ctx.slots.register({
         name: "settings.section.icon",
         id: name

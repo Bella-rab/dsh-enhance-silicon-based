@@ -15,6 +15,13 @@ const check = (name, condition, detail) => {
 
 const expected = [
   {
+    dir: 'mermaid-silicon-based',
+    name: 'mermaid-silicon-based',
+    zh: '[硅基]Mermaid',
+    en: '[Silicon-based] Mermaid',
+    forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects'],
+  },
+  {
     dir: 'config-silicon-based',
     name: 'config-silicon-based',
     zh: '[硅基]更好的 DSH 配置',
@@ -75,6 +82,7 @@ for (const pkg of expected) {
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
     && settings === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
     && !settings === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
+    && (pkg.dir === 'mermaid-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))
 
   const brandIcon = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'))

@@ -1,3 +1,36 @@
+// Only text crosses the boundary into React children, including after a
+// locale change. Never forward contributor props or elements to the DOM.
+export function text(source, fallback = '', context) {
+  const value = typeof source === 'function' ? source(context) : source
+  return typeof value === 'string' ? value : fallback
+}
+
+function rejectExtra(extra) {
+  const keys = Object.keys(extra)
+  if (keys.length) throw new Error(`Unsupported settings options: ${keys.join(', ')}. Use rows or switches.`)
+}
+
+function fields(rows, local) {
+  if (!Array.isArray(rows)) throw new TypeError('Expected settings rows')
+  const seen = new Set()
+  return Array.from(rows, ({ field, label, hint, options, onChange, ...extra }) => {
+    rejectExtra(extra)
+    if (typeof field !== 'string' || !field.trim() || seen.has(field)) throw new Error('Invalid or duplicate settings field')
+    seen.add(field)
+    if (!local) return { field, label, hint }
+    if (typeof onChange !== 'function') throw new TypeError(`Missing settings writer: ${field}`)
+    if (options !== undefined && (!Array.isArray(options) || !options.length)) throw new TypeError(`Invalid options: ${field}`)
+    const ids = new Set()
+    const choices = options && Array.from(options, ({ id, label, ...extra }) => {
+      rejectExtra(extra)
+      if (typeof id !== 'string' || !id || ids.has(id)) throw new Error(`Invalid or duplicate option: ${field}`)
+      ids.add(id)
+      return { id, label }
+    })
+    return { field, label, hint, options: choices, onChange }
+  })
+}
+
 // Each registration lives as long as the contributing plugin's injection.
 export function createPanelRegistry() {
   let panels = []
@@ -14,11 +47,16 @@ export function createPanelRegistry() {
       listeners.add(notify)
       return () => listeners.delete(notify)
     },
-    register(options) {
-      // Separate the lifetime of each mount, even when a plugin reuses its options.
-      const panel = { ...options }
-      if (typeof panel.id !== 'string' || !panel.id.trim()) throw new Error('Missing settings panel id')
-      if (panels.some(item => item.id === panel.id)) throw new Error(`Duplicate settings panel: ${panel.id}`)
+    register({ id, order, title, form, switches = [], store, rows = [], ...extra }) {
+      if (typeof id !== 'string' || !id.trim()) throw new Error('Missing settings panel id')
+      if (panels.some(item => item.id === id)) throw new Error(`Duplicate settings panel: ${id}`)
+      rejectExtra(extra)
+      if (rows.length && (typeof store?.subscribe !== 'function' || typeof store.getSnapshot !== 'function')) {
+        throw new TypeError(`Missing settings store: ${id}`)
+      }
+      if (switches.length && !form) throw new TypeError(`Missing settings form: ${id}`)
+      const panel = { id, order, title: () => text(title, id), form, store,
+        switches: fields(switches, false), rows: fields(rows, true) }
       publish([...panels, panel].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)))
       return () => {
         if (panels.includes(panel)) publish(panels.filter(item => item !== panel))

@@ -2,6 +2,8 @@ export const MODEL_DICTIONARIES = {
   en: {
     title: 'Models',
     settingsTitle: 'Model picker',
+    showModelIcons: 'Automatically match and show model icons',
+    modelIconsHint: 'Show an icon before each model name. Unrecognized models use a generic icon.',
     search: 'Search models…',
     empty: 'No models available.',
     noResults: 'No matching models.',
@@ -21,6 +23,8 @@ export const MODEL_DICTIONARIES = {
   zh: {
     title: '选择模型',
     settingsTitle: '模型选择器',
+    showModelIcons: '自动匹配并显示模型图标',
+    modelIconsHint: '在模型名称前显示图标，未匹配的模型使用通用图标。',
     search: '搜索模型…',
     empty: '暂无可用模型',
     noResults: '没有匹配的模型',

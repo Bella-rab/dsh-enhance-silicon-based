@@ -17,6 +17,12 @@ const check = (name, condition, detail) => {
 
 const cases = [
   {
+    dir: 'mermaid-silicon-based',
+    name: 'mermaid-silicon-based',
+    slots: ['conversation.chat.markdown.fence'],
+    menus: 0,
+  },
+  {
     dir: 'config-silicon-based',
     name: 'config-silicon-based',
     slots: ['settings.section', 'settings.section.icon'],
@@ -83,8 +89,18 @@ for (const expected of cases) {
     configForms: { get(id) { check('配置页面使用自身的设置', id === expected.name); return {} } },
     slots: {
       inject(_slot, fn) { return fn() },
-      register(options) {
+      register(options, component) {
         slots.push(options.name)
+        if (expected.name === 'mermaid-silicon-based') {
+          check('Mermaid 仅处理 mermaid 语言', options.key === 'mermaid' && options.id === expected.name)
+          const children = {}
+          const props = { code: 'graph LR\nA-->B', children }
+          check('流式输出和空图保留原生代码块', component({ ...props, streaming: true }) === children
+            && component({ ...props, code: '  ' }) === children)
+          const settled = component(props)
+          check('完整图表传递原始代码和回退组件', typeof settled.type === 'function'
+            && settled.props.code === props.code && settled.props.children === children)
+        }
         return () => {}
       },
     },

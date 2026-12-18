@@ -2,6 +2,7 @@ import React from 'react'
 import { MODEL_LOGOS } from './logos.js'
 
 const h = React.createElement
+const STEP_BRAND = /^(?:step(?:[-_ ]?fun(?:[-_ ]?ai)?)?|阶跃星辰)$/i
 
 /**
  * Brand detection order: the first rule that matches the model name (or its
@@ -16,7 +17,11 @@ const MODEL_LOGO_RULES = [
   ['xiaohuanxiong', /小浣熊|xiaohuanxiong|\braccoon\b/i],
   ['deepseek', /\bdeepseek\b|\bds\b/i],
   ['claude', /claude|anthropic/i],
-  ['openai', /openai|chatgpt|\bgpt-|\bo[134][\s-]/i],
+  // Match explicit Step models ahead of OpenAI-compatible routes. Requiring
+  // a model or route boundary excludes phrases such as "multi-step-3".
+  ['stepfun', STEP_BRAND],
+  ['stepfun', /(?:^|[/:])step[-_ ]?(?:\d|r\d|audio\b|video\b|image\b|flash\b)/i],
+  ['openai', /openai|chatgpt|\bgpt-|\bo[134](?:[\s-]|$)/i],
   ['gemini', /gemini|bard/i],
   ['minimax', /minimax|\babab\b/i],
   ['kimi', /\bkimi\b|moonshot/i],
@@ -30,6 +35,7 @@ const MODEL_LOGO_RULES = [
   ['hunyuan', /\bhy\d|hunyuan|混元/i],
   ['doubao', /doubao|豆包|bytedance|volcengine/i],
   ['ernie', /\bernie\b|wenxin|文心/i],
+  ['stepfun', /(?:^|[^a-z0-9])step[-_ ]?fun(?:ai)?(?![a-z])|阶跃星辰/i],
   ['nvidia', /nvidia|nemotron/i],
   ['ollama', /\bollama\b/i],
   ['huggingface', /hugging\s?face|\bhf\b/i],
@@ -40,16 +46,19 @@ const MODEL_LOGO_RULES = [
  * Pick the brand mark for one model.
  * @param {string} name - the display name the row shows.
  * @param {string} id - the provider-owned model id.
+ * @param {{id: string, displayName: string}} group - the provider for opaque model aliases.
  * @returns {{viewBox: string, color: string | null, paths: string[]} | null} the mark, or null when nothing matches.
  */
-function matchModelLogo(name, id) {
-  const haystack = `${name || ''} ${id || ''}`
+function matchModelLogo(name, id, group) {
+  const label = name?.trim() ?? ''
+  const modelId = id?.trim() ?? ''
   for (const [slug, pattern] of MODEL_LOGO_RULES) {
-    if (!pattern.test(haystack)) continue
+    if (!pattern.test(label) && !pattern.test(modelId)) continue
     const logo = MODEL_LOGOS[slug]
     if (logo !== undefined) return logo
   }
-  return null
+  return STEP_BRAND.test(group?.id?.trim()) || STEP_BRAND.test(group?.displayName?.trim())
+    ? MODEL_LOGOS.stepfun : null
 }
 
 /** The mark drawn for a model no brand rule recognises. */
@@ -68,10 +77,11 @@ export function PlaceholderLogo() {
 /**
  * One row's leading mark: the matched brand, or the neutral placeholder.
  * @param {{name: string, id: string}} model - the row's model.
+ * @param {{id: string, displayName: string}} group - the row's provider.
  * @returns the mark element.
  */
-export function ModelLogo({ model }) {
-  const logo = matchModelLogo(model.name, model.id)
+export function ModelLogo({ model, group }) {
+  const logo = matchModelLogo(model.name, model.id, group)
   if (logo === null) return h('span', { className: 'lmp-logo', 'data-generic': '' }, h(PlaceholderLogo))
   return h(
     'span',

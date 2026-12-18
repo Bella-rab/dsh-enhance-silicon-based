@@ -1,5 +1,8 @@
 import React from 'react'
 import css from './page.css'
+import menuCss from './menu.css'
+import { ChoiceMenu } from './menu.js'
+import { text } from './registry.js'
 
 const h = React.createElement
 
@@ -26,7 +29,7 @@ export function SettingsPage({ tabs, sections, t, useMediaQuery }) {
   const groups = React.useSyncExternalStore(sections.subscribe, sections.getSnapshot)
   const [selected, select] = React.useState(null)
   const [pending, setPending] = React.useState(() => new Map())
-  const [failed, setFailed] = React.useState([])
+  const [failed, setFailed] = React.useState(() => new Map())
   // General is permanent and has no plugin id to collide with.
   const items = [null, ...plugins]
   const current = plugins.includes(selected) ? selected : null
@@ -36,14 +39,18 @@ export function SettingsPage({ tabs, sections, t, useMediaQuery }) {
     const { form } = panel
     if (pending.has(form)) return
     setPending(previous => new Map(previous).set(form, { panel, field }))
-    setFailed(previous => previous.filter(item => item !== panel))
+    setFailed(previous => {
+      const remaining = new Map(previous)
+      remaining.delete(panel)
+      return remaining
+    })
     let saved = false
     try {
       saved = await form.set(field, next)
     } catch {
       // Rejections and refused writes use the same localized feedback.
     } finally {
-      if (!saved) setFailed(previous => [...previous, panel])
+      if (!saved) setFailed(previous => new Map(previous).set(panel, field))
       setPending(previous => {
         const remaining = new Map(previous)
         remaining.delete(form)
@@ -53,10 +60,10 @@ export function SettingsPage({ tabs, sections, t, useMediaQuery }) {
   }
 
   function renderPanel(panel) {
-    if (!panel.Content && !panel.switches?.length) return h('p', { className: 'sbc-empty' }, t('noOptions'))
+    if (!panel.rows.length && !panel.switches.length) return h('p', { className: 'sbc-empty' }, t('noOptions'))
     return h('div', { className: 'sbc-card' },
-      Boolean(panel.switches?.length) && h(SwitchPanel, { panel, t, pending: pending.get(panel.form), toggle }),
-      panel.Content && h(panel.Content, { useMediaQuery }))
+      panel.switches.length > 0 && h(SwitchPanel, { panel, t, pending: pending.get(panel.form), failed: failed.get(panel), toggle }),
+      panel.rows.length > 0 && h(PreferenceRows, { panel, useMediaQuery }))
   }
 
   function renderGeneral() {
@@ -67,7 +74,7 @@ export function SettingsPage({ tabs, sections, t, useMediaQuery }) {
   }
 
   return h('section', { className: 'sbc-page' },
-    h('style', null, css),
+    h('style', null, css + '\n' + menuCss),
     h('h2', null, t('title')),
     h('div', { className: 'sbc-plugins', role: 'tablist', 'aria-label': t('plugins'), onKeyDown: navigateTabs },
       items.map((item, index) => h('button', {
@@ -79,31 +86,51 @@ export function SettingsPage({ tabs, sections, t, useMediaQuery }) {
       key: item?.id ?? '', id: `${id}-panel-${index}`, role: 'tabpanel',
       'aria-labelledby': `${id}-tab-${index}`, hidden: item !== current, tabIndex: 0,
     }, item === current && (item ? renderPanel(item) : renderGeneral()))),
-    failed.map(panel => {
-      const group = groups.includes(panel)
-      if (!group && !plugins.includes(panel)) return null
-      return h('p', { key: `${group ? 'group' : 'tab'}-${panel.id}`, role: 'alert' }, panel.title(), ' · ', t('failed'))
-    }),
   )
 }
 
-function SwitchPanel({ panel, t, pending, toggle }) {
+// Plugins supply a snapshot and field descriptors. All hooks live here.
+function PreferenceRows({ panel: { store, rows }, useMediaQuery }) {
+  const subscribe = React.useCallback(listener => store.subscribe(listener), [store])
+  const snapshot = React.useSyncExternalStore(subscribe, () => store.getSnapshot())
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  return rows.map(({ field, label, hint, options, onChange }) => {
+    const value = snapshot?.[field]
+    const valid = options ? typeof value === 'string' : typeof value === 'boolean'
+    return h(SettingRow, {
+      key: field, label: text(label, field), hint: text(hint, '', { reducedMotion }),
+      options: options?.map(item => ({ id: item.id, label: text(item.label, item.id) })),
+      value: valid ? value : false, disabled: !valid, onChange,
+    })
+  })
+}
+
+function SettingRow({ label, hint, options, value, onChange, disabled = false, busy = false, error }) {
+  const id = React.useId()
+  const hintId = hint ? id : undefined
+  return h('div', { className: 'sbc-row', 'data-control': options ? 'choice' : 'switch' },
+    h('div', { className: 'sbc-text' }, label, hint && h('small', { id, role: 'status' }, hint),
+      error && h('div', { role: 'alert' }, error)),
+    options ? h(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) :
+      h('button', {
+        className: 'sbc-switch', type: 'button', role: 'switch', 'aria-label': label,
+        'aria-describedby': hintId, 'aria-checked': value, 'aria-busy': busy,
+        disabled, onClick: () => onChange(!value),
+      }))
+}
+
+function SwitchPanel({ panel, t, pending, failed, toggle }) {
   const { form, switches } = panel
   const subscribe = React.useCallback(listener => form.subscribe(listener), [form])
   const { status, writable, value } = React.useSyncExternalStore(subscribe, () => form.getSnapshot())
-  const id = React.useId()
-
   return h(React.Fragment, null,
     status !== 'ready' ? h('p', { role: 'status' }, t(status)) :
-      switches.map(({ field, label, hint }) =>
-        h('div', { key: field, className: 'sbc-row' },
-          h('span', null, label(), hint && h('small', { id: `${id}-${field}` }, hint())),
-          h('button', {
-            className: 'sbc-switch', type: 'button', role: 'switch',
-            'aria-label': label(), 'aria-describedby': hint ? `${id}-${field}` : undefined,
-            'aria-checked': value[field], 'aria-busy': pending?.panel === panel && pending.field === field,
-            disabled: !writable || Boolean(pending), onClick: () => toggle(panel, field, !value[field]),
-          }))),
+      switches.map(({ field, label, hint }) => h(SettingRow, {
+        key: field, label: text(label, field), hint: text(hint), value: value[field] === true,
+        error: failed === field && t('failed'),
+        busy: pending?.panel === panel && pending.field === field,
+        disabled: !writable || Boolean(pending), onChange: next => toggle(panel, field, next),
+      })),
     status === 'ready' && !writable && h('p', { role: 'status' }, t('readonly')),
   )
 }

@@ -42,7 +42,6 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react8 = __toESM(__require("react"), 1);
 
   // src/layers.js
   var import_react5 = __toESM(__require("react"), 1);
@@ -376,145 +375,18 @@ var client = (() => {
   };
 
   // src/setting.js
-  var import_react7 = __toESM(__require("react"), 1);
-
-  // src/effect-menu.js
-  var import_react6 = __toESM(__require("react"), 1);
-  var h6 = import_react6.default.createElement;
-  function icon(path) {
-    return h6("svg", {
-      width: 16,
-      height: 16,
-      viewBox: "0 0 16 16",
-      "aria-hidden": true,
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: 1.5,
-      strokeLinecap: "round",
-      strokeLinejoin: "round"
-    }, h6("path", { d: path }));
-  }
-  function EffectMenu({ label, hintId, items, selectedId, onSelect }) {
-    const [open, setOpen] = import_react6.default.useState(false);
-    const trigger = import_react6.default.useRef(null);
-    const menu = import_react6.default.useRef(null);
-    const menuId = import_react6.default.useId();
-    const selected = items.find((item) => item.id === selectedId);
-    import_react6.default.useLayoutEffect(() => {
-      if (!open) return;
-      const popup = menu.current;
-      const doc = popup.ownerDocument;
-      const topLayer = popup.showPopover && doc.defaultView.CSS.supports("position-anchor: --sce-anchor");
-      if (topLayer) {
-        popup.setAttribute("popover", "manual");
-        popup.showPopover();
-      }
-      popup.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
-      function dismiss(event) {
-        if (!popup.contains(event.target) && !trigger.current.contains(event.target)) setOpen(false);
-      }
-      doc.addEventListener("pointerdown", dismiss, true);
-      doc.addEventListener("focusin", dismiss, true);
-      return () => {
-        doc.removeEventListener("pointerdown", dismiss, true);
-        doc.removeEventListener("focusin", dismiss, true);
-        if (topLayer && popup.matches(":popover-open")) popup.hidePopover();
-      };
-    }, [open]);
-    function close() {
-      setOpen(false);
-      trigger.current.focus({ preventScroll: true });
-    }
-    function onKeyDown(event) {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
-      const { key } = event;
-      if (key === "Escape" || key === "Tab") {
-        event.preventDefault();
-        event.stopPropagation();
-        if (key === "Tab" && !event.shiftKey) event.target.click();
-        else close();
-        return;
-      }
-      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const rows = Array.from(event.currentTarget.children);
-      const offset = key === "ArrowDown" ? 1 : -1;
-      const index = (rows.indexOf(event.target) + offset + rows.length) % rows.length;
-      rows[key === "Home" ? 0 : key === "End" ? rows.length - 1 : index].focus();
-    }
-    return h6(
-      "div",
-      { className: "sce-setting-control" },
-      h6("button", {
-        ref: trigger,
-        type: "button",
-        className: "sce-select",
-        "aria-label": `${label} ${selected.label}`,
-        "aria-describedby": hintId,
-        "aria-haspopup": "menu",
-        "aria-expanded": open,
-        "aria-controls": open ? menuId : void 0,
-        onClick: () => setOpen(!open),
-        onKeyDown(event) {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            setOpen(true);
-          }
-        }
-      }, selected.label, icon("M3.5 6 8 10.5 12.5 6")),
-      open && h6(
-        "div",
-        { ref: menu, id: menuId, role: "menu", "aria-label": label, className: "sce-menu", onKeyDown },
-        items.map(({ id, label: label2 }) => h6("button", {
-          key: id,
-          type: "button",
-          role: "menuitemradio",
-          tabIndex: -1,
-          "aria-checked": id === selectedId,
-          onPointerMove(event) {
-            if (event.pointerType === "mouse") event.currentTarget.focus({ preventScroll: true });
-          },
-          onClick() {
-            onSelect(id);
-            close();
-          }
-        }, label2, id === selectedId && icon("M3 8.5 6.5 12 13 4.5")))
-      )
-    );
-  }
-
-  // src/setting.css
-  var setting_default = ".sce-setting {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n  padding: 16px 0;\n  border-top: 0.5px solid var(--dsw-alias-border-l2);\n}\n\n.sce-setting-text {\n  flex: 1 1 120px;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.sce-setting-title {\n  font-size: 14px;\n  font-weight: 400;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sce-setting-desc {\n  margin: 0;\n  font-size: 12px;\n  font-weight: 400;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sce-setting-control {\n  position: relative;\n  anchor-scope: --sce-anchor;\n  margin-inline-start: auto;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n\n.sce-select {\n  anchor-name: --sce-anchor;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n\n.sce-select:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-business-primary);\n  outline-offset: 2px;\n}\n\n.sce-menu {\n  position: absolute;\n  inset: calc(100% + 4px) 0 auto auto;\n  z-index: 100;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(144px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100vh - 24px);\n  overflow: auto;\n  margin: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n  color: var(--dsw-alias-label-primary);\n}\n\n.sce-menu[popover] {\n  position: fixed;\n  position-anchor: --sce-anchor;\n  inset: calc(anchor(bottom) + 4px) max(12px, anchor(right)) auto auto;\n  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;\n}\n\n.sce-menu button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sce-menu button:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n@media (hover: hover) {\n  .sce-select:hover, .sce-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
-
-  // src/setting.js
-  var h7 = import_react7.default.createElement;
-  function ComposerEffectsSetting({ t, useMediaQuery }) {
-    const effect = import_react7.default.useSyncExternalStore(subscribeComposerEffect, readComposerEffect);
-    const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
-    const hintId = import_react7.default.useId();
-    return h7(
-      "div",
-      { className: "sce-setting" },
-      h7("style", { key: "sce-setting-css" }, setting_default),
-      h7(
-        "div",
-        { className: "sce-setting-text" },
-        h7("div", { className: "sce-setting-title" }, t("label")),
-        h7(
-          "p",
-          { id: hintId, className: "sce-setting-desc", role: "status" },
-          t(reduced ? "reduced" : "description")
-        )
-      ),
-      h7(EffectMenu, {
-        label: t("label"),
-        hintId,
-        selectedId: effect.id,
-        items: effects.map(({ id }) => ({ id, label: t(`option.${id}`) })),
-        onSelect: writeComposerEffect
-      })
-    );
+  function environmentSettings(t) {
+    const snapshots = new Map(effects.map(({ id }) => [id, { environment: id }]));
+    return {
+      store: { subscribe: subscribeComposerEffect, getSnapshot: () => snapshots.get(readComposerEffect().id) },
+      rows: [{
+        field: "environment",
+        label: () => t("label"),
+        hint: ({ reducedMotion }) => t(reducedMotion ? "reduced" : "description"),
+        onChange: writeComposerEffect,
+        options: effects.map(({ id }) => ({ id, label: () => t(`option.${id}`) }))
+      }]
+    };
   }
 
   // src/main.js
@@ -533,7 +405,7 @@ var client = (() => {
           title: () => t("title"),
           form,
           switches: [{ field: "holiday", label: () => t("holiday") }],
-          Content: ({ useMediaQuery }) => import_react8.default.createElement(ComposerEffectsSetting, { t, useMediaQuery })
+          ...environmentSettings(t)
         }));
         child.effect(() => connectSettings(form));
       });

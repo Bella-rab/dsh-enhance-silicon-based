@@ -4,29 +4,33 @@ const h = React.createElement
 
 function icon(path) {
   return h('svg', {
-    width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true,
-    fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
+    width: 14, height: 14, viewBox: '0 0 16 16', 'aria-hidden': true,
+    fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round', strokeLinejoin: 'round',
   }, h('path', { d: path }))
 }
 
-export function EffectMenu({ label, hintId, items, selectedId, onSelect }) {
+export function ChoiceMenu({ label, hintId, options, value, onChange, disabled }) {
   const [open, setOpen] = React.useState(false)
   const trigger = React.useRef(null)
   const menu = React.useRef(null)
   const menuId = React.useId()
-  const selected = items.find(item => item.id === selectedId)
+  const selected = options.find(item => item.id === value)
 
   React.useLayoutEffect(() => {
     if (!open) return
     const popup = menu.current
     const doc = popup.ownerDocument
     // Keep the popup in the settings focus scope, above its scrolling container.
-    const topLayer = popup.showPopover && doc.defaultView.CSS.supports('position-anchor: --sce-anchor')
+    const topLayer = popup.showPopover && doc.defaultView.CSS.supports('anchor-scope: --sbc-anchor')
     if (topLayer) {
       popup.setAttribute('popover', 'manual')
       popup.showPopover()
     }
-    popup.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true })
+    const checked = popup.querySelector('[aria-checked="true"]')
+    checked?.focus({ preventScroll: true })
+    if (checked && popup.scrollHeight > popup.clientHeight) {
+      popup.scrollTop = checked.offsetTop - (popup.clientHeight - checked.offsetHeight) / 2
+    }
     function dismiss(event) {
       if (!popup.contains(event.target) && !trigger.current.contains(event.target)) setOpen(false)
     }
@@ -63,10 +67,10 @@ export function EffectMenu({ label, hintId, items, selectedId, onSelect }) {
     rows[key === 'Home' ? 0 : key === 'End' ? rows.length - 1 : index].focus()
   }
 
-  return h('div', { className: 'sce-setting-control' },
+  return h('div', { className: 'sbc-control' },
     h('button', {
-      ref: trigger, type: 'button', className: 'sce-select',
-      'aria-label': `${label} ${selected.label}`, 'aria-describedby': hintId,
+      ref: trigger, type: 'button', className: 'sbc-select', disabled: disabled || !selected,
+      'aria-label': `${label} ${selected?.label ?? ''}`, 'aria-describedby': hintId,
       'aria-haspopup': 'menu', 'aria-expanded': open, 'aria-controls': open ? menuId : undefined,
       onClick: () => setOpen(!open),
       onKeyDown(event) {
@@ -75,14 +79,14 @@ export function EffectMenu({ label, hintId, items, selectedId, onSelect }) {
           setOpen(true)
         }
       },
-    }, selected.label, icon('M3.5 6 8 10.5 12.5 6')),
-    open && h('div', { ref: menu, id: menuId, role: 'menu', 'aria-label': label, className: 'sce-menu', onKeyDown },
-      items.map(({ id, label }) => h('button', {
-        key: id, type: 'button', role: 'menuitemradio', tabIndex: -1, 'aria-checked': id === selectedId,
+    }, selected?.label ?? '—', icon('M4 6.25 8 10.25 12 6.25')),
+    open && h('div', { ref: menu, id: menuId, role: 'menu', 'aria-label': label, className: 'sbc-menu', onKeyDown },
+      options.map(({ id, label }) => h('button', {
+        key: id, type: 'button', role: 'menuitemradio', tabIndex: -1, 'aria-checked': id === value,
         onPointerMove(event) {
           if (event.pointerType === 'mouse') event.currentTarget.focus({ preventScroll: true })
         },
-        onClick() { onSelect(id); close() },
-      }, label, id === selectedId && icon('M3 8.5 6.5 12 13 4.5')))),
+        onClick() { if (!disabled) onChange(id); close() },
+      }, label, id === value && icon('M3 8.5 6.5 12 13 4.5')))),
   )
 }

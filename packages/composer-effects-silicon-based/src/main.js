@@ -1,8 +1,7 @@
-import React from 'react'
 import { ComposerEffects, ComposerEffectsSky } from './layers.js'
 import { dictionaries } from './locale.js'
 import { connectSettings } from './preference.js'
-import { ComposerEffectsSetting } from './setting.js'
+import { environmentSettings } from './setting.js'
 
 const name = 'composer-effects-silicon-based'
 
@@ -17,7 +16,7 @@ export default {
       child.effect(() => registerGeneralSection({
         id: name, order: 10, title: () => t('title'), form,
         switches: [{ field: 'holiday', label: () => t('holiday') }],
-        Content: ({ useMediaQuery }) => React.createElement(ComposerEffectsSetting, { t, useMediaQuery }),
+        ...environmentSettings(t),
       }))
       child.effect(() => connectSettings(form))
     })

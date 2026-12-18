@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
 import { createPanelRegistry } from '../packages/config-silicon-based/src/registry.js'
@@ -180,20 +180,88 @@ function fixture() {
     assert.deepEqual(tabs.filter(n => n.props.tabIndex === 0), active)
     assert.ok(nodes.every(n => n.type !== 'label' && (!n.props?.onClick || n.type === 'button')))
     return {
-      tabs, active: active[0].children[0],
+      tabs, active: active[0].children[0], nodes,
       headings: nodes.filter(n => n.type === 'h3').map(n => n.children[0]),
       switches: nodes.filter(n => n.props?.role === 'switch'),
       alert: nodes.find(n => n.props?.role === 'alert'),
       status: nodes.filter(n => n.props?.role === 'status').map(n => n.children[0]).join('\n'),
       dropdown: nodes.find(n => n.props?.['aria-haspopup'] === 'menu'),
+      dropdowns: nodes.filter(n => n.props?.['aria-haspopup'] === 'menu'),
       menu: nodes.find(n => n.props?.role === 'menu'),
       choices: nodes.filter(n => n.props?.role === 'menuitemradio'),
-      custom: nodes.find(n => n.type === 'input'),
       navigate: nodes.find(n => n.props?.role === 'tablist').props.onKeyDown,
     }
   }
   return { service, render, mount, snapshot, form, writes, slots }
 }
+
+test('仓库插件通过配置页声明设置，不再自绘 Content 或覆盖共享样式', () => {
+  const packages = new URL('../packages/', import.meta.url)
+  for (const entry of readdirSync(packages, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === 'config-silicon-based') continue
+    const src = new URL(`${entry.name}/src/`, packages)
+    for (const file of readdirSync(src, { recursive: true })) {
+      if (!/\.(?:[jt]sx?|css)$/.test(file)) continue
+      const code = readFileSync(new URL(file, src), 'utf8')
+      assert.doesNotMatch(code, /\.sbc-[\w-]+/, `${entry.name}/${file} 不能覆盖配置插件的样式`)
+      if (code.includes('siliconSettings')) {
+        assert.doesNotMatch(code, /\b(?:Content|useRows)\s*[:,}(]/, `${entry.name}/${file} 请改用 rows 或 switches`)
+      }
+    }
+  }
+})
+
+test('氛围与 Mermaid 共用一套设置行、菜单和开关，切换选项相互独立', () => {
+  const { mount, render, writes } = fixture()
+  mount('composer-effects')
+  const remove = mount('mermaid')
+  const { nodes, headings, switches, dropdowns } = render()
+  assert.deepEqual(headings, ['氛围', 'Mermaid'])
+  assert.equal(nodes.filter(node => node.type === 'style').length, 1)
+  assert.equal(nodes.filter(node => node.type === 'select').length, 0)
+  assert.equal(nodes.filter(node => node.props?.className === 'sbc-row').length, 7)
+  assert.deepEqual(switches.map(node => node.props.className), Array(4).fill('sbc-switch'))
+  assert.deepEqual(dropdowns.map(node => node.props.className), Array(3).fill('sbc-select'))
+  assert.deepEqual(dropdowns.map(node => node.children[0]), ['落雪与冰霜', '图表', '跟随 DSH'])
+  dropdowns[2].props.onClick()
+  const open = render()
+  assert.deepEqual(open.dropdowns.map(n => n.props['aria-expanded']), [false, false, true])
+  assert.deepEqual(open.choices.map(n => n.children[0]), ['跟随 DSH', '浅色', '深色'])
+  open.dropdowns[2].props.ref.current = { focus() {} }
+  open.choices[2].props.onClick()
+  switches[1].props.onClick()
+  assert.deepEqual(render().switches.map(n => n.props['aria-checked']), [true, false, true, true])
+  assert.deepEqual(render().dropdowns.map(n => n.children[0]), ['落雪与冰霜', '图表', '深色'])
+  assert.deepEqual(writes, [])
+  remove()
+  assert.deepEqual(render().headings, ['氛围'])
+})
+
+test('分栏和独立标签均拒绝自绘入口，标题、说明与菜单只能显示纯文本', () => {
+  const { service, render } = fixture()
+  const element = { type: 'input', props: {}, children: [] }
+  for (const register of [service.registerGeneralSection, service.registerTab, service.register]) {
+    for (const key of ['Content', 'useRows', 'render', 'style']) {
+      assert.throws(() => register({ id: 'custom', [key]: () => element }), /Unsupported settings/)
+    }
+  }
+  const store = { subscribe: () => () => {}, getSnapshot: () => ({ theme: 'auto' }) }
+  const row = { field: 'theme', label: 'Theme', onChange() {} }
+  for (const extra of [{ className: 'x' }, { render: () => element }, { options: [{ id: 'auto', style: {} }] }]) {
+    assert.throws(() => service.registerTab({ id: 'custom', store, rows: [{ ...row, ...extra }] }), /Unsupported settings/)
+  }
+  service.registerGeneralSection({ id: 'plain', title: () => element,
+    store,
+    rows: [{ field: 'theme', label: () => element, hint: () => element, onChange() {},
+      options: [{ id: 'auto', label: () => element }] }],
+  })
+  render().dropdown.props.onClick()
+  const { nodes, headings, dropdown, choices } = render()
+  assert.deepEqual(headings, ['plain'])
+  assert.equal(nodes.some(node => node.type === 'input'), false)
+  assert.equal(dropdown.props['aria-label'], 'theme auto')
+  assert.equal(choices[0].children[0], 'auto')
+})
 
 test('通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载', async () => {
   const { service, render, writes } = fixture()
@@ -212,14 +280,11 @@ test('通用固定在首位，同一插件可同时注册独立标签和分栏�
   const removeTab = service.registerTab({ id: 'a', order: -1, title: () => '独立' })
   const removeB = service.registerGeneralSection(makeGroup('b', 20))
   const removeA = service.registerGeneralSection(makeGroup('a', 10))
-  const removeC = service.registerGeneralSection({ id: 'c', title: () => '自定义', order: 30,
-    Content: ({ useMediaQuery }) => ({ type: 'input', props: { disabled: useMediaQuery('test') }, children: [] }),
-  })
+  const removeC = service.registerGeneralSection({ id: 'c', title: () => '占位', order: 30 })
   assert.throws(() => service.registerGeneralSection(makeGroup('a', 40)), /Duplicate/)
-  const { tabs, headings, switches, custom } = render()
+  const { tabs, headings, switches } = render()
   assert.deepEqual(tabs.map(n => n.children[0]), ['通用', '独立'])
-  assert.deepEqual(headings, ['a', 'b', '自定义'])
-  assert.equal(custom.props.disabled, false)
+  assert.deepEqual(headings, ['a', 'b', '占位'])
   const writing = switches[1].props.onClick()
   assert.deepEqual(render().switches.map(n => n.props.disabled), [false, true])
   await writing
@@ -231,7 +296,7 @@ test('通用固定在首位，同一插件可同时注册独立标签和分栏�
   assert.equal(render().active, '独立')
   removeTab()
   assert.equal(render().active, '通用')
-  assert.deepEqual(render().headings, ['b', '自定义'])
+  assert.deepEqual(render().headings, ['b', '占位'])
   removeB()
   removeC()
   assert.match(render().status, /暂无通用设置/)
@@ -306,7 +371,15 @@ test('氛围仅在通用分栏显示，切换模型选择器不写入，只有 s
   open.choices[0].props.onClick()
   picker.props.onClick()
   assert.deepEqual(render().headings, [])
-  assert.equal(render().switches.length, 0)
+  const { switches: modelSwitches, status } = render()
+  assert.equal(modelSwitches.length, 1)
+  const icons = modelSwitches[0].props
+  assert.equal(icons.className, 'sbc-switch')
+  assert.equal(icons['aria-label'], '自动匹配并显示模型图标')
+  assert.equal(icons['aria-checked'], true)
+  assert.match(status, /模型名称前/)
+  icons.onClick()
+  assert.equal(render().switches[0].props['aria-checked'], false)
   assert.equal(render().dropdown, undefined)
   assert.equal(render().active, '模型选择器')
   general.props.onClick()
@@ -329,14 +402,16 @@ test('氛围仅在通用分栏显示，切换模型选择器不写入，只有 s
   form.set = () => new Promise(resolve => { finish = resolve })
   const saving = render().switches[0].props.onClick()
   picker.props.onClick()
-  assert.equal(render().switches.length, 0)
+  assert.equal(render().switches[0].props['aria-checked'], false)
+  assert.equal(render().switches[0].props.disabled, false)
   general.props.onClick()
   assert.equal(render().switches[0].props.disabled, true)
   picker.props.onClick()
   finish(false)
   await saving
-  assert.match(render().alert.children.join(''), /氛围.*未能保存/)
+  assert.equal(render().alert, undefined)
   general.props.onClick()
+  assert.match(render().alert.children.join(''), /未能保存/)
   assert.equal(render().switches[0].props.disabled, false)
   removeEffects()
   assert.equal(render().active, '通用')

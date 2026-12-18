@@ -1,0 +1,142 @@
+.smm-card {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--dsw-radius-lg, 12px);
+  overflow: clip;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-markdown-code-block, var(--dsw-alias-bg-layer-1));
+  --smm-hover: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2));
+}
+.smm-card .smm-icon { display: block; flex: none; margin: 0; }
+.smm-bar, .smm-tools, .smm-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.smm-bar {
+  container-type: inline-size;
+  gap: 6px 12px;
+  padding: 8px clamp(10px, 2%, 18px);
+  font: 12px/18px var(--dsw-font-family, system-ui, sans-serif);
+  color: var(--dsw-alias-label-secondary);
+  user-select: none;
+}
+.smm-brand { font: 11px/18px var(--ds-font-family-code, monospace); margin-inline-start: 4px; }
+.smm-tools { margin-inline-start: auto; position: relative; gap: 4px; }
+.smm-feedback { position: absolute; }
+.smm-feedback:not(:empty) {
+  inset: calc(100% + 6px) 0 auto auto;
+  z-index: 1;
+  width: max-content;
+  max-width: min(160px, 65vw);
+  background: var(--dsw-alias-bg-overlay);
+  border: 1px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-primary);
+  padding: 6px 10px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.smm-tools button[aria-disabled=true] { opacity: 0.6; cursor: wait; }
+.smm-tabs {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--smm-hover);
+  padding: 2px;
+  border-radius: var(--dsw-radius-md, 8px);
+}
+.smm-bar button, .smm-canvas {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.smm-bar button {
+  gap: 4px;
+  min-height: 26px;
+  min-width: 26px;
+  padding: 0 5px;
+  border-radius: var(--dsw-radius-sm, 6px);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.smm-tabs button { padding-inline: 10px; font-weight: 500; }
+.smm-tools button { font-size: 11px; }
+@media (pointer: coarse) {
+  .smm-bar button, .smm-card .smm-reset { min-width: 40px; min-height: 40px; }
+}
+.smm-bar button:enabled:hover { background: var(--smm-hover); color: var(--dsw-alias-label-primary); }
+.smm-bar .smm-tabs button[aria-pressed=true] {
+  background: var(--dsw-alias-markdown-code-segment-selected, var(--dsw-alias-bg-base));
+  color: var(--dsw-alias-label-primary);
+  box-shadow: var(--dsw-elevation-soft, 0 1px 3px var(--dsw-alias-border-l1));
+}
+.smm-bar button:focus-visible, .smm-canvas:focus-visible, .smm-reset:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary)));
+  outline-offset: -2px;
+}
+.smm-inline { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); padding: 14px; }
+/* The conversation owns vertical scrolling, even for very tall diagrams. */
+.smm-scroll { grid-area: 1 / 1; min-height: 40px; overflow-x: auto; overflow-y: hidden; }
+.smm-canvas {
+  width: 100%;
+  min-height: 40px;
+  overflow: clip;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.smm-canvas:active { cursor: grabbing; }
+.smm-card .smm-canvas img {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  max-height: none;
+  pointer-events: none;
+}
+.smm-reset {
+  grid-area: 1 / 1;
+  place-self: end;
+  position: sticky;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  font: 12px/18px var(--dsw-font-family, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-md, 8px);
+  background: var(--dsw-alias-bg-overlay);
+  box-shadow: var(--dsw-elevation-soft);
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+}
+.smm-percent { color: var(--dsw-alias-label-secondary); margin-inline-end: 3px; }
+.smm-reset:hover { background: var(--dsw-alias-bg-layer-2); }
+/* Chat can be narrow inside a wide desktop window with split panes. */
+@container (max-width: 440px) {
+  /* Make room for 1:1 before we know whether the diagram needs it. */
+  .smm-tools:has(button:nth-of-type(2)) { flex-basis: 100%; justify-content: flex-end; }
+}
+@container (max-width: 360px) {
+  .smm-reset { padding-inline: 6px; justify-content: center; }
+  .smm-reset-label { display: none; }
+  .smm-percent { margin-inline-end: 0; }
+  .smm-tools { gap: 2px; }
+  .smm-card .smm-tools .smm-icon-download { display: none; }
+}
+.smm-error, .smm-loading { padding: 14px; font-size: 13px; line-height: 1.6; }
+.smm-loading { position: relative; color: var(--dsw-alias-label-secondary); overflow: clip; overflow-anchor: none; }
+.smm-loading > span { position: absolute; inset: 0; display: grid; place-items: center; }
+.smm-error { color: var(--dsw-alias-state-error-primary); }
+.smm-error summary { cursor: pointer; }
+.smm-error details { color: var(--dsw-alias-label-secondary); }
+.smm-error details div { white-space: pre-wrap; overflow-wrap: anywhere; font-family: monospace; }
