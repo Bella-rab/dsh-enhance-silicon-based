@@ -18,39 +18,31 @@
 
 ## 插件
 
-### 📊 [硅基]Mermaid
+| 插件 | 功能 |
+| --- | --- |
+| ⏪ [回溯](./packages/rewind-silicon-based/) | 从指定消息回溯对话，可同时恢复文件。**撤销的消息将永久删除。** |
+| 📊 [Mermaid](./packages/mermaid-silicon-based/) | 离线渲染 AI 回复中的图表，支持缩放、查看源码和导出 SVG、PNG。 |
+| 🎛️ [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
+| ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
+| ⚙️ [更好的 DSH 配置](./packages/config-silicon-based/) | 在一个页面管理各插件的设置。 |
+| 🗑️ [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
 
-`mermaid-silicon-based`
+<details>
+<summary>回溯范围与文件恢复</summary>
 
-在助手回复和历史对话中离线渲染标记为 `mermaid` 的 Markdown 代码块。流式输出期间显示源码，回复完成后显示图表。语法有误时保留源码，并可展开错误详情。用户输入的文本保持原样。
+- 在消息旁点击「回溯到此处」。选用户消息会撤回该消息并默认回填原文，选 AI 回复会保留该回复。已有草稿优先保留，附件需重新添加。
+- 回溯会更换会话 ID 并删除原日志，不留归档或分支。恢复文件会删除检查点后新增的文件。确认前可查看差异，遇到冲突需手动选择跳过。
+- 默认每个会话保留 100 个文件检查点，快照总容量上限为 1 GiB，可在「DSH 配置(硅基) → 回溯」调整。
 
-长图随对话纵向展开。鼠标移到图上，用 `⌘ + 滚轮`（Windows 和 Linux 用 `Ctrl + 滚轮`）围绕指针缩放。拖动可平移，点击「复位」还原。宽图可在工具栏切换 `1:1` 和「适应宽度」。图表获得焦点后，按 `+`、`-` 或 `0` 放大、缩小或复位，按 `←`、`→` 左右平移，按 `Shift + ↑`、`Shift + ↓` 上下平移。
+</details>
 
-单击图表打开大图预览，可拖动平移、滚轮缩放，按 `W` 适应宽度、`0` 适应窗口、`1` 恢复原始大小、`Esc` 退出。工具栏可切换源码、复制代码或下载 SVG、PNG。安装「更好的 DSH 配置」后可在常规页调整默认视图、图表主题、宽度适配、工具栏和放大预览。
+<details>
+<summary>Mermaid 快捷键</summary>
 
-### 🎛️ [硅基]模型选择器
+- 在对话中按住 `⌘`（Windows 和 Linux 用 `Ctrl`）并滚动鼠标滚轮即可缩放，拖动图表即可平移。聚焦图表后，按 `+` / `-` 缩放、`0` 复位，按 `←` / `→` 左右平移、`Shift + ↑` / `Shift + ↓` 上下平移。
+- 单击图表放大预览。按 `W` 适应宽度、`0` 适应窗口、`1` 恢复原始大小、`Esc` 退出。
 
-`model-picker-silicon-based`
-
-快速查找和切换不同供应商的模型。默认在模型名称前显示自动匹配的图标，可在「DSH 配置(硅基) → 模型选择器」中关闭。
-
-### ❄️ [硅基]氛围
-
-`composer-effects-silicon-based`
-
-为输入框增添氛围动效。
-
-### ⚙️ [硅基]更好的 DSH 配置
-
-`config-silicon-based`
-
-集中管理已接入插件的设置。
-
-### 🗑️ [硅基]删除会话
-
-`delete-session-silicon-based`
-
-永久删除本地会话记录，**无法撤销**。
+</details>
 
 ## 界面预览
 
@@ -68,16 +60,17 @@
 
 ## 兼容性
 
-- 已确认所有插件均可在 DSH 桌面版 `0.3.0-rc.4` 中加载。
+- 回溯仅适配 DSH `0.3.0-rc.4`，依赖该版本内部的会话释放机制。无法确认写锁或会话状态时会阻止回溯对话。
 - Mermaid 需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
 - 仅面向 DSH 的 Web 界面（包括桌面应用中的 Web 界面）。
 
 ## 安装
 
-各包分别安装，**仓库根目录不是 DSH bundle**。从本地源码安装配置插件前，在仓库根目录运行 `npm ci` 安装依赖。
+各包分别安装，**仓库根目录不是 DSH bundle**。从本地源码安装配置插件或回溯插件前，在仓库根目录运行 `npm ci` 安装依赖。
 
 1. 打开 **Plugins → Add plugin**，本地安装时选择需要的子目录；也可以用 `plugin_manager` 的 `install_bundle`，把下面对应子目录的绝对路径作为 `target`：
    - `packages/delete-session-silicon-based`
+   - `packages/rewind-silicon-based`
    - `packages/model-picker-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/config-silicon-based`
@@ -91,7 +84,8 @@
 
 ## 数据与边界
 
-- 所有插件都只在本机工作，不增加第三方服务、账号或遥测。模型选择器沿用 DSH 已有的模型目录和 `/model` 状态。
+- 插件不增加第三方服务、账号或遥测。模型选择器沿用 DSH 已有的模型目录和 `/model` 状态。回溯插件在本地运行，无需调用模型。
+- 回溯插件从启用检查点起，在当前 DSH 配置目录下的 `rewind-silicon-based` 中保存本地 SQLite 快照。快照可能包含敏感文本。仅支持当前工作区内通过 DSH 文件工具写入、编辑、移动或删除的普通 UTF-8 文件，单文件不超过 4 MiB。命令行、外部编辑、符号链接、远程文件和二进制文件不在恢复范围内。检查点过期或记录不完整时无法恢复相应区间。
 - 删除仅支持使用绝对路径的本地 JSONL 存储（含 Zstd 压缩）。插件逐个移除会话日志，并尝试清理锁文件和空目录。遇到未知文件、符号链接、其他实例的写锁或无法确认活动状态时会停止。
 - DSH 尚未提供正式删除接口。其他窗口、内存中的会话和搜索索引可能暂时保留旧内容。若删除结果未知，请先刷新列表核对。
 - 模型选择器的供应商栏宽度和图标开关、环境氛围的选择和 Mermaid 显示偏好保存在浏览器 `localStorage`。
@@ -105,6 +99,7 @@ dsh-enhance-silicon-based/
 ├── package.json          私有 workspace 清单，不是 DSH bundle
 ├── assets/               项目 logo 与界面预览
 ├── packages/
+│   ├── rewind-silicon-based/           [硅基]回溯
 │   ├── delete-session-silicon-based/   [硅基]删除会话
 │   ├── model-picker-silicon-based/     [硅基]模型选择器
 │   ├── config-silicon-based/           [硅基]更好的 DSH 配置
@@ -117,7 +112,7 @@ dsh-enhance-silicon-based/
 
 ## 开发
 
-构建 Mermaid 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。
+构建 Mermaid 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。回溯测试使用内置 `node:sqlite`，建议使用 Node.js 24。在 DSH 桌面版提供的环境中可额外运行 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/test-rewind-*.mjs`，用临时目录验证实际宿主模块。
 
 ```sh
 npm ci

@@ -18,39 +18,31 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 
 ## Plugins
 
-### 📊 [Silicon-based] Mermaid
+| Plugin | What it does |
+| --- | --- |
+| ⏪ [Rewind](./packages/rewind-silicon-based/) | Rewind to a message and optionally restore files. **Discarded messages are permanently deleted.** |
+| 📊 [Mermaid](./packages/mermaid-silicon-based/) | Render diagrams offline in AI replies, zoom in, view source, or export SVG and PNG. |
+| 🎛️ [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
+| ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
+| ⚙️ [Better DSH settings](./packages/config-silicon-based/) | Manage settings for supported plugins in one place. |
+| 🗑️ [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
 
-`mermaid-silicon-based`
+<details>
+<summary>Rewind behavior and file recovery</summary>
 
-Render Markdown fences marked `mermaid` offline in new and historical assistant replies. The original code stays visible during streaming. Once the reply finishes, the diagram appears in place. Invalid diagrams retain the source with expandable error details. User messages stay unchanged.
+- Click **Rewind to here** beside a message. Selecting your own message removes it and returns its text to the composer by default. Existing drafts take priority. Reattach files manually. Selecting an AI reply keeps it.
+- Rewind changes the session ID and deletes the original log without keeping an archive or branch. Restoring files removes files created after the checkpoint. Review the diff and explicitly skip conflicts to proceed.
+- By default, Rewind keeps 100 file checkpoints per session and up to 1 GiB of snapshots overall. Adjust these limits under **Better DSH settings → Rewind**.
 
-Tall diagrams scroll with the conversation. Hold `⌘` (`Ctrl` on Windows and Linux) and scroll over a diagram to zoom around the pointer. Drag to pan and click Reset to restore the original view. Wide diagrams also offer `1:1` and Fit to width in the toolbar. When the diagram has focus, use `+`, `-` and `0` to zoom in, zoom out and reset. Pan horizontally with `←` and `→` or vertically with `Shift + ↑` and `Shift + ↓`.
+</details>
 
-Click a diagram to open the preview, then scroll to zoom or drag to pan. Press `W` to fit the width, `0` to fit the window, `1` for actual size and `Esc` to close. Switch to source, copy the code or download SVG and PNG files from the toolbar. The optional Better DSH settings plugin adds controls for the default view, theme, width, toolbar and preview under General.
+<details>
+<summary>Mermaid shortcuts</summary>
 
-### 🎛️ [Silicon-based] Model picker
+- In chat, hold `⌘` (`Ctrl` on Windows and Linux) and scroll to zoom. Drag to pan. With the diagram focused, use `+` / `-` to zoom, `0` to reset, `←` / `→` to pan horizontally and `Shift + ↑` / `Shift + ↓` to pan vertically.
+- Click a diagram to open the preview. Press `W` to fit the width, `0` to fit the window, `1` for actual size or `Esc` to close.
 
-`model-picker-silicon-based`
-
-Find and switch between models across providers. Matching icons appear before model names by default. Turn them off under Better DSH settings → Model picker.
-
-### ❄️ [Silicon-based] Atmosphere
-
-`composer-effects-silicon-based`
-
-Adds ambient animations around the composer.
-
-### ⚙️ [Silicon-based] Better DSH settings
-
-`config-silicon-based`
-
-Brings settings for supported plugins together in one place.
-
-### 🗑️ [Silicon-based] Delete session
-
-`delete-session-silicon-based`
-
-Permanently deletes local session logs. **This cannot be undone.**
+</details>
 
 ## Preview
 
@@ -68,16 +60,17 @@ Permanently deletes local session logs. **This cannot be undone.**
 
 ## Compatibility
 
-- All plugins were verified to load in DSH Desktop `0.3.0-rc.4`.
+- Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
 - Mermaid requires DeepSeek Harness `^0.3.0-rc.4`. Better DSH settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
 ## Installation
 
-Install individual packages from their subdirectories. Run `npm ci` in the repository root before installing Better DSH settings from a local checkout.
+Install individual packages from their subdirectories. Run `npm ci` in the repository root before installing Better DSH settings or Rewind from a local checkout.
 
 1. Open **Plugins → Add plugin** and choose the package directories you want, or call `plugin_manager`'s `install_bundle` with the absolute path of the directory as `target`:
    - `packages/delete-session-silicon-based`
+   - `packages/rewind-silicon-based`
    - `packages/model-picker-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/config-silicon-based`
@@ -91,7 +84,8 @@ When installing directly from Git, point each package at its own subdirectory in
 
 ## Data and boundaries
 
-- All plugins work locally and add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state.
+- The plugins add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state. Rewind runs locally without calling a model.
+- Rewind stores local SQLite snapshots under `rewind-silicon-based` in the active DSH profile directory. Snapshots may contain sensitive text. Recording starts when checkpoints are enabled and covers regular UTF-8 files up to 4 MiB in the current workspace written, edited, moved or deleted by DSH file tools. Shell changes, external edits, symbolic links, remote files and binary files are excluded. Expired or incomplete checkpoints prevent file recovery across that range.
 - Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
 - DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
 - The model picker's provider-rail width and icon preference, atmosphere selection and Mermaid display preferences are stored in browser `localStorage`.
@@ -105,6 +99,7 @@ dsh-enhance-silicon-based/
 ├── package.json          private workspace manifest, not a DSH bundle
 ├── assets/               project logo and UI previews
 ├── packages/
+│   ├── rewind-silicon-based/           [Silicon-based] Rewind
 │   ├── delete-session-silicon-based/   [Silicon-based] Delete session
 │   ├── model-picker-silicon-based/     [Silicon-based] Model picker
 │   ├── config-silicon-based/           [Silicon-based] Better DSH settings
@@ -117,7 +112,7 @@ Each `packages/<name>/` directory is a complete DSH bundle with its own `package
 
 ## Development
 
-Building Mermaid requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation.
+Building Mermaid requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation. Use Node.js 24 for Rewind tests with built-in `node:sqlite`. In the DSH desktop environment, run `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/test-rewind-*.mjs` to exercise installed host modules in temporary directories.
 
 ```sh
 npm ci
