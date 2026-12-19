@@ -71,7 +71,7 @@ export const dictionaries = {
     undone: '已撤回 ✓',
     fallbackUsed: '已回退',
     duration: '用时',
-    truncated: '输出达到 Token 上限被截断。可在「更好的 DSH 配置 → 提示词优化」中调高「最大输出 Token」。',
+    truncated: '输出达到 Token 上限被截断。可在「DSH 硅基配置 → 提示词优化」中调高「最大输出 Token」。',
     notWellFormed: '模型未完全遵守输出格式,以上内容可能混入多余文字,替换前请扫一眼。',
     protectedLost: '模型未完整保留引用或代码块,已自动校正还原,替换前请检查。',
     directionLabel: '优化方向',
@@ -80,7 +80,7 @@ export const dictionaries = {
     testing: '测试中…',
     testOk: '连接正常:{provider} / {model}({latencyMs}ms)',
     errorCommandOnly: '检测到斜杠命令但没有正文:请先输入要优化的内容。',
-    errorTimeout: '请求超时(客户端 {seconds} 秒无响应,Host 可能未运行)。可在「更好的 DSH 配置 → 提示词优化」中调高「超时时间」。',
+    errorTimeout: '请求超时(客户端 {seconds} 秒无响应,Host 可能未运行)。可在「DSH 硅基配置 → 提示词优化」中调高「超时时间」。',
 
     shortcutLabel: '优化输入框提示词',
     shortcutEmpty: '输入框里还没有可优化的提示词',

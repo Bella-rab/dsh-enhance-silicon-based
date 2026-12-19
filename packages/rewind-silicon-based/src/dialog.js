@@ -4,7 +4,7 @@ import { counted, dictionaries, impactLabel, successLabel } from './locale.js'
 
 const h = React.createElement
 
-function Recovery({ t, text }) {
+function Recovery({ t, text, label }) {
   const [status, setStatus] = React.useState(null)
   const field = React.useRef(null)
   async function copy() {
@@ -17,7 +17,7 @@ function Recovery({ t, text }) {
     }
   }
   return h('div', { className: 'sbr-recovery' },
-    h('label', null, t('recovery'), h('textarea', { ref: field, rows: 4, readOnly: true, value: text })),
+    h('label', null, label ?? t('recovery'), h('textarea', { ref: field, rows: 4, readOnly: true, value: text })),
     h('button', { type: 'button', className: 'sbr-button', onClick: copy }, t('copy')),
     h('span', { role: 'status' }, status && t(status)))
 }
@@ -43,6 +43,7 @@ function Options({ state, t, settings, flow, id }) {
   const restoring = restoresFiles(mode)
   const impact = React.useMemo(() => fileImpact(preview.files), [preview.files])
   const conflicts = impact.skipped
+  const overwritesDraft = settings.refill && preview.role === 'user' && !!preview.text && !!draft?.text
   const reason = unavailable(mode ?? settings.defaultMode, preview, settings, draft)
   const explainDefault = !mode && settings.defaultMode === 'both' && !unavailable('conversation', preview, settings, draft)
   const blocked = !mode || !!reason || (restoring && conflicts > 0 && !skipConflicts)
@@ -62,6 +63,8 @@ function Options({ state, t, settings, flow, id }) {
           mode === value && preview.role === 'assistant' && !disabled && h('small', null, t('assistant')),
           disabled && (explaining === value && disabled !== reason || explainDefault && value === 'both') && h('small', null, explanation))
       })),
+      overwritesDraft && h('div', { className: 'sbr-overwrite' },
+        h(Recovery, { text: draft.text, t, label: t('currentDraft') })),
       restoring && preview.files.length > 0 && h('details', { className: 'sbr-changes' },
         h('summary', null, t('changes', { count: preview.files.length })),
         preview.files.map(file => h(FileChange, { file, t, key: file.path }))),
@@ -77,6 +80,7 @@ function Options({ state, t, settings, flow, id }) {
         reason && !explainDefault && h('div', null, t(reason)),
         restoring && h('div', null, impactLabel(t, impact)),
         mode && preview.role === 'user' && preview.hasAttachments && h('div', { className: 'sbr-error' }, t('attachments')),
+        overwritesDraft && h('div', { className: 'sbr-error' }, t('overwriteDraft')),
         mode && h('div', { className: 'sbr-error' }, counted(t, 'permanent', preview.turns))),
       h('div', { className: 'sbr-footer' },
         h('button', { type: 'button', className: 'sbr-button', onClick: flow.dismiss }, t('cancel')),

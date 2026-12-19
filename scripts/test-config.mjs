@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
-import { createPanelRegistry } from '../packages/config-silicon-based/src/registry.js'
-import { appearanceGroups, extendMenu, followAccountLauncher, placeChoices } from '../packages/config-silicon-based/src/launcher.js'
+import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
+import { appearanceGroups, extendMenu, followAccountLauncher, placeChoices } from '../packages/settings-silicon-based/src/launcher.js'
 
 test('外观二级仅显示两个分类，三级菜单连续切换并标记当前偏好', () => {
   const writes = []
@@ -120,7 +120,7 @@ test('配置项按插件排序，重复注册被拒绝，旧清理函数不移�
 })
 
 function fixture() {
-  const writes = [], slots = new Map(), dicts = new Map()
+  const writes = [], slots = new Map(), dicts = new Map(), warnings = []
   let service, cursor
   const cells = []
   const snapshot = { status: 'ready', writable: true, value: { holiday: true } }
@@ -143,22 +143,32 @@ function fixture() {
   function mount(pkg) {
     let definition
     const source = readFileSync(new URL(`../packages/${pkg}-silicon-based/client.js`, import.meta.url), 'utf8')
-    vm.runInNewContext(source, { window: { __ModuleLoader__: { load(v) { definition = v } } } })
+    const sandboxConsole = {
+      warn: (...args) => warnings.push(args.map(value => (value instanceof Error ? value.message : String(value))).join(' ')),
+      log: () => {}, error: () => {},
+    }
+    vm.runInNewContext(source, { window: { __ModuleLoader__: { load(v) { definition = v } } }, console: sandboxConsole })
     const cleanup = []
     definition.factory(() => react).apply({
       locale, effect: run => run(), configForms: { get: () => form },
       slots: { inject: (_, run) => run(), register: (opts, view) => slots.set(opts.name, view) },
       provide(name, value) { assert.equal(name, 'siliconSettings'); service = value },
-      inject([name], run) {
-        if (pkg === 'config' && name === 'theme') return
-        assert.equal(name, 'siliconSettings')
+      inject(deps, run) {
+        const names = Array.isArray(deps) ? deps : [deps]
+        if (names.length === 1 && names[0] === 'theme') return
+        // The Auto review surface needs the live Web command services; the
+        // page-only fixture does not provide them, so that optional branch
+        // stays idle here and is covered by scripts/test-auto-review.mjs.
+        if (!names.includes('siliconSettings')) return
+        assert.equal(names.length, 1)
+        assert.equal(names[0], 'siliconSettings')
         run({ siliconSettings: service, effect: fn => cleanup.push(fn()) })
       },
     })
     return () => cleanup.reverse().forEach(dispose => dispose())
   }
-  mount('config')
-  const page = slots.get('settings.section')({ t: locale.bind('config-silicon-based'), useMediaQuery: () => false })
+  mount('settings')
+  const page = slots.get('settings.section')({ t: locale.bind('settings-silicon-based'), useMediaQuery: () => false })
   function render() {
     cursor = 0
     const nodes = []
@@ -180,7 +190,7 @@ function fixture() {
     assert.deepEqual(tabs.filter(n => n.props.tabIndex === 0), active)
     assert.ok(nodes.every(n => n.type !== 'label' && (!n.props?.onClick || n.type === 'button')))
     return {
-      tabs, active: active[0].children[0], nodes,
+      tabs, active: active[0].children[0], nodes, warnings,
       headings: nodes.filter(n => n.type === 'h3').map(n => n.children[0]),
       switches: nodes.filter(n => n.props?.role === 'switch'),
       alert: nodes.find(n => n.props?.role === 'alert'),
@@ -198,7 +208,7 @@ function fixture() {
 test('仓库插件通过配置页声明设置，不再自绘 Content 或覆盖共享样式', () => {
   const packages = new URL('../packages/', import.meta.url)
   for (const entry of readdirSync(packages, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name === 'config-silicon-based') continue
+    if (!entry.isDirectory() || entry.name === 'settings-silicon-based') continue
     const src = new URL(`${entry.name}/src/`, packages)
     for (const file of readdirSync(src, { recursive: true })) {
       if (!/\.(?:[jt]sx?|css)$/.test(file)) continue
@@ -216,11 +226,11 @@ test('氛围与 Mermaid 共用一套设置行、菜单和开关，切换选项�
   mount('composer-effects')
   const remove = mount('mermaid')
   const { nodes, headings, switches, dropdowns } = render()
-  assert.deepEqual(headings, ['氛围', 'Mermaid'])
+  assert.deepEqual(headings, ['氛围', 'Mermaid', '菜单'])
   assert.equal(nodes.filter(node => node.type === 'style').length, 1)
   assert.equal(nodes.filter(node => node.type === 'select').length, 0)
-  assert.equal(nodes.filter(node => node.props?.className === 'sbc-row').length, 7)
-  assert.deepEqual(switches.map(node => node.props.className), Array(4).fill('sbc-switch'))
+  assert.equal(nodes.filter(node => node.props?.className === 'sbc-row').length, 8)
+  assert.deepEqual(switches.map(node => node.props.className), Array(5).fill('sbc-switch'))
   assert.deepEqual(dropdowns.map(node => node.props.className), Array(3).fill('sbc-select'))
   assert.deepEqual(dropdowns.map(node => node.children[0]), ['落雪与冰霜', '图表', '跟随 DSH'])
   dropdowns[2].props.onClick()
@@ -230,17 +240,29 @@ test('氛围与 Mermaid 共用一套设置行、菜单和开关，切换选项�
   open.dropdowns[2].props.ref.current = { focus() {} }
   open.choices[2].props.onClick()
   switches[1].props.onClick()
-  assert.deepEqual(render().switches.map(n => n.props['aria-checked']), [true, false, true, true])
+  assert.deepEqual(render().switches.map(n => n.props['aria-checked']), [true, false, true, true, true])
   assert.deepEqual(render().dropdowns.map(n => n.children[0]), ['落雪与冰霜', '图表', '深色'])
   assert.deepEqual(writes, [])
   remove()
-  assert.deepEqual(render().headings, ['氛围'])
+  assert.deepEqual(render().headings, ['氛围', '菜单'])
+})
+
+test('左下角菜单开关默认使用 DSH 硅基菜单，可切回原版菜单', () => {
+  const { render } = fixture()
+  const [menu] = render().switches
+  assert.equal(menu.props['aria-label'], 'DSH 硅基菜单')
+  assert.equal(menu.props['aria-checked'], true)
+  assert.match(menu.props['aria-describedby'] ? 'has-hint' : '', /has-hint/)
+  menu.props.onClick()
+  assert.equal(render().switches[0].props['aria-checked'], false)
+  render().switches[0].props.onClick()
+  assert.equal(render().switches[0].props['aria-checked'], true)
 })
 
 test('分栏和独立标签均拒绝自绘入口，标题、说明与菜单只能显示纯文本', () => {
   const { service, render } = fixture()
   const element = { type: 'input', props: {}, children: [] }
-  for (const register of [service.registerGeneralSection, service.registerTab, service.register]) {
+  for (const register of [service.registerGeneralSection, service.registerTab]) {
     for (const key of ['Content', 'useRows', 'render', 'style']) {
       assert.throws(() => register({ id: 'custom', [key]: () => element }), /Unsupported settings/)
     }
@@ -257,7 +279,7 @@ test('分栏和独立标签均拒绝自绘入口，标题、说明与菜单只�
   })
   render().dropdown.props.onClick()
   const { nodes, headings, dropdown, choices } = render()
-  assert.deepEqual(headings, ['plain'])
+  assert.deepEqual(headings, ['plain', '菜单'])
   assert.equal(nodes.some(node => node.type === 'input'), false)
   assert.equal(dropdown.props['aria-label'], 'theme auto')
   assert.equal(choices[0].children[0], 'auto')
@@ -323,7 +345,9 @@ test('选项函数在渲染时取值，空列表是加载态，失效值仍可�
   })
   assert.equal(emptyStatic.render().dropdown.props.disabled, true)
 
+  // A throwing or invalid options() callback must not crash the page: the row falls back to a disabled menu.
   for (const options of [
+    () => { throw new Error('catalog exploded') },
     () => [{ id: 'x', label: 'X' }, { id: 'x', label: 'Y' }],
     () => [{ id: 'x', label: 'X', style: {} }],
     () => 'not a list',
@@ -334,14 +358,35 @@ test('选项函数在渲染时取值，空列表是加载态，失效值仍可�
       store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) },
       rows: [{ field: 'pick', label: 'Pick', options, onChange() {} }],
     })
-    assert.throws(() => bad.render(), /Unsupported settings|Invalid options|Invalid or duplicate option/)
+    const view = bad.render()
+    assert.equal(view.dropdown.props.disabled, true)
+    assert.equal(view.dropdown.children[0], '—')
+    assert.ok(view.tabs.length > 0)
+    assert.ok(view.warnings.length > 0)
   }
+  const exploded = fixture()
+  exploded.service.registerGeneralSection({
+    id: 'exploded', title: () => '抛错',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) },
+    rows: [{ field: 'pick', label: 'Pick', options: () => { throw new Error('catalog exploded') }, onChange() {} }],
+  })
+  assert.match(exploded.render().warnings[0], /catalog exploded/)
+
+  // Static options are validated at registration time; non-array values are rejected there too.
+  const staticBad = fixture()
+  const base = { title: () => '坏', store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) } }
+  assert.throws(() => staticBad.service.registerGeneralSection({
+    ...base, id: 'static-bad', rows: [{ field: 'pick', label: 'Pick', options: [{ id: 'x', label: 'X', style: {} }], onChange() {} }],
+  }), /Unsupported settings/)
+  assert.throws(() => staticBad.service.registerGeneralSection({
+    ...base, id: 'static-bad2', rows: [{ field: 'pick', label: 'Pick', options: 'not a list', onChange() {} }],
+  }), /Invalid options/)
 })
 
 test('通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载', async () => {
   const { service, render, writes } = fixture()
   assert.equal(render().active, '通用')
-  assert.match(render().status, /暂无通用设置/)
+  assert.deepEqual(render().headings, ['菜单'])
   const saved = []
   const makeGroup = (id, order) => ({
     id, order, title: () => id,
@@ -359,9 +404,9 @@ test('通用固定在首位，同一插件可同时注册独立标签和分栏�
   assert.throws(() => service.registerGeneralSection(makeGroup('a', 40)), /Duplicate/)
   const { tabs, headings, switches } = render()
   assert.deepEqual(tabs.map(n => n.children[0]), ['通用', '独立'])
-  assert.deepEqual(headings, ['a', 'b', '占位'])
+  assert.deepEqual(headings, ['a', 'b', '占位', '菜单'])
   const writing = switches[1].props.onClick()
-  assert.deepEqual(render().switches.map(n => n.props.disabled), [false, true])
+  assert.deepEqual(render().switches.map(n => n.props.disabled), [false, true, false])
   await writing
   assert.deepEqual(saved, [['b', 'enabled', true]])
   assert.deepEqual(writes, [])
@@ -371,10 +416,10 @@ test('通用固定在首位，同一插件可同时注册独立标签和分栏�
   assert.equal(render().active, '独立')
   removeTab()
   assert.equal(render().active, '通用')
-  assert.deepEqual(render().headings, ['b', '占位'])
+  assert.deepEqual(render().headings, ['b', '占位', '菜单'])
   removeB()
   removeC()
-  assert.match(render().status, /暂无通用设置/)
+  assert.deepEqual(render().headings, ['菜单'])
 })
 
 test('方向键循环切换，Home 和 End 跳到首尾，导航不写入设置', () => {
@@ -435,7 +480,7 @@ test('氛围仅在通用分栏显示，切换模型选择器不写入，只有 s
   const { tabs, headings, switches: [holiday], dropdown } = render()
   const [general, picker] = tabs
   assert.deepEqual(tabs.map(tab => tab.children[0]), ['通用', '模型选择器'])
-  assert.deepEqual(headings, ['氛围'])
+  assert.deepEqual(headings, ['氛围', '菜单'])
   assert.equal(holiday.props['aria-label'], '节日氛围')
   assert.equal(holiday.props['aria-describedby'], undefined)
   assert.equal(slots.has('settings.general.item'), false)
@@ -464,7 +509,7 @@ test('氛围仅在通用分栏显示，切换模型选择器不写入，只有 s
   assert.equal(render().switches[0].props.disabled, true)
   assert.match(render().status, /开关.*只读/)
   snapshot.status = 'unavailable'
-  assert.equal(render().switches.length, 0)
+  assert.equal(render().switches.length, 1)
   assert.match(render().status, /无法读取开关状态/)
   snapshot.status = 'ready'
   snapshot.writable = true
@@ -490,7 +535,7 @@ test('氛围仅在通用分栏显示，切换模型选择器不写入，只有 s
   assert.equal(render().switches[0].props.disabled, false)
   removeEffects()
   assert.equal(render().active, '通用')
-  assert.match(render().status, /暂无通用设置/)
+  assert.deepEqual(render().headings, ['菜单'])
   assert.equal(render().alert, undefined)
   removePicker()
   assert.equal(render().tabs.length, 1)

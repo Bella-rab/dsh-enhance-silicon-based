@@ -18,22 +18,32 @@ const mpTriggerEffort = {
 
 export function ModelTrigger({
   currentModel, currentGroup, effortName, loading, t, triggerRef, anchorName, locked, open, busy, setPanel,
+  placeholder, variant = 'composer', labelText, hintId,
 }) {
   const triggerModel = currentModel
     ? currentModel.name
-    : (loading ? t('loading') : t('select'))
+    : placeholder ?? (loading ? t('loading') : t('select'))
   const triggerTitle = [currentModel && currentGroup.displayName, triggerModel, effortName].filter(Boolean).join(' · ')
+  const setting = variant === 'setting'
   return h(
     'button',
     {
       type: 'button',
       ref: triggerRef,
-      style: { ...mpTrigger, '--lmp-anchor': anchorName },
-      className: 'lmp-trigger',
+      style: {
+        ...mpTrigger, '--lmp-anchor': anchorName,
+        ...setting ? {
+          height: '36px', padding: '0 14px', gap: '12px', maxWidth: '100%',
+          borderRadius: 'var(--dsw-radius-md)', background: 'var(--dsw-alias-bg-module-platform)',
+          color: 'var(--dsw-alias-label-primary)',
+        } : {},
+      },
+      className: setting ? 'lmp-trigger lmp-trigger-setting' : 'lmp-trigger',
       disabled: locked,
       'aria-haspopup': 'dialog',
       'aria-expanded': open,
-      'aria-label': triggerTitle,
+      'aria-label': labelText ? `${labelText} ${triggerTitle}` : triggerTitle,
+      'aria-describedby': hintId,
       'aria-busy': busy,
       title: triggerTitle,
       onClick: () => setPanel(!open),

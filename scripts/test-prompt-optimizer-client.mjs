@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { build } from 'esbuild'
 import vm from 'node:vm'
-import { createPanelRegistry } from '../packages/config-silicon-based/src/registry.js'
+import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
 import {
   DIRECTIONS, buildReplacePayload, captureReferences, createOptimizerController, draftSnapshot,
   extractContextTurns, parseDraft, shouldAutoClose,
