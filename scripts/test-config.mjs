@@ -120,7 +120,7 @@ test('配置项按插件排序，重复注册被拒绝，旧清理函数不移�
 })
 
 function fixture() {
-  const writes = [], slots = new Map(), dicts = new Map()
+  const writes = [], slots = new Map(), dicts = new Map(), warnings = []
   let service, cursor
   const cells = []
   const snapshot = { status: 'ready', writable: true, value: { holiday: true } }
@@ -143,7 +143,11 @@ function fixture() {
   function mount(pkg) {
     let definition
     const source = readFileSync(new URL(`../packages/${pkg}-silicon-based/client.js`, import.meta.url), 'utf8')
-    vm.runInNewContext(source, { window: { __ModuleLoader__: { load(v) { definition = v } } } })
+    const sandboxConsole = {
+      warn: (...args) => warnings.push(args.map(value => (value instanceof Error ? value.message : String(value))).join(' ')),
+      log: () => {}, error: () => {},
+    }
+    vm.runInNewContext(source, { window: { __ModuleLoader__: { load(v) { definition = v } } }, console: sandboxConsole })
     const cleanup = []
     definition.factory(() => react).apply({
       locale, effect: run => run(), configForms: { get: () => form },
@@ -186,7 +190,7 @@ function fixture() {
     assert.deepEqual(tabs.filter(n => n.props.tabIndex === 0), active)
     assert.ok(nodes.every(n => n.type !== 'label' && (!n.props?.onClick || n.type === 'button')))
     return {
-      tabs, active: active[0].children[0], nodes,
+      tabs, active: active[0].children[0], nodes, warnings,
       headings: nodes.filter(n => n.type === 'h3').map(n => n.children[0]),
       switches: nodes.filter(n => n.props?.role === 'switch'),
       alert: nodes.find(n => n.props?.role === 'alert'),
@@ -341,7 +345,9 @@ test('选项函数在渲染时取值，空列表是加载态，失效值仍可�
   })
   assert.equal(emptyStatic.render().dropdown.props.disabled, true)
 
+  // A throwing or invalid options() callback must not crash the page: the row falls back to a disabled menu.
   for (const options of [
+    () => { throw new Error('catalog exploded') },
     () => [{ id: 'x', label: 'X' }, { id: 'x', label: 'Y' }],
     () => [{ id: 'x', label: 'X', style: {} }],
     () => 'not a list',
@@ -352,8 +358,29 @@ test('选项函数在渲染时取值，空列表是加载态，失效值仍可�
       store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) },
       rows: [{ field: 'pick', label: 'Pick', options, onChange() {} }],
     })
-    assert.throws(() => bad.render(), /Unsupported settings|Invalid options|Invalid or duplicate option/)
+    const view = bad.render()
+    assert.equal(view.dropdown.props.disabled, true)
+    assert.equal(view.dropdown.children[0], '—')
+    assert.ok(view.tabs.length > 0)
+    assert.ok(view.warnings.length > 0)
   }
+  const exploded = fixture()
+  exploded.service.registerGeneralSection({
+    id: 'exploded', title: () => '抛错',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) },
+    rows: [{ field: 'pick', label: 'Pick', options: () => { throw new Error('catalog exploded') }, onChange() {} }],
+  })
+  assert.match(exploded.render().warnings[0], /catalog exploded/)
+
+  // Static options are validated at registration time; non-array values are rejected there too.
+  const staticBad = fixture()
+  const base = { title: () => '坏', store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) } }
+  assert.throws(() => staticBad.service.registerGeneralSection({
+    ...base, id: 'static-bad', rows: [{ field: 'pick', label: 'Pick', options: [{ id: 'x', label: 'X', style: {} }], onChange() {} }],
+  }), /Unsupported settings/)
+  assert.throws(() => staticBad.service.registerGeneralSection({
+    ...base, id: 'static-bad2', rows: [{ field: 'pick', label: 'Pick', options: 'not a list', onChange() {} }],
+  }), /Invalid options/)
 })
 
 test('通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载', async () => {
