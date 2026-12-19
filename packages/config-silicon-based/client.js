@@ -129,10 +129,11 @@ var client = (() => {
       "div",
       { className: "sbc-control" },
       h("button", {
+        // Keep the menu operable while choices exist even when the stored value is no longer listed (shows "—").
         ref: trigger,
         type: "button",
         className: "sbc-select",
-        disabled: disabled || !selected,
+        disabled: disabled || !options.length,
         "aria-label": `${label} ${selected?.label ?? ""}`,
         "aria-describedby": hintId,
         "aria-haspopup": "menu",
@@ -177,7 +178,7 @@ var client = (() => {
     if (keys.length) throw new Error(`Unsupported settings options: ${keys.join(", ")}. Use rows or switches.`);
   }
   function normalizeOptions(field, options) {
-    if (!Array.isArray(options) || !options.length) throw new TypeError(`Invalid options: ${field}`);
+    if (!Array.isArray(options)) throw new TypeError(`Invalid options: ${field}`);
     const ids = /* @__PURE__ */ new Set();
     return Array.from(options, ({ id, label, ...extra }) => {
       rejectExtra(extra);
@@ -195,7 +196,7 @@ var client = (() => {
       seen.add(field);
       if (!local) return { field, label, hint };
       if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
-      if (options !== void 0 && typeof options !== "function" && (!Array.isArray(options) || !options.length)) {
+      if (options !== void 0 && typeof options !== "function" && !Array.isArray(options)) {
         throw new TypeError(`Invalid options: ${field}`);
       }
       const choices = options === void 0 ? void 0 : typeof options === "function" ? () => normalizeOptions(field, options()) : normalizeOptions(field, options);

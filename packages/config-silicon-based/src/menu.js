@@ -69,7 +69,8 @@ export function ChoiceMenu({ label, hintId, options, value, onChange, disabled }
 
   return h('div', { className: 'sbc-control' },
     h('button', {
-      ref: trigger, type: 'button', className: 'sbc-select', disabled: disabled || !selected,
+      // Keep the menu operable while choices exist even when the stored value is no longer listed (shows "—").
+      ref: trigger, type: 'button', className: 'sbc-select', disabled: disabled || !options.length,
       'aria-label': `${label} ${selected?.label ?? ''}`, 'aria-describedby': hintId,
       'aria-haspopup': 'menu', 'aria-expanded': open, 'aria-controls': open ? menuId : undefined,
       onClick: () => setOpen(!open),

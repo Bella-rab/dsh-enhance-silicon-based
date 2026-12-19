@@ -263,7 +263,7 @@ test('分栏和独立标签均拒绝自绘入口，标题、说明与菜单只�
   assert.equal(choices[0].children[0], 'auto')
 })
 
-test('选项函数在渲染时取值，数据变化后配置页读到新选项并拒绝非法返回', () => {
+test('选项函数在渲染时取值，空列表是加载态，失效值仍可改选，非法返回被拒绝', () => {
   const { service, render } = fixture()
   let list = [{ id: 'a', label: () => 'A' }]
   let version = 0
@@ -279,10 +279,54 @@ test('选项函数在渲染时取值，数据变化后配置页读到新选项�
   const next = render()
   assert.deepEqual(next.choices.map(node => node.children[0]), ['A', 'B'])
   assert.equal(next.dropdown.children[0], 'B')
+
+  // An empty list (catalog still loading) renders a disabled menu instead of throwing.
+  const loading = fixture()
+  let loadingList = []
+  loading.service.registerGeneralSection({
+    id: 'loading', order: 10, title: () => '加载中',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'a' }) },
+    rows: [{ field: 'pick', label: 'Pick', options: () => loadingList, onChange() {} }],
+  })
+  const waiting = loading.render()
+  assert.equal(waiting.dropdown.props.disabled, true)
+  assert.equal(waiting.dropdown.children[0], '—')
+  loadingList = [{ id: 'a', label: () => 'A' }]
+  const ready = loading.render()
+  assert.equal(ready.dropdown.props.disabled, false)
+  assert.equal(ready.dropdown.children[0], 'A')
+
+  // A stored value that left the refreshed list shows "—" but the menu stays operable.
+  const stale = fixture()
+  const writes = []
+  stale.service.registerGeneralSection({
+    id: 'stale', order: 10, title: () => '失效值',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'gone' }) },
+    rows: [{ field: 'pick', label: 'Pick', options: () => [{ id: 'a', label: () => 'A' }], onChange: id => writes.push(id) }],
+  })
+  const staleView = stale.render()
+  assert.equal(staleView.dropdown.props.disabled, false)
+  assert.equal(staleView.dropdown.children[0], '—')
+  staleView.dropdown.props.onClick()
+  const open = stale.render()
+  assert.deepEqual(open.choices.map(node => node.children[0]), ['A'])
+  open.dropdown.props.ref.current = { focus() {} }
+  open.choices[0].props.onClick()
+  assert.deepEqual(writes, ['a'])
+
+  // Empty static lists are the same "no choices yet" state, not a registration error.
+  const emptyStatic = fixture()
+  emptyStatic.service.registerGeneralSection({
+    id: 'empty-static', order: 10, title: () => '空列表',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'a' }) },
+    rows: [{ field: 'pick', label: 'Pick', options: [], onChange() {} }],
+  })
+  assert.equal(emptyStatic.render().dropdown.props.disabled, true)
+
   for (const options of [
-    () => [],
     () => [{ id: 'x', label: 'X' }, { id: 'x', label: 'Y' }],
     () => [{ id: 'x', label: 'X', style: {} }],
+    () => 'not a list',
   ]) {
     const bad = fixture()
     bad.service.registerGeneralSection({
