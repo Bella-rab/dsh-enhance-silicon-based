@@ -154,6 +154,7 @@
 .sbr-dialog .sbr-button:focus-visible { outline: 2px solid var(--dsw-alias-label-primary); outline-offset: 3px; }
 .sbr-recovery { padding: 12px 0 0 4px; }
 .sbr-recovery .sbr-button { margin: 8px 10px 0 0; }
+.sbr-overwrite { margin-top: 10px; }
 @media (hover: hover) {
   .sbr-action:enabled:hover, .sbr-option:not([data-disabled]):hover, .sbr-conflicts:hover, .sbr-button:enabled:not(.sbr-danger):hover {
     background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-1));

@@ -1,6 +1,6 @@
 {
   "name": "prompt-optimizer-silicon-based",
-  "version": "1.3.0",
+  "version": "1.6.0",
   "description": "[硅基]提示词优化，一键把输入框草稿改写得清晰、具体、可执行，预览确认后再替换。",
   "license": "MIT",
   "repository": {
@@ -17,7 +17,14 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "host/*.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "files": [
+    "index.js",
+    "host/*.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
   "keywords": [
     "dsh",
     "dsh-plugin",

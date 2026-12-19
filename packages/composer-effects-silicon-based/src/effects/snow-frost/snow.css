@@ -1,4 +1,4 @@
-.sce-root[data-sce-effect="snow"] {
+.sce-root[data-sce-effect="snow-frost"] {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
   --sce-snow: light-dark(
     color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
@@ -6,7 +6,7 @@
   );
 }
 
-.sce-root[data-sce-effect="snow"]::before {
+.sce-root[data-sce-effect="snow-frost"]::before {
   content: "";
   position: absolute;
   left: 0;

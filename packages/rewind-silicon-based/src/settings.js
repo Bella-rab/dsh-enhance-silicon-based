@@ -91,22 +91,6 @@ function menuPreferences(form, t) {
 
 export function registerSettings(ctx) {
   const form = ctx.configForms.get(name)
-  // An older profile can still contain the retired files-only preference.
-  // Normalize it without writing to the form or changing snapshot identity on reads.
-  let source, normalized
-  const preferences = {
-    getSnapshot() {
-      const current = form.getSnapshot()
-      if (source !== current) {
-        source = current
-        normalized = current.value?.defaultMode === 'files'
-          ? { ...current, value: { ...current.value, defaultMode: 'conversation' } } : current
-      }
-      return normalized
-    },
-    subscribe: notify => form.subscribe(notify),
-    set: (field, value) => form.set(field, value),
-  }
   ctx.inject(['siliconSettings'], child => {
     const ns = `${name}-settings`
     child.effect(() => ctx.locale.register(ns, dictionaries))
@@ -116,13 +100,13 @@ export function registerSettings(ctx) {
       switches: switches.map(field => ({
         field, label: () => t(field), hint: field === 'trackFiles' ? () => t('tracking') : undefined,
       })),
-      ...menuPreferences(preferences, t),
+      ...menuPreferences(form, t),
     }))
   })
   // Keep message actions hidden until the Host has supplied the actual policy.
   const pending = { enabled: false, showButton: false }
   return {
-    getSnapshot: () => preferences.getSnapshot().value ?? pending,
-    subscribe: preferences.subscribe,
+    getSnapshot: () => form.getSnapshot().value ?? pending,
+    subscribe: notify => form.subscribe(notify),
   }
 }
