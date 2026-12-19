@@ -23,6 +23,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | ⏪ [Rewind](./packages/rewind-silicon-based/) | Rewind to a message and optionally restore files. **Discarded messages are permanently deleted.** |
 | 📊 [Mermaid](./packages/mermaid-silicon-based/) | Render diagrams offline in AI replies, zoom in, view source, or export SVG and PNG. |
 | 🎛️ [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
+| ✨ [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
 | ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
 | ⚙️ [Better DSH settings](./packages/config-silicon-based/) | Manage settings for supported plugins in one place. |
 | 🗑️ [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
@@ -61,7 +62,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 ## Compatibility
 
 - Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
-- Mermaid requires DeepSeek Harness `^0.3.0-rc.4`. Better DSH settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
+- Mermaid and Prompt optimizer require DeepSeek Harness `^0.3.0-rc.4`. Better DSH settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
 ## Installation
@@ -72,6 +73,7 @@ Install individual packages from their subdirectories. Run `npm ci` in the repos
    - `packages/delete-session-silicon-based`
    - `packages/rewind-silicon-based`
    - `packages/model-picker-silicon-based`
+   - `packages/prompt-optimizer-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/config-silicon-based`
    - `packages/mermaid-silicon-based`
@@ -85,6 +87,7 @@ When installing directly from Git, point each package at its own subdirectory in
 ## Data and boundaries
 
 - The plugins add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state. Rewind runs locally without calling a model.
+- Prompt optimizer sends the draft text at the moment you click to the current model, or the model specified in **Better DSH settings → General → Prompt optimizer**. It only writes the result back to the composer: it does not send the message or start a conversation. The optimizer preference is stored in browser `localStorage`. Only plain-text drafts are supported, and an edited draft is not overwritten when a result returns.
 - Rewind stores local SQLite snapshots under `rewind-silicon-based` in the active DSH profile directory. Snapshots may contain sensitive text. Recording starts when checkpoints are enabled and covers regular UTF-8 files up to 4 MiB in the current workspace written, edited, moved or deleted by DSH file tools. Shell changes, external edits, symbolic links, remote files and binary files are excluded. Expired or incomplete checkpoints prevent file recovery across that range.
 - Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
 - DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
@@ -102,6 +105,7 @@ dsh-enhance-silicon-based/
 │   ├── rewind-silicon-based/           [Silicon-based] Rewind
 │   ├── delete-session-silicon-based/   [Silicon-based] Delete session
 │   ├── model-picker-silicon-based/     [Silicon-based] Model picker
+│   ├── prompt-optimizer-silicon-based/ [Silicon-based] Prompt optimizer
 │   ├── config-silicon-based/           [Silicon-based] Better DSH settings
 │   ├── mermaid-silicon-based/          [Silicon-based] Mermaid
 │   └── composer-effects-silicon-based/ [Silicon-based] Atmosphere
