@@ -245,7 +245,7 @@ test('ready suggestions survive unmount and remount', async (t) => {
   assert.equal(env.requests.length, 1);
 });
 
-for (const action of ['Tab', 'Escape', 'running', 'submit']) {
+for (const action of ['Tab', 'running', 'submit']) {
   test(`a suggestion invalidated by ${action} is not resurrected after navigation`, async (t) => {
     const env = await setup(t);
     await ready(env);
@@ -441,14 +441,32 @@ test('DSH sending clears a hidden suggestion before the next turn starts', async
   assert.equal(env.requests.length, 1);
 });
 
-test('Escape dismisses and consumes the key; Enter dismisses without swallowing submit', async (t) => {
-  const escEnv = await setup(t);
-  await ready(escEnv, '建议一');
-  const esc = await escEnv.event('keydown', { key: 'Escape' });
-  assert.equal(esc.defaultPrevented, true);
-  assert.equal(escEnv.ghost(), null);
-  assert.equal(escEnv.inputActions.inserted.length, 0);
+test('Escape reaches other plugins without cancelling or dismissing a prediction', async (t) => {
+  const env = await setup(t);
+  let received = 0;
+  env.document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') received++;
+  });
+  async function pressEscape() {
+    const event = await env.event('keydown', { key: 'Escape' });
+    assert.equal(event.defaultPrevented, false);
+    assert.equal(event.propagationStopped, false);
+  }
 
+  await env.finishTurn();
+  await pressEscape();
+  await env.advance(350);
+  assert.equal(env.requests.length, 1);
+  await pressEscape();
+  assert.equal(env.requests[0].init.signal.aborted, false);
+  await env.resolve(0, { suggestion: '建议一' });
+  await pressEscape();
+  assert.equal(received, 3);
+  assert.match(env.ghostText(), /建议一/);
+  assert.equal(env.inputActions.inserted.length, 0);
+});
+
+test('Enter dismisses without swallowing submit', async (t) => {
   const enterEnv = await setup(t);
   await ready(enterEnv, '建议二');
   const enter = await enterEnv.event('keydown', { key: 'Enter' });
@@ -562,7 +580,7 @@ test('ghost text copies editor metrics, grows for wrapped lines, shrinks back, a
   await env.deliverResize(grow);
   assert.equal(editor.style.minHeight, '28px', 'shrinks again against the original minimum');
 
-  await env.event('keydown', { key: 'Escape' });
+  await env.event('keydown', { key: 'Enter' });
   assert.equal(env.ghost(), null);
   assert.equal(editor.style.minHeight, '', 'inline min-height restored');
   assert.equal(grow.style.position, '', 'container position restored');
@@ -577,7 +595,7 @@ test('pre-existing inline editor height and container position are restored exac
   await ready(env);
   assert.equal(grow.style.position, 'absolute', 'non-static container is left alone');
   assert.equal(editor.style.minHeight, '38px');
-  await env.event('keydown', { key: 'Escape' });
+  await env.event('keydown', { key: 'Enter' });
   assert.equal(editor.style.minHeight, '40px');
   assert.equal(grow.style.position, 'absolute');
 });

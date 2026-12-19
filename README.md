@@ -24,7 +24,7 @@
 | 📊 [Mermaid](./packages/mermaid-silicon-based/) | 离线渲染 AI 回复中的图表，支持缩放、查看源码和导出 SVG、PNG。 |
 | 🎛️ [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
 | ✨ [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
-| 💬 [输入预测](./packages/composer-predict-silicon-based/) | 助手回复后，在空输入框预览下一条消息。按 `Tab` 填入可编辑草稿，按 `Esc` 丢弃。 |
+| 💬 [输入预测](./packages/composer-predict-silicon-based/) | 助手回复后，在空输入框预览下一条消息。按 `Tab` 填入可编辑草稿。 |
 | ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
 | ⚙️ [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置。 |
 | 🗑️ [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |

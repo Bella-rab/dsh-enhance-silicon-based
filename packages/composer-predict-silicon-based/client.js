@@ -59,13 +59,13 @@ var client = (() => {
     "prediction.pressTabToAccept": "按 Tab 接受",
     "settings.section": "输入预测",
     "settings.title": "显示输入预测",
-    "settings.description": "每次预测会额外调用一次当前会话的模型。按 Tab 填入草稿，按 Esc 丢弃。"
+    "settings.description": "每次预测会额外调用一次当前会话的模型。按 Tab 填入草稿。"
   };
   var en = {
     "prediction.pressTabToAccept": "Press Tab to accept",
     "settings.section": "Composer Predict",
     "settings.title": "Show predictions",
-    "settings.description": "Each prediction uses one extra call to the current model. Press Tab to insert the draft or Esc to dismiss."
+    "settings.description": "Each prediction uses one extra call to the current model. Press Tab to insert the draft."
   };
   function readFlag(key) {
     try {
@@ -515,12 +515,8 @@ var client = (() => {
       const onKeyDown = (event) => {
         if (!inEditor(document.activeElement) || !inEditor(event.target) || event.defaultPrevented || findEditor() === composing.current || event.isComposing || event.keyCode === 229) return;
         const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
-        if (event.key === "Escape" || event.key === "Enter") {
-          if (!draftEmpty || !editorBlank(findEditor()) || event.key === "Enter" && modified) return;
-          if (event.key === "Escape" && overlay.isShown()) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
+        if (event.key === "Enter") {
+          if (!draftEmpty || !editorBlank(findEditor()) || modified) return;
           dismiss();
           return;
         }
