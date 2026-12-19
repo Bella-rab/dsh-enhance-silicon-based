@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { buildSync } from 'esbuild'
-import { createPanelRegistry } from '../packages/config-silicon-based/src/registry.js'
+import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
 
 const source = buildSync({
   entryPoints: [fileURLToPath(new URL('../packages/mermaid-silicon-based/src/settings.js', import.meta.url))],

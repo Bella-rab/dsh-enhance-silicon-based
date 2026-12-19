@@ -1,5 +1,5 @@
 import React from 'react'
-import { range, seededRandom } from './particles.js'
+import { range, seededRandom } from '../particles.js'
 import css from './rain.css'
 
 const h = React.createElement
@@ -27,10 +27,10 @@ function shower() {
 export default {
   id: 'rain',
   label: { en: 'Rain', zh: '下雨' },
-  createSky() {
-    return { css, content: shower() }
-  },
   createOverlay() {
     return { css: '', content: h('div', { className: 'sce-wet-edge' }) }
+  },
+  createSky() {
+    return { css, content: shower() }
   },
 }

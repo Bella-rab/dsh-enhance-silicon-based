@@ -1,6 +1,6 @@
 {
   "name": "composer-effects-silicon-based",
-  "version": "1.3.0",
+  "version": "1.6.0",
   "description": "[硅基]氛围，为输入框增添氛围动效。",
   "license": "MIT",
   "repository": {
@@ -35,6 +35,9 @@
   ],
   "engines": {
     "dsh": "^0.3.0-rc.2"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.20.1"
   },
   "dsh": {
     "bundle": {

@@ -1,3 +1,4 @@
 - insert:
     - id: composer-effects-silicon-based
       name: 'composer-effects-silicon-based'
+      disabled: true

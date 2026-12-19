@@ -1,11 +1,14 @@
-import snow from './snow/index.js'
-import rain from './rain.js'
+import snowFrost from './snow-frost/index.js'
+import rain from './rain/index.js'
 
-// Registration order is the order in Settings. Each layer factory returns
-// { css, content } and an overlay can also put an edge outside the clipped card.
+// One atmosphere per directory: each imports its own CSS and exports a
+// definition from index.js. Shared plumbing (particles, this registry) stays
+// at the effects root. Registration order is the order in Settings. Each layer
+// factory returns { css, content } and an overlay can also put an edge outside
+// the clipped card.
 const definitions = [
   { id: 'off', label: { en: 'Off', zh: '关闭' } },
-  snow,
+  snowFrost,
   rain,
 ]
 
@@ -27,6 +30,5 @@ export const effects = Array.from(registry.values())
 
 // Stable references also serve as useSyncExternalStore snapshots.
 export function resolveEffect(id) {
-  if (id === 'stars' || id === 'bubbles') return registry.get('off')
-  return registry.get(id) ?? registry.get(snow.id)
+  return registry.get(id) ?? registry.get(snowFrost.id)
 }

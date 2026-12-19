@@ -3,17 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
-import { Config } from '../packages/config-silicon-based/index.js'
+import { Config } from '../packages/composer-effects-silicon-based/index.js'
 
 const source = readFileSync(new URL('../packages/composer-effects-silicon-based/client.js', import.meta.url), 'utf8')
 const storageKey = 'dsh.silicon-based.composer-effects.environment'
-const legacyKey = 'dsh.silicon-based.composer-effects.effect'
 
-function fixture(initial = 'invalid', form = { getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} }) {
+function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} }) {
   let definition, dictionaries, subscribe, measure, connect, registration
   let language = 'zh'
   const events = new Map()
-  const saved = new Map([[legacyKey, initial]])
+  const saved = new Map(initial === undefined ? [] : [[storageKey, initial]])
   const window = {
     __ModuleLoader__: { load(value) { definition = value } },
     localStorage: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) },
@@ -41,13 +40,14 @@ function fixture(initial = 'invalid', form = { getSnapshot: () => ({ status: 're
   const slots = {}
   definition.factory(() => react).apply({
     effect: run => run(),
+    configForms: { get: () => form },
     inject([service], run) {
       assert.equal(service, 'siliconSettings')
-      connect = form => {
+      connect = () => {
         const disposers = []
         run({
           effect(fn) { disposers.push(fn()) },
-          siliconSettings: { form, registerGeneralSection(panel) {
+          siliconSettings: { registerGeneralSection(panel) {
             registration = panel
             assert.equal(panel.id, 'composer-effects-silicon-based')
             assert.equal(panel.form, form)
@@ -66,7 +66,7 @@ function fixture(initial = 'invalid', form = { getSnapshot: () => ({ status: 're
     },
   })
   assert.equal(slots['settings.general.item'], undefined)
-  const disconnect = connect(form)
+  const disconnect = connect()
   const settings = (lang = 'zh') => {
     language = lang
     const { store, rows: [row] } = registration
@@ -85,60 +85,39 @@ function fixture(initial = 'invalid', form = { getSnapshot: () => ({ status: 're
   }
 }
 
-test('节日开关默认开启，保留已关闭的选择及旧版季节设置', () => {
+test('节日开关默认开启，非法值被拒绝', () => {
   assert.equal(Config({}).holiday.get(), true)
   assert.equal(Config({ holiday: false }).holiday.get(), false)
   assert.throws(() => Config({ holiday: 'invalid' }))
-  assert.equal(Config({}).seasonal.get(), true)
-  assert.equal(Config({ seasonal: false }).seasonal.get(), false)
-  assert.throws(() => Config({ seasonal: 'invalid' }))
 })
 
-test('旧版效果兼容，移除的效果和原先关闭的季节氛围保持关闭', () => {
-  for (const value of ['off', 'snow', 'rain', 'stars', 'bubbles']) {
+test('未知效果 id 回退到默认落雪与冰霜', () => {
+  for (const value of ['off', 'rain', 'snow-frost', 'unknown']) {
     const f = fixture(value)
-    assert.equal(f.settings().value, ['snow', 'rain'].includes(value) ? value : 'off')
-    assert.equal(f.saved.has(storageKey), false)
+    const expected = value === 'off' ? 'off' : value === 'rain' ? 'rain' : 'snow-frost'
+    assert.equal(f.settings().value, expected, value)
   }
-  const f = fixture('rain', { getSnapshot: () => ({ status: 'ready', value: { seasonal: false } }), subscribe: () => () => {} })
-  assert.equal(f.settings().value, 'off')
-  f.choose('rain')
-  assert.equal(f.overlay().props['data-sce-effect'], 'rain')
 })
 
-test('配置载入和卸载不修改已选环境，仅监听存储变更', () => {
-  let snapshot = { status: 'loading' }
-  const listeners = new Set()
-  const f = fixture('snow', {
-    getSnapshot: () => snapshot,
-    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
-  })
-  function update(value, status = 'ready') {
-    snapshot = { status, value }
-    for (const listener of listeners) listener()
-  }
-  assert.equal(f.sky(), null)
-  assert.equal(f.overlay(), null)
+test('选择跟随存储变更，只订阅 environment 键', () => {
+  const f = fixture('rain')
+  assert.equal(f.overlay().props['data-sce-effect'], 'rain')
   let changes = 0
   const unsubscribe = f.subscribe(() => changes++)
-  update({ seasonal: true })
+  f.events.get('storage')({ key: 'other' })
+  assert.equal(changes, 0)
+  f.saved.set(storageKey, 'off')
+  f.events.get('storage')({ key: storageKey })
   assert.equal(changes, 1)
-  assert.equal(f.overlay().props['data-sce-effect'], 'snow')
-  assert.deepEqual([...f.events.keys()], ['storage'])
-  f.choose('off')
-  update({ seasonal: false })
-  assert.equal(f.sky(), null)
   assert.equal(f.overlay(), null)
-  f.choose('rain')
-  assert.equal(f.overlay().props['data-sce-effect'], 'rain')
-  assert.equal(f.saved.get(storageKey), 'rain')
+  assert.equal(f.sky(), null)
   f.props.useMediaQuery = () => true
   assert.equal(f.sky(), null)
   assert.match(f.hint(), /减少动态效果/)
   f.props.useMediaQuery = () => false
-  f.disconnect()
-  assert.equal(listeners.size, 0)
+  f.choose('rain')
   assert.equal(f.overlay().props['data-sce-effect'], 'rain')
+  assert.equal(f.saved.get(storageKey), 'rain')
   unsubscribe()
   assert.equal(f.events.size, 0)
 })
@@ -149,7 +128,7 @@ test('设置按注册顺序提供双语选项，每项可保存，查看设置�
   const ids = lang => Array.from(options(lang), option => option.id)
   const available = ids('zh')
   assert.deepEqual(available, ids('en'))
-  assert.deepEqual(available, ['off', 'snow', 'rain'])
+  assert.deepEqual(available, ['off', 'snow-frost', 'rain'])
   for (const lang of ['zh', 'en']) {
     for (const option of options(lang)) {
       assert.ok(option.label?.trim())
@@ -168,7 +147,7 @@ test('设置按注册顺序提供双语选项，每项可保存，查看设置�
 
 test('无效配置回退到落雪，雪花与角霜分别按需创建并复用', () => {
   const f = fixture()
-  assert.equal(f.settings().value, 'snow')
+  assert.equal(f.settings().value, 'snow-frost')
   const sky = f.sky()
   assert.equal(sky.props['aria-hidden'], 'true')
   assert.equal(f.nodes.length, 56)
@@ -186,7 +165,7 @@ test('无效配置回退到落雪，雪花与角霜分别按需创建并复用',
   f.choose('off')
   assert.equal(f.overlay(), null)
   assert.equal(f.sky(), null)
-  f.choose('snow')
+  f.choose('snow-frost')
   assert.equal(frost(), original)
   assert.equal(f.sky().children.at(-1).children[0], sky.children.at(-1).children[0])
 })
@@ -211,7 +190,7 @@ test('雨丝和近景水花按需创建，减少动态效果保留选择', () =>
 })
 
 test('存储失败仍可关闭，跨窗口同步和高度监听均可释放', () => {
-  const f = fixture('snow')
+  const f = fixture('snow-frost')
   const root = f.overlay()
   let height
   const card = { offsetHeight: 80 }
@@ -233,7 +212,7 @@ test('存储失败仍可关闭，跨窗口同步和高度监听均可释放', ()
   f.events.get('storage')({ key: 'other' })
   assert.equal(f.settings().value, 'off')
   f.events.get('storage')({ key: storageKey })
-  assert.equal(f.settings().value, 'snow')
+  assert.equal(f.settings().value, 'snow-frost')
   assert.equal(updates, 2)
   unsubscribe()
   assert.equal(f.events.size, 0)

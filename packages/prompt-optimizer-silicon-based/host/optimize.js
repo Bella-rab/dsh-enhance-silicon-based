@@ -9,7 +9,7 @@ const SSE_HEARTBEAT_MS = 15_000
 // Providers such as opencode require a session header; use a synthetic id when the caller sends none.
 const ONESHOT_SESSION_ID = 'prompt-optimizer-one-shot'
 
-const NO_ROUTE_MESSAGE = '未找到可用模型。请先在「设置 → 模型」中配置提供方,或在「更好的 DSH 配置 → 提示词优化」中固定模型。'
+const NO_ROUTE_MESSAGE = '未找到可用模型。请先在「设置 → 模型」中配置提供方,或在「DSH 硅基配置 → 提示词优化」中固定模型。'
 
 function json(status, body) {
   return Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
@@ -195,7 +195,7 @@ export function createRoutes(ctx, settings) {
             } else if (timedOut) {
               send({
                 type: 'error',
-                error: `优化超时:${timeoutSec} 秒内未生成完毕。可在「更好的 DSH 配置 → 提示词优化」中调高「超时时间」。`,
+                error: `优化超时:${timeoutSec} 秒内未生成完毕。可在「DSH 硅基配置 → 提示词优化」中调高「超时时间」。`,
               })
             } else if (!abort.signal.aborted && lastError) {
               const message = lastError instanceof Error ? lastError.message : String(lastError)

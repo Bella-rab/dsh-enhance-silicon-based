@@ -19,7 +19,10 @@ const MP_CSS = pickerCss + '\n' + effortCss
  * The replacement model seat. The trigger shows the current model and
  * effort; the panel is a searchable two-pane overlay with an effort slider.
  */
-export function ModelPicker({ locked, directory, load, select, t, useDocumentPortal, useDocumentViewport, useMobile, useMediaQuery }) {
+export function ModelPicker({
+  locked, directory, load, select, t, useDocumentPortal, useDocumentViewport, useMobile, useMediaQuery,
+  unsetLabel, variant = 'composer', labelText, hintId,
+}) {
   const Portal = useDocumentPortal()
   const viewport = useDocumentViewport()
   const mobile = useMobile()
@@ -61,9 +64,14 @@ export function ModelPicker({ locked, directory, load, select, t, useDocumentPor
     return scoped.map(group => ({ ...group, models: rankModels(group.models, query) }))
       .filter(group => group.models.length > 0)
   }, [groups, query, activeRail])
-  const choices = React.useMemo(() => visibleGroups.flatMap(group =>
-    group.models.map(model => ({ group, model }))), [visibleGroups])
-  const selectedIndex = choices.findIndex(({ group, model }) => sameModel(current, group.id, model.id))
+  const showUnset = Boolean(unsetLabel) && !query.trim() && activeRail === null
+  const choices = React.useMemo(() => {
+    const rows = visibleGroups.flatMap(group => group.models.map(model => ({ group, model })))
+    if (showUnset) rows.unshift(null)
+    return rows
+  }, [visibleGroups, showUnset])
+  const selectedIndex = choices.findIndex(row => row === null
+    ? current === null : sameModel(current, row.group.id, row.model.id))
   const activeIndex = Math.min(highlight ?? Math.max(0, selectedIndex), choices.length - 1)
   const showHeadings = activeRail === null && groups.length > 1
   // A catalog refresh keeps the last good groups; only the very first load
@@ -140,15 +148,23 @@ export function ModelPicker({ locked, directory, load, select, t, useDocumentPor
 
   const chooseModel = (index) => {
     if (rowsBusy || isSaving(directory.getSnapshot())) return
-    const { group, model } = choices[index]
-    if (sameModel(current, group.id, model.id)) {
+    const row = choices[index]
+    if (index === selectedIndex) {
       setPanel(false)
       triggerRef.current?.focus()
       return
     }
     if (!mobile) searchRef.current?.focus()
     setHighlight(index)
-    void submit(group.id, model.id, model.reasoning?.defaultEffort)
+    const save = row === null ? submit(null) : submit(row.group.id, row.model.id, row.model.reasoning?.defaultEffort)
+    void save.then((saved) => {
+      // The composer keeps the panel open for effort adjustment. A settings
+      // picker selects only the model, so return to its trigger once saved.
+      if (saved && variant === 'setting') {
+        setPanel(false)
+        triggerRef.current?.focus()
+      }
+    })
   }
 
   const onSearchKey = (event) => {
@@ -171,7 +187,8 @@ export function ModelPicker({ locked, directory, load, select, t, useDocumentPor
 
   const trigger = h(ModelTrigger, {
     currentModel, currentGroup, effortName, loading: state.status === 'loading', t,
-    triggerRef, anchorName, locked, open, busy, setPanel,
+    triggerRef, anchorName, locked, open, busy, setPanel, variant, labelText, hintId,
+    placeholder: current === null ? unsetLabel : variant === 'setting' ? `${current.provider} · ${current.model}` : undefined,
   })
   const root = { ref: rootRef, style: { position: 'relative', minWidth: 0 } }
   if (!open && !leaving) return h('div', root, trigger)
@@ -218,6 +235,7 @@ export function ModelPicker({ locked, directory, load, select, t, useDocumentPor
     h('div', { className: 'lmp-body' },
       h(ProviderRail, { sizing, anchorName, groups, activeRail, chooseRail, t }),
       h(ModelList, {
+        unsetLabel: showUnset ? unsetLabel : undefined,
         visibleGroups, showHeadings, selectedIndex, activeIndex, highlight, highlightedRef,
         anchorName, rowsBusy, chooseModel, initialLoading, showEmpty, hasProviders: groups.length > 0, t,
       }),

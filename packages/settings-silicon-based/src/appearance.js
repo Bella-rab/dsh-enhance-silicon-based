@@ -1,5 +1,6 @@
 import React from 'react'
 import { appearanceGroups, extendMenu, followAccountLauncher, placeChoices } from './launcher.js'
+import { menuPreferences } from './preferences.js'
 import styles from './appearance.css'
 
 const h = React.createElement
@@ -170,19 +171,34 @@ function appearanceMenu(ctx, t, preference, menu) {
 export function installAppearance(ctx, t) {
   const { slots } = ctx
   if (!slots.entries || !slots.subscribe) return
-  slots.inject('settings.launcher', () => followAccountLauncher(slots, useLauncher => {
-    // DSH 0.3 has no account-row slot. Keep this adapter tied to one launcher
-    // for its full hook lifetime. Preserve its anchor, dialogs and native Menu.
-    return function AppearanceLauncher(props) {
-      const preference = props.useTheme(snapshot => snapshot.preference)
-      const root = useLauncher(props)
-      const children = root?.props?.children
-      if (!Array.isArray(children)) return root
-      const menu = children.find(child => child?.props?.open && Array.isArray(child.props.items))
-      if (!menu) return root
-      const extra = appearanceMenu(ctx, t, preference, menu.props)
-      if (!extra) return root
-      return React.cloneElement(root, { children: children.map(child => child === menu ? React.cloneElement(menu, extra) : child) })
+  let remove
+  function sync() {
+    const enabled = menuPreferences.getSnapshot().menu
+    if (enabled && !remove) {
+      remove = slots.inject('settings.launcher', () => followAccountLauncher(slots, useLauncher => {
+        // DSH 0.3 has no account-row slot. Keep this adapter tied to one launcher
+        // for its full hook lifetime. Preserve its anchor, dialogs and native Menu.
+        return function AppearanceLauncher(props) {
+          const preference = props.useTheme(snapshot => snapshot.preference)
+          const root = useLauncher(props)
+          const children = root?.props?.children
+          if (!Array.isArray(children)) return root
+          const menu = children.find(child => child?.props?.open && Array.isArray(child.props.items))
+          if (!menu) return root
+          const extra = appearanceMenu(ctx, t, preference, menu.props)
+          if (!extra) return root
+          return React.cloneElement(root, { children: children.map(child => child === menu ? React.cloneElement(menu, extra) : child) })
+        }
+      }))
+    } else if (!enabled && remove) {
+      remove()
+      remove = undefined
     }
-  }))
+  }
+  const unsubscribe = menuPreferences.subscribe(sync)
+  sync()
+  return () => {
+    unsubscribe()
+    remove?.()
+  }
 }
