@@ -17,6 +17,10 @@ const check = (name, condition, detail) => {
 
 const cases = [
   {
+    dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
+    slots: ['conversation.input.activity'], menus: 0,
+  },
+  {
     dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
     slots: ['conversation.chat.user-actions', 'conversation.chat.assistant-actions', 'shell.overlay'],
     menus: 0,

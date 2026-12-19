@@ -1,0 +1,34 @@
+{
+  "name": "prompt-optimizer-silicon-based",
+  "version": "1.3.0",
+  "description": "[硅基]提示词优化，在发送按钮左侧显示提示词优化入口。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based.git",
+    "directory": "packages/prompt-optimizer-silicon-based"
+  },
+  "homepage": "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based#readme",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "host/*.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "keywords": ["dsh", "dsh-plugin", "dsh-bundle", "deepseek-harness", "silicon-based", "prompt-optimizer"],
+  "engines": { "dsh": "^0.3.0-rc.4" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

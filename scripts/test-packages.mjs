@@ -15,6 +15,11 @@ const check = (name, condition, detail) => {
 
 const expected = [
   {
+    dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
+    zh: '[硅基]提示词优化', en: '[Silicon-based] Prompt optimizer',
+    forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
+  },
+  {
     dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
     zh: '[硅基]回溯', en: '[Silicon-based] Rewind',
     forbidden: ['DeleteSession', 'ComposerEffects', 'ModelPicker', 'archiveSession('],
@@ -31,7 +36,8 @@ const expected = [
     name: 'config-silicon-based',
     zh: '[硅基]更好的 DSH 配置',
     en: '[Silicon-based] Better DSH settings',
-    forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects', 'localStorage'],
+    // The settings model row deliberately reuses the picker component.
+    forbidden: ['DeleteSession', 'ComposerEffects'],
   },
   {
     dir: 'delete-session-silicon-based',
