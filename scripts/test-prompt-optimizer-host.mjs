@@ -9,7 +9,7 @@ import * as plugin from '../packages/prompt-optimizer-silicon-based/index.js'
 
 const NAME = 'prompt-optimizer-silicon-based'
 const defaults = {
-  language: 'zh', mode: 'fast', maxTokens: 8192, timeoutSeconds: 120, temperature: 0.2, autoMaxTokens: true,
+  direction: 'default', language: 'zh', mode: 'fast', maxTokens: 8192, timeoutSeconds: 120, temperature: 0.2, autoMaxTokens: true,
 }
 
 function answer(text, { truncated = false } = {}) {
@@ -83,12 +83,12 @@ async function events(response) {
 test('Config 提供默认值，拒绝非法枚举，readSettings 展开 volatile 单元', () => {
   assert.deepEqual(readSettings(Config({})), defaults)
   assert.deepEqual(readSettings(Config({
-    language: 'en', mode: 'full', maxTokens: 16384, timeoutSeconds: 300, temperature: 1, autoMaxTokens: false,
+    direction: 'structured', language: 'en', mode: 'full', maxTokens: 16384, timeoutSeconds: 300, temperature: 1, autoMaxTokens: false,
   })), {
-    language: 'en', mode: 'full', maxTokens: 16384, timeoutSeconds: 300, temperature: 1, autoMaxTokens: false,
+    direction: 'structured', language: 'en', mode: 'full', maxTokens: 16384, timeoutSeconds: 300, temperature: 1, autoMaxTokens: false,
   })
   assert.equal(readSettings({ mode: { get: () => 'full' } }).mode, 'full')
-  for (const invalid of [{ language: 'ja' }, { mode: 'turbo' }, { maxTokens: 1000 },
+  for (const invalid of [{ direction: 'shorter' }, { language: 'ja' }, { mode: 'turbo' }, { maxTokens: 1000 },
     { timeoutSeconds: 30 }, { temperature: 3 }, { autoMaxTokens: 'yes' }]) {
     assert.throws(() => Config(invalid), JSON.stringify(invalid))
   }
@@ -127,6 +127,10 @@ test('系统提示词区分快慢模式与语言，用户载荷只含草稿', ()
   assert.match(full, /structured template/)
   assert.match(full, /Fidelity & clarification rules/)
   assert.match(full, /leave note/)
+  for (const [direction, marker] of [['concise', '更精简'], ['detailed', '更详细'], ['structured', '结构化']]) {
+    assert.match(buildSystemPrompt('zh', 'fast', direction), new RegExp(marker))
+  }
+  assert.doesNotMatch(buildSystemPrompt('zh', 'fast'), /优化方向/)
   assert.equal(buildUserPayload('draft', 'en'), 'Here is my prompt draft:\n\ndraft')
   assert.match(buildUserPayload('草稿', 'zh'), /以下是我的提示词草稿[\s\S]*草稿/)
 })
@@ -149,7 +153,7 @@ test('标记解析容忍思考块、空白变体与空结果，流式过滤器�
 test('优化路由流式返回结果，请求体、系统提示词与载荷按请求组装', async () => {
   const { ctx, calls } = createCtx({ chunks: answer('<<<OPTIMIZED>>>\n改好的提示词\n<<<END>>>') })
   const routes = createRoutes(ctx, () => ({ ...defaults }))
-  const response = await post(routes.optimize, { text: '帮我写个请假条', sessionId: 's-1', provider: 'p2', model: 'm2' })
+  const response = await post(routes.optimize, { text: '帮我写个请假条', sessionId: 's-1', provider: 'p2', model: 'm2', direction: 'concise' })
   assert.equal(response.headers.get('content-type'), 'text/event-stream; charset=utf-8')
   const list = await events(response)
   assert.deepEqual(list.map(event => event.type), ['delta', 'done'])
@@ -167,8 +171,20 @@ test('优化路由流式返回结果，请求体、系统提示词与载荷按�
   assert.equal(options.temperature, 0.2)
   assert.equal(options.maxTokens, 8192)
   assert.match(options.system, /资深提示词工程专家/)
+  assert.match(options.system, /更精简/)
   assert.match(options.messages[0].content[0].text, /以下是我的提示词草稿[\s\S]*帮我写个请假条/)
   assert.equal(options.messages[0].source, undefined)
+})
+
+test('方向来自请求或设置，非法值回退默认', async () => {
+  const custom = createCtx()
+  const routes = createRoutes(custom.ctx, () => ({ ...defaults, direction: 'detailed' }))
+  await events(await post(routes.optimize, { text: 'x', direction: 'nonsense', provider: 'p1', model: 'm1' }))
+  assert.match(custom.calls[0].system, /更详细/)
+  const fallback = createCtx()
+  const fallbackRoutes = createRoutes(fallback.ctx, () => ({ ...defaults }))
+  await events(await post(fallbackRoutes.optimize, { text: 'x', direction: 'structured', provider: 'p1', model: 'm1' }))
+  assert.match(fallback.calls[0].system, /结构化/)
 })
 
 test('路由解析：请求路由优先，其次宿主默认模型与首个提供方，最后 409', async () => {

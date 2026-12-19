@@ -87,6 +87,9 @@ function createTestReact() {
 
 const text = nodes => nodes.join(' ')
 const dict = value => JSON.parse(JSON.stringify(value))
+function findSelect(nodes) {
+  return nodes.find(node => typeof node === 'object' && node.type === 'select')
+}
 function findButton(nodes, label) {
   return nodes.find(node => typeof node === 'object' && node.type === 'button' && node.children.some(child => typeof child === 'string' && child.includes(label)))
 }
@@ -197,7 +200,7 @@ test('客户端注册两个输入框槽位、设置面板、双语字典与可�
   assert.equal(f.registrations.panel.id, NS)
   assert.equal(f.registrations.panel.title(), dictionaries.zh.title)
   assert.deepEqual(dict(f.registrations.panel.switches.map(item => item.field)), ['autoMaxTokens'])
-  assert.deepEqual(dict(f.registrations.panel.rows.map(row => row.field)), ['language', 'mode', 'maxTokens', 'timeoutSeconds', 'temperature'])
+  assert.deepEqual(dict(f.registrations.panel.rows.map(row => row.field)), ['direction', 'language', 'mode', 'maxTokens', 'timeoutSeconds', 'temperature'])
   assert.deepEqual(Object.keys(f.registrations.locales[NS]).sort(), ['en', 'zh'])
   assert.deepEqual(Object.keys(f.registrations.locales[NS].zh).sort(), Object.keys(f.registrations.locales[NS].en).sort())
 
@@ -220,7 +223,8 @@ test('客户端注册两个输入框槽位、设置面板、双语字典与可�
   inside.run()
   await until(() => f.requests.length === 1)
   assert.equal(f.requests[0].body.text, '帮我写个请假条')
-  assert.deepEqual(Object.keys(f.requests[0].body).sort(), ['model', 'provider', 'sessionId', 'text'])
+  assert.equal(f.requests[0].body.direction, 'default')
+  assert.deepEqual(Object.keys(f.requests[0].body).sort(), ['direction', 'model', 'provider', 'sessionId', 'text'])
   await f.send(0, doneEvent())
   f.end(0)
 })
@@ -234,7 +238,10 @@ test('按钮触发优化，结果面板流式预览，替换与撤回走文本�
   button.props.onClick()
   await until(() => f.requests.length === 1)
   assert.equal(f.requests[0].body.text, '帮我写个请假条')
-  assert.match(text(f.dock()), /等待模型响应/)
+  const loadingDock = f.dock()
+  assert.match(text(loadingDock), /等待模型响应/)
+  assert.equal(findSelect(loadingDock).props.disabled, true)
+  assert.deepEqual(dict(findSelect(loadingDock).props.value), 'default')
   assert.equal(findButton(f.button(), dictionaries.zh.buttonOptimize).props.disabled, true)
 
   await f.send(0, { type: 'delta', text: '<<<OPTIMIZED>>>\n请帮我撰写一张请假条' })
@@ -299,6 +306,14 @@ test('取消、失败重试、Esc 关闭与清空自动收起都走同一面板'
   await f.send(2, doneEvent())
   f.end(2)
   await until(() => findButton(f.dock(), dictionaries.zh.replace))
+  const select = findSelect(f.dock())
+  assert.equal(select.props.disabled, false)
+  select.props.onChange({ target: { value: 'structured' } })
+  await until(() => f.requests.length === 4)
+  assert.equal(f.requests[3].body.direction, 'structured')
+  await f.send(3, doneEvent({ optimized: '结构化结果' }))
+  f.end(3)
+  await until(() => text(f.dock()).includes('结构化结果'))
 
   f.sandbox.document.keydown({ key: 'Escape' })
   assert.deepEqual(f.dock(), [])

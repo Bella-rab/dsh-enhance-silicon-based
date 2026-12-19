@@ -1,6 +1,7 @@
 import { NS } from './locale.js'
 
 export const DEFAULTS = {
+  direction: 'default',
   language: 'zh',
   mode: 'fast',
   maxTokens: 8192,
@@ -11,6 +12,7 @@ export const DEFAULTS = {
 
 // Keep in sync with the Host Config schema (host/settings.js).
 export const CHOICE_FIELDS = {
+  direction: ['default', 'concise', 'detailed', 'structured'],
   language: ['zh', 'en'],
   mode: ['fast', 'full'],
   maxTokens: [4096, 8192, 16384, 32768],
@@ -126,6 +128,13 @@ export function createSettings(ctx) {
 
   const literalOptions = values => values.map(value => ({ id: String(value), label: () => String(value) }))
   const rows = [
+    {
+      field: 'direction',
+      label: () => t('settingsDirection'),
+      hint: failureHint('direction'),
+      options: CHOICE_FIELDS.direction.map(id => ({ id, label: () => t(`direction${id[0].toUpperCase()}${id.slice(1)}`) })),
+      onChange: id => { void setField('direction', id) },
+    },
     {
       field: 'language',
       label: () => t('settingsLanguage'),

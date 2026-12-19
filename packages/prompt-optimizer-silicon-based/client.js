@@ -151,9 +151,20 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
 
   // src/locale.js
   var NS = "prompt-optimizer-silicon-based";
+  var DIRECTION_KEYS = {
+    default: "directionDefault",
+    concise: "directionConcise",
+    detailed: "directionDetailed",
+    structured: "directionStructured"
+  };
   var dictionaries = {
     zh: {
       title: "提示词优化",
+      settingsDirection: "优化方向",
+      directionDefault: "默认",
+      directionConcise: "更精简",
+      directionDetailed: "更详细",
+      directionStructured: "结构化",
       settingsLanguage: "提示语言",
       languageZh: "中文",
       languageEn: "English",
@@ -199,11 +210,18 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       notWellFormed: "模型未完全遵守输出格式,以上内容可能混入多余文字,替换前请扫一眼。",
       errorCommandOnly: "检测到斜杠命令但没有正文:请先输入要优化的内容。",
       errorTimeout: "请求超时(客户端 {seconds} 秒无响应,Host 可能未运行)。可在「更好的 DSH 配置 → 提示词优化」中调高「超时时间」。",
+      directionLabel: "优化方向",
+      directionTitle: "切换方向会重新生成优化稿",
       shortcutLabel: "优化输入框提示词",
       shortcutEmpty: "输入框里还没有可优化的提示词"
     },
     en: {
       title: "Prompt optimizer",
+      settingsDirection: "Optimization direction",
+      directionDefault: "Default",
+      directionConcise: "More concise",
+      directionDetailed: "More detailed",
+      directionStructured: "Structured",
       settingsLanguage: "Instruction language",
       languageZh: "中文",
       languageEn: "English",
@@ -249,6 +267,8 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       notWellFormed: "The model did not fully follow the output format; the content above may contain extra text — review before replacing.",
       errorCommandOnly: "A slash command without a body was found: type what you want optimized after the command.",
       errorTimeout: "Request timed out ({seconds}s without a reply from the Host). Raise “Timeout” in Better DSH settings → Prompt optimizer.",
+      directionLabel: "Direction",
+      directionTitle: "Changing the direction regenerates the optimized prompt",
       shortcutLabel: "Optimize the prompt in the input box",
       shortcutEmpty: "There is no prompt to optimize in the input box"
     }
@@ -256,7 +276,8 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
 
   // src/controller.js
   var ROUTE = `api/${NS}/optimize`;
-  var INITIAL = { open: false, status: "idle", error: null, result: null, live: null, last: null, applied: null };
+  var DIRECTIONS = ["default", "concise", "detailed", "structured"];
+  var INITIAL = { open: false, status: "idle", error: null, result: null, live: null, last: null, applied: null, direction: "default" };
   function parseDraft(input) {
     const draft = typeof input?.draft === "string" ? input.draft : "";
     const trimmed = draft.trim();
@@ -297,8 +318,9 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       state = { ...state, ...patch };
       for (const listener of listeners) listener();
     };
-    async function optimize(input, sessionId) {
+    async function optimize(input, sessionId, override = {}) {
       const values = settings.values();
+      const direction = DIRECTIONS.includes(override.direction) ? override.direction : DIRECTIONS.includes(values.direction) ? values.direction : "default";
       const parsed = parseDraft(input);
       if (parsed.empty || state.status === "loading") return;
       if (parsed.commandOnly) {
@@ -308,8 +330,9 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
           error: t("errorCommandOnly"),
           live: null,
           result: null,
-          last: { draft: parsed.draft, prefix: parsed.prefix, sessionId, body: "" },
-          applied: null
+          last: { draft: parsed.draft, prefix: parsed.prefix, sessionId, body: "", direction },
+          applied: null,
+          direction
         });
         return;
       }
@@ -338,8 +361,9 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         error: null,
         result: null,
         live: { analysis: "", optimized: "" },
-        last: { draft: parsed.draft, prefix: parsed.prefix, body: parsed.body, sessionId },
-        applied: null
+        last: { draft: parsed.draft, prefix: parsed.prefix, body: parsed.body, sessionId, direction },
+        applied: null,
+        direction
       });
       try {
         let selection;
@@ -361,7 +385,8 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
             text: parsed.body,
             sessionId,
             provider: selection?.provider,
-            model: selection?.model
+            model: selection?.model,
+            direction
           }),
           signal: controller.signal
         });
@@ -465,7 +490,15 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       getSnapshot: () => state,
       optimize,
       retry() {
-        if (state.last) void optimize({ draft: state.last.draft }, state.last.sessionId);
+        if (state.last) void optimize({ draft: state.last.draft }, state.last.sessionId, { direction: state.direction });
+      },
+      changeDirection(direction) {
+        if (!DIRECTIONS.includes(direction) || state.status === "loading" || direction === state.direction) return;
+        if (!state.last) {
+          set({ direction });
+          return;
+        }
+        void optimize({ draft: state.last.draft }, state.last.sessionId, { direction });
       },
       markApplied(applied) {
         set({ applied });
@@ -491,6 +524,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
 
   // src/settings.js
   var DEFAULTS = {
+    direction: "default",
     language: "zh",
     mode: "fast",
     maxTokens: 8192,
@@ -499,6 +533,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
     autoMaxTokens: true
   };
   var CHOICE_FIELDS = {
+    direction: ["default", "concise", "detailed", "structured"],
     language: ["zh", "en"],
     mode: ["fast", "full"],
     maxTokens: [4096, 8192, 16384, 32768],
@@ -598,6 +633,15 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
     const failureHint = (field) => () => failures.has(field) ? t("saveFailed") : "";
     const literalOptions = (values2) => values2.map((value) => ({ id: String(value), label: () => String(value) }));
     const rows = [
+      {
+        field: "direction",
+        label: () => t("settingsDirection"),
+        hint: failureHint("direction"),
+        options: CHOICE_FIELDS.direction.map((id) => ({ id, label: () => t(`direction${id[0].toUpperCase()}${id.slice(1)}`) })),
+        onChange: (id) => {
+          void setField("direction", id);
+        }
+      },
       {
         field: "language",
         label: () => t("settingsLanguage"),
@@ -739,7 +783,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
   }
 
   // src/prompt.css
-  var prompt_default = ".spo-panel {\n  margin-bottom: 6px;\n  border-radius: 12px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-layer-2, #fff);\n  color: var(--dsw-alias-label-primary, inherit);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 14px rgba(0, 0, 0, 0.05);\n  padding: 8px 10px;\n  font-size: 12.5px;\n  line-height: 1.5;\n  font-family: var(--dsw-font-family, inherit);\n}\n.spo-head {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-bottom: 2px;\n}\n.spo-title {\n  font-weight: 600;\n  flex: 1;\n  white-space: nowrap;\n}\n.spo-badge {\n  font-size: 11px;\n  color: var(--dsw-alias-label-primary-dimmed, rgba(128, 128, 128, 0.9));\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.25));\n  border-radius: 999px;\n  padding: 0 8px;\n  white-space: nowrap;\n  max-width: 40%;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.spo-chip {\n  font-size: 11px;\n  color: var(--dsw-alias-state-success-primary, #2da44e);\n  border: 1px solid currentColor;\n  border-radius: 999px;\n  padding: 0 8px;\n  white-space: nowrap;\n}\n.spo-icon-btn {\n  border: none;\n  background: transparent;\n  color: var(--dsw-alias-label-primary-dimmed, inherit);\n  cursor: pointer;\n  font-size: 14px;\n  padding: 0 4px;\n}\n.spo-icon-btn:focus-visible,\n.spo-btn:focus-visible,\n.spo-opt-btn:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-focus-ring, #4f7cf7);\n  outline-offset: 2px;\n  border-radius: 4px;\n}\n.spo-body {\n  padding-right: 4px;\n}\n.spo-analysis-body {\n  max-height: 14vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-optimized-box {\n  background: var(--dsw-alias-bg-layer-3, transparent);\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.2));\n  border-radius: 8px;\n  padding: 5px 8px;\n  max-height: 22vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-section-title {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--dsw-alias-label-primary-dimmed, rgba(128, 128, 128, 0.9));\n  margin: 5px 0 2px;\n}\n.spo-section-toggle {\n  padding: 0;\n  border: none;\n  background: none;\n  font: inherit;\n  cursor: pointer;\n  text-align: left;\n}\n.spo-chevron {\n  font-size: 9px;\n  transition: transform 0.15s ease;\n}\n.spo-pre {\n  margin: 0;\n  white-space: pre-wrap;\n  word-break: break-word;\n  font-family: inherit;\n}\n.spo-actions {\n  display: flex;\n  gap: 8px;\n  margin-top: 6px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n.spo-btn {\n  display: inline-flex;\n  align-items: center;\n  padding: 3px 10px;\n  font-size: 12px;\n  font-family: inherit;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.4));\n  background: transparent;\n  color: var(--dsw-alias-label-primary, inherit);\n  cursor: pointer;\n}\n.spo-btn:hover:not(:disabled) {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12));\n}\n.spo-btn:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n.spo-primary {\n  background: var(--dsw-alias-button-primary-fill, #3b6ef6);\n  border-color: transparent;\n  color: var(--dsw-alias-label-primary-inverted, #fff);\n}\n.spo-error {\n  color: var(--dsw-alias-state-error-primary, #e5534b);\n  white-space: pre-wrap;\n}\n.spo-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin-top: 8px;\n  padding: 6px 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-state-warn-primary, #d4a72c);\n  background: var(--dsw-alias-state-warn-bg, rgba(212, 167, 44, 0.12));\n  color: var(--dsw-alias-state-warn-primary, #d4a72c);\n}\n.spo-cancelled {\n  font-size: 12px;\n  color: var(--dsw-alias-state-warn-primary, #d4a72c);\n  padding: 4px 0 2px;\n}\n.spo-loading {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  color: var(--dsw-alias-label-primary-dimmed, inherit);\n  padding: 8px 0;\n}\n.spo-live {\n  max-height: 34vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-btn-wrap {\n  display: inline-flex;\n}\n.spo-opt-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 4px 12px;\n  font-size: 12px;\n  line-height: 18px;\n  font-family: inherit;\n  border-radius: 999px;\n  border: none;\n  color: var(--dsw-alias-label-primary, inherit);\n  white-space: nowrap;\n  cursor: pointer;\n  background: color-mix(in srgb, var(--dsw-alias-label-primary, #0f1115) 5%, transparent);\n}\n.spo-opt-btn:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary, #0f1115) 9%, transparent);\n}\n.spo-opt-btn:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n.spo-sparkle {\n  flex: none;\n}\n.spo-spin {\n  animation: spo-spin 1.2s linear infinite;\n}\n@keyframes spo-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n";
+  var prompt_default = ".spo-panel {\n  margin-bottom: 6px;\n  border-radius: 12px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-layer-2, #fff);\n  color: var(--dsw-alias-label-primary, inherit);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 14px rgba(0, 0, 0, 0.05);\n  padding: 8px 10px;\n  font-size: 12.5px;\n  line-height: 1.5;\n  font-family: var(--dsw-font-family, inherit);\n}\n.spo-head {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-bottom: 2px;\n}\n.spo-title {\n  font-weight: 600;\n  flex: 1;\n  white-space: nowrap;\n}\n.spo-badge {\n  font-size: 11px;\n  color: var(--dsw-alias-label-primary-dimmed, rgba(128, 128, 128, 0.9));\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.25));\n  border-radius: 999px;\n  padding: 0 8px;\n  white-space: nowrap;\n  max-width: 40%;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.spo-chip {\n  font-size: 11px;\n  color: var(--dsw-alias-state-success-primary, #2da44e);\n  border: 1px solid currentColor;\n  border-radius: 999px;\n  padding: 0 8px;\n  white-space: nowrap;\n}\n.spo-icon-btn {\n  border: none;\n  background: transparent;\n  color: var(--dsw-alias-label-primary-dimmed, inherit);\n  cursor: pointer;\n  font-size: 14px;\n  padding: 0 4px;\n}\n.spo-select {\n  max-width: 120px;\n  padding: 2px 6px;\n  font: inherit;\n  font-size: 12px;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.35));\n  background: var(--dsw-alias-bg-layer-1, transparent);\n  color: var(--dsw-alias-label-primary, inherit);\n  cursor: pointer;\n}\n.spo-select:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n.spo-icon-btn:focus-visible,\n.spo-select:focus-visible,\n.spo-btn:focus-visible,\n.spo-opt-btn:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-focus-ring, #4f7cf7);\n  outline-offset: 2px;\n  border-radius: 4px;\n}\n.spo-body {\n  padding-right: 4px;\n}\n.spo-analysis-body {\n  max-height: 14vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-optimized-box {\n  background: var(--dsw-alias-bg-layer-3, transparent);\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.2));\n  border-radius: 8px;\n  padding: 5px 8px;\n  max-height: 22vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-section-title {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--dsw-alias-label-primary-dimmed, rgba(128, 128, 128, 0.9));\n  margin: 5px 0 2px;\n}\n.spo-section-toggle {\n  padding: 0;\n  border: none;\n  background: none;\n  font: inherit;\n  cursor: pointer;\n  text-align: left;\n}\n.spo-chevron {\n  font-size: 9px;\n  transition: transform 0.15s ease;\n}\n.spo-pre {\n  margin: 0;\n  white-space: pre-wrap;\n  word-break: break-word;\n  font-family: inherit;\n}\n.spo-actions {\n  display: flex;\n  gap: 8px;\n  margin-top: 6px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n.spo-btn {\n  display: inline-flex;\n  align-items: center;\n  padding: 3px 10px;\n  font-size: 12px;\n  font-family: inherit;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.4));\n  background: transparent;\n  color: var(--dsw-alias-label-primary, inherit);\n  cursor: pointer;\n}\n.spo-btn:hover:not(:disabled) {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12));\n}\n.spo-btn:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n.spo-primary {\n  background: var(--dsw-alias-button-primary-fill, #3b6ef6);\n  border-color: transparent;\n  color: var(--dsw-alias-label-primary-inverted, #fff);\n}\n.spo-error {\n  color: var(--dsw-alias-state-error-primary, #e5534b);\n  white-space: pre-wrap;\n}\n.spo-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin-top: 8px;\n  padding: 6px 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-state-warn-primary, #d4a72c);\n  background: var(--dsw-alias-state-warn-bg, rgba(212, 167, 44, 0.12));\n  color: var(--dsw-alias-state-warn-primary, #d4a72c);\n}\n.spo-cancelled {\n  font-size: 12px;\n  color: var(--dsw-alias-state-warn-primary, #d4a72c);\n  padding: 4px 0 2px;\n}\n.spo-loading {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  color: var(--dsw-alias-label-primary-dimmed, inherit);\n  padding: 8px 0;\n}\n.spo-live {\n  max-height: 34vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-btn-wrap {\n  display: inline-flex;\n}\n.spo-opt-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 4px 12px;\n  font-size: 12px;\n  line-height: 18px;\n  font-family: inherit;\n  border-radius: 999px;\n  border: none;\n  color: var(--dsw-alias-label-primary, inherit);\n  white-space: nowrap;\n  cursor: pointer;\n  background: color-mix(in srgb, var(--dsw-alias-label-primary, #0f1115) 5%, transparent);\n}\n.spo-opt-btn:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary, #0f1115) 9%, transparent);\n}\n.spo-opt-btn:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n.spo-sparkle {\n  flex: none;\n}\n.spo-spin {\n  animation: spo-spin 1.2s linear infinite;\n}\n@keyframes spo-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n";
 
   // src/button.js
   var h2 = import_react2.default.createElement;
@@ -793,7 +837,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       }
     }
   }
-  function createDock(controller) {
+  function createDock(controller, directions) {
     return function OptimizerDock(props) {
       const state = import_react3.default.useSyncExternalStore(controller.subscribe, controller.getSnapshot);
       const t = props.t;
@@ -904,6 +948,14 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
           { className: "spo-head" },
           h3(SparkleIcon, { size: 15 }),
           h3("span", { className: "spo-title" }, t("panelTitle")),
+          h3("select", {
+            className: "spo-select",
+            value: state.direction,
+            disabled: loading,
+            title: t("directionTitle"),
+            "aria-label": t("directionLabel"),
+            onChange: (event) => controller.changeDirection(event.target.value)
+          }, directions.map((id) => h3("option", { key: id, value: id }, t(DIRECTION_KEYS[id])))),
           result && h3("span", {
             className: "spo-badge",
             title: result.fallbackUsed && result.fallbackReason ? `${t("duration")}: ${result.fallbackReason}` : void 0
@@ -1016,7 +1068,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         id: NS,
         order: 30,
         locale: NS
-      }, createDock(controller)));
+      }, createDock(controller, DIRECTIONS)));
     }
   };
   return __toCommonJS(main_exports);

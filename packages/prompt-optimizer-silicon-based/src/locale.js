@@ -1,8 +1,20 @@
 export const NS = 'prompt-optimizer-silicon-based'
 
+export const DIRECTION_KEYS = {
+  default: 'directionDefault',
+  concise: 'directionConcise',
+  detailed: 'directionDetailed',
+  structured: 'directionStructured',
+}
+
 export const dictionaries = {
   zh: {
     title: '提示词优化',
+    settingsDirection: '优化方向',
+    directionDefault: '默认',
+    directionConcise: '更精简',
+    directionDetailed: '更详细',
+    directionStructured: '结构化',
     settingsLanguage: '提示语言',
     languageZh: '中文',
     languageEn: 'English',
@@ -50,12 +62,19 @@ export const dictionaries = {
     notWellFormed: '模型未完全遵守输出格式,以上内容可能混入多余文字,替换前请扫一眼。',
     errorCommandOnly: '检测到斜杠命令但没有正文:请先输入要优化的内容。',
     errorTimeout: '请求超时(客户端 {seconds} 秒无响应,Host 可能未运行)。可在「更好的 DSH 配置 → 提示词优化」中调高「超时时间」。',
+    directionLabel: '优化方向',
+    directionTitle: '切换方向会重新生成优化稿',
 
     shortcutLabel: '优化输入框提示词',
     shortcutEmpty: '输入框里还没有可优化的提示词',
   },
   en: {
     title: 'Prompt optimizer',
+    settingsDirection: 'Optimization direction',
+    directionDefault: 'Default',
+    directionConcise: 'More concise',
+    directionDetailed: 'More detailed',
+    directionStructured: 'Structured',
     settingsLanguage: 'Instruction language',
     languageZh: '中文',
     languageEn: 'English',
@@ -103,6 +122,8 @@ export const dictionaries = {
     notWellFormed: 'The model did not fully follow the output format; the content above may contain extra text — review before replacing.',
     errorCommandOnly: 'A slash command without a body was found: type what you want optimized after the command.',
     errorTimeout: 'Request timed out ({seconds}s without a reply from the Host). Raise “Timeout” in Better DSH settings → Prompt optimizer.',
+    directionLabel: 'Direction',
+    directionTitle: 'Changing the direction regenerates the optimized prompt',
 
     shortcutLabel: 'Optimize the prompt in the input box',
     shortcutEmpty: 'There is no prompt to optimize in the input box',

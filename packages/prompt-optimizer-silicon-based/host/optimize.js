@@ -1,5 +1,5 @@
 import {
-  buildSystemPrompt, buildUserPayload, createThinkFilter, estimateTokens, parseOptimizerOutput,
+  DIRECTIONS, buildSystemPrompt, buildUserPayload, createThinkFilter, estimateTokens, parseOptimizerOutput,
 } from './prompt.js'
 
 const NS = 'prompt-optimizer-silicon-based'
@@ -118,12 +118,15 @@ export function createRoutes(ctx, settings) {
       const cfg = settings()
       const language = cfg.language === 'en' ? 'en' : 'zh'
       const mode = cfg.mode === 'fast' ? 'fast' : 'full'
+      const direction = DIRECTIONS.includes(body.direction)
+        ? body.direction
+        : DIRECTIONS.includes(cfg.direction) ? cfg.direction : 'default'
       const route = await resolveRoute(ctx, body.provider, body.model)
       if (!route) return json(409, { ok: false, error: NO_ROUTE_MESSAGE })
 
       const sessionId = asOptionalString(body.sessionId) ?? ONESHOT_SESSION_ID
       const payloadText = buildUserPayload(text, language)
-      const system = buildSystemPrompt(language, mode)
+      const system = buildSystemPrompt(language, mode, direction)
       const maxTokens = cfg.autoMaxTokens === false
         ? cfg.maxTokens
         : Math.min(32768, Math.max(cfg.maxTokens, Math.ceil(estimateTokens(text) * (mode === 'fast' ? 1.5 : 2))))

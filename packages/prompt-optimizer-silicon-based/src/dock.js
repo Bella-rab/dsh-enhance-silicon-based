@@ -1,6 +1,7 @@
 import React from 'react'
 import { SparkleIcon } from './icons.js'
 import { shouldAutoClose } from './controller.js'
+import { DIRECTION_KEYS } from './locale.js'
 import css from './prompt.css'
 
 const h = React.createElement
@@ -27,7 +28,7 @@ async function copyText(text) {
 }
 
 /** Result panel above the composer card: streams the rewrite, then offers replace / undo / copy / retry. */
-export function createDock(controller) {
+export function createDock(controller, directions) {
   return function OptimizerDock(props) {
     const state = React.useSyncExternalStore(controller.subscribe, controller.getSnapshot)
     const t = props.t
@@ -138,6 +139,14 @@ export function createDock(controller) {
       h('div', { className: 'spo-head' },
         h(SparkleIcon, { size: 15 }),
         h('span', { className: 'spo-title' }, t('panelTitle')),
+        h('select', {
+          className: 'spo-select',
+          value: state.direction,
+          disabled: loading,
+          title: t('directionTitle'),
+          'aria-label': t('directionLabel'),
+          onChange: event => controller.changeDirection(event.target.value),
+        }, directions.map(id => h('option', { key: id, value: id }, t(DIRECTION_KEYS[id])))),
         result && h('span', {
           className: 'spo-badge',
           title: result.fallbackUsed && result.fallbackReason ? `${t('duration')}: ${result.fallbackReason}` : undefined,

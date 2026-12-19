@@ -2,8 +2,9 @@ import { compactPartialBuffer, parsePartialOptimizerOutput } from '../host/promp
 import { NS } from './locale.js'
 
 const ROUTE = `api/${NS}/optimize`
+export const DIRECTIONS = ['default', 'concise', 'detailed', 'structured']
 
-const INITIAL = { open: false, status: 'idle', error: null, result: null, live: null, last: null, applied: null }
+const INITIAL = { open: false, status: 'idle', error: null, result: null, live: null, last: null, applied: null, direction: 'default' }
 
 /**
  * Split one draft into its optional leading slash command and the body to optimize.
@@ -65,15 +66,18 @@ export function createOptimizerController(ctx, settings, t) {
     for (const listener of listeners) listener()
   }
 
-  async function optimize(input, sessionId) {
+  async function optimize(input, sessionId, override = {}) {
     const values = settings.values()
+    const direction = DIRECTIONS.includes(override.direction)
+      ? override.direction
+      : DIRECTIONS.includes(values.direction) ? values.direction : 'default'
     const parsed = parseDraft(input)
     if (parsed.empty || state.status === 'loading') return
     if (parsed.commandOnly) {
       set({
         open: true, status: 'error', error: t('errorCommandOnly'), live: null, result: null,
-        last: { draft: parsed.draft, prefix: parsed.prefix, sessionId, body: '' },
-        applied: null,
+        last: { draft: parsed.draft, prefix: parsed.prefix, sessionId, body: '', direction },
+        applied: null, direction,
       })
       return
     }
@@ -98,8 +102,8 @@ export function createOptimizerController(ctx, settings, t) {
     const startedAt = Date.now()
     set({
       open: true, status: 'loading', error: null, result: null, live: { analysis: '', optimized: '' },
-      last: { draft: parsed.draft, prefix: parsed.prefix, body: parsed.body, sessionId },
-      applied: null,
+      last: { draft: parsed.draft, prefix: parsed.prefix, body: parsed.body, sessionId, direction },
+      applied: null, direction,
     })
     try {
       let selection
@@ -122,6 +126,7 @@ export function createOptimizerController(ctx, settings, t) {
           sessionId,
           provider: selection?.provider,
           model: selection?.model,
+          direction,
         }),
         signal: controller.signal,
       })
@@ -227,7 +232,15 @@ export function createOptimizerController(ctx, settings, t) {
     getSnapshot: () => state,
     optimize,
     retry() {
-      if (state.last) void optimize({ draft: state.last.draft }, state.last.sessionId)
+      if (state.last) void optimize({ draft: state.last.draft }, state.last.sessionId, { direction: state.direction })
+    },
+    changeDirection(direction) {
+      if (!DIRECTIONS.includes(direction) || state.status === 'loading' || direction === state.direction) return
+      if (!state.last) {
+        set({ direction })
+        return
+      }
+      void optimize({ draft: state.last.draft }, state.last.sessionId, { direction })
     },
     markApplied(applied) {
       set({ applied })

@@ -42,6 +42,28 @@ Rewrite the draft into a well-structured prompt. Requirements:
 - Organize with the structure template (role / task / background / constraints / output format; use Markdown sections for longer prompts)
 - Mark missing critical information as [TODO: ...] instead of fabricating it`
 
+export const DIRECTIONS = ['default', 'concise', 'detailed', 'structured']
+
+const DIRECTION_ZH = {
+  default: '',
+  concise: `# 优化方向(更精简)
+在不丢失任何关键信息、约束与限定条件的前提下压缩篇幅:删去重复、寒暄、铺陈与空泛修饰,合并同义表述;不得删减必要步骤、数字、术语、禁止项与原文明确的要求。`,
+  detailed: `# 优化方向(更详细)
+在忠实于原意的前提下补全执行细节:展开隐含步骤、边界条件、验收标准与期望的输出规格;不得编造原稿与上下文未提供的具体事实,缺失的关键信息仍以 [待补充:……] 标出。`,
+  structured: `# 优化方向(结构化)
+用清晰的 Markdown 小节或编号清单组织内容(例如 任务 / 背景 / 要求 / 约束 / 输出格式),小节标题与层级保持一致;保持原意与信息完整,不得为了结构丢弃原有细节。`,
+}
+
+const DIRECTION_EN = {
+  default: '',
+  concise: `# Direction (more concise)
+Compress the wording without losing any key information, constraint, or qualifier: drop repetition, pleasantries, and filler, and merge synonymous phrasing; never remove necessary steps, numbers, terms, prohibitions, or explicit requirements.`,
+  detailed: `# Direction (more detailed)
+Stay faithful to the intent while filling in execution detail: expand implicit steps, edge cases, acceptance criteria, and the expected output spec; never invent facts absent from the draft or context, and mark missing critical information as [TODO: ...].`,
+  structured: `# Direction (structured)
+Organize the content with clear Markdown sections or numbered lists (for example Task / Background / Requirements / Constraints / Output format), keeping heading levels consistent; preserve the original meaning and every detail rather than dropping details for structure.`,
+}
+
 const RULES_ZH = `# 保真与明确化原则(全程遵守)
 - 理解优先:先逐条列出草稿已明确的信息(对象、动作、约束、范围、术语、数字、语气),区分「草稿明确表达的」与「你的推测」——推测只可用于措辞,绝不写入结果
 - 语义等价是底线:已明确的对象、方向、数量、范围、禁止项、术语必须与草稿一致,不得替换、扩大、缩小或颠倒
@@ -98,11 +120,13 @@ ${MARKERS.end}
 
 Do not output anything outside these markers.`
 
-export function buildSystemPrompt(language, mode = 'full') {
+export function buildSystemPrompt(language, mode = 'full', direction = 'default') {
   const zh = language !== 'en'
   const parts = [zh ? (mode === 'fast' ? ROLE_FAST_ZH : ROLE_FULL_ZH) : mode === 'fast' ? ROLE_FAST_EN : ROLE_FULL_EN]
   if (mode !== 'fast') parts.push(zh ? ANALYSIS_ZH : ANALYSIS_EN)
   parts.push(zh ? STRATEGY_TEMPLATE_ZH : STRATEGY_TEMPLATE_EN)
+  const directionText = (zh ? DIRECTION_ZH : DIRECTION_EN)[direction] ?? ''
+  if (directionText) parts.push(directionText)
   parts.push(zh ? RULES_ZH : RULES_EN)
   parts.push(zh ? EXAMPLE_TEMPLATE_ZH : EXAMPLE_TEMPLATE_EN)
   parts.push(mode === 'fast' ? (zh ? FORMAT_FAST_ZH : FORMAT_FAST_EN) : zh ? FORMAT_FULL_ZH : FORMAT_FULL_EN)

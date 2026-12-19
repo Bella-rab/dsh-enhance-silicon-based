@@ -48,7 +48,23 @@
   font-size: 14px;
   padding: 0 4px;
 }
+.spo-select {
+  max-width: 120px;
+  padding: 2px 6px;
+  font: inherit;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.35));
+  background: var(--dsw-alias-bg-layer-1, transparent);
+  color: var(--dsw-alias-label-primary, inherit);
+  cursor: pointer;
+}
+.spo-select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .spo-icon-btn:focus-visible,
+.spo-select:focus-visible,
 .spo-btn:focus-visible,
 .spo-opt-btn:focus-visible {
   outline: 2px solid var(--dsw-alias-state-focus-ring, #4f7cf7);

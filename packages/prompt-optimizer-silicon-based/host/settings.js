@@ -1,5 +1,6 @@
 import z from '@deepseek-ai/schemastery'
 
+export const DIRECTIONS = ['default', 'concise', 'detailed', 'structured']
 export const LANGUAGES = ['zh', 'en']
 export const MODES = ['fast', 'full']
 export const TOKEN_CHOICES = [4096, 8192, 16384, 32768]
@@ -8,6 +9,7 @@ export const TEMPERATURE_CHOICES = [0, 0.2, 0.5, 1]
 
 // Volatile fields keep the optimizer routes mounted while preferences change.
 export const Config = z.object({
+  direction: z.union(DIRECTIONS).default('default').volatile(),
   language: z.union(LANGUAGES).default('zh').volatile(),
   mode: z.union(MODES).default('fast').volatile(),
   maxTokens: z.union(TOKEN_CHOICES).default(8192).volatile(),

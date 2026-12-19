@@ -1,4 +1,4 @@
-import { createOptimizerController } from './controller.js'
+import { DIRECTIONS, createOptimizerController } from './controller.js'
 import { createSettings, registerSiliconSettings } from './settings.js'
 import { registerShortcut } from './shortcut.js'
 import { createButton } from './button.js'
@@ -20,6 +20,6 @@ export default {
     }, createButton(controller)))
     ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
       name: 'conversation.input.dock', id: NS, order: 30, locale: NS,
-    }, createDock(controller)))
+    }, createDock(controller, DIRECTIONS)))
   },
 }

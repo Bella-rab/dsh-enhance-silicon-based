@@ -103,7 +103,8 @@ test('控制器流式优化：请求体携带会话模型，done 结果落地，
   assert.equal(requests[0].body.sessionId, 's1')
   assert.equal(requests[0].body.provider, 'p-session')
   assert.equal(requests[0].body.model, 'm-session')
-  assert.deepEqual(Object.keys(requests[0].body).sort(), ['model', 'provider', 'sessionId', 'text'])
+  assert.equal(requests[0].body.direction, 'default')
+  assert.deepEqual(Object.keys(requests[0].body).sort(), ['direction', 'model', 'provider', 'sessionId', 'text'])
   const state = controller.getSnapshot()
   assert.equal(state.status, 'done')
   assert.equal(state.result.optimized, '优化稿')
@@ -131,6 +132,22 @@ test('控制器流式优化：请求体携带会话模型，done 结果落地，
   assert.equal(requests.length, calls)
 })
 
+test('方向切换重新请求并覆盖默认方向', async t => {
+  const f = controllerFixture(t, { settings: { direction: 'concise' } })
+  await f.controller.optimize({ draft: '草稿' }, 's1')
+  assert.equal(f.requests[0].body.direction, 'concise')
+  assert.equal(f.controller.getSnapshot().direction, 'concise')
+  f.controller.changeDirection('detailed')
+  await until(() => f.requests.length === 2 && f.controller.getSnapshot().status === 'done')
+  assert.equal(f.requests[1].body.direction, 'detailed')
+  assert.equal(f.controller.getSnapshot().direction, 'detailed')
+  const before = f.requests.length
+  f.controller.changeDirection('detailed')
+  assert.equal(f.requests.length, before)
+  f.controller.close()
+  assert.equal(f.controller.getSnapshot().direction, 'default')
+})
+
 test('控制器取消冻结已生成内容，关闭复位；斜杠命令替换时拼回前缀（文本级）', async t => {
   const f = controllerFixture(t)
   await f.controller.optimize({ draft: '/goal 帮我写周报' }, 's1')
@@ -138,7 +155,7 @@ test('控制器取消冻结已生成内容，关闭复位；斜杠命令替换�
   assert.equal(f.requests[0].body.text.startsWith('/goal'), false)
   assert.equal(f.controller.getSnapshot().last.prefix, '/goal')
   f.controller.close()
-  assert.deepEqual(f.controller.getSnapshot(), { open: false, status: 'idle', error: null, result: null, live: null, last: null, applied: null })
+  assert.deepEqual(f.controller.getSnapshot(), { open: false, status: 'idle', error: null, result: null, live: null, last: null, applied: null, direction: 'default' })
 
   const cancel = controllerFixture(t, {
     fetchImpl: () => {
@@ -213,29 +230,33 @@ test('设置适配：菜单快照映射为字符串 id，写入还原为数字�
   assert.equal(panel.title(), dictionaries.zh.title)
   assert.equal(panel.form, form)
   assert.deepEqual(panel.switches.map(item => item.field), ['autoMaxTokens'])
-  assert.deepEqual(panel.rows.map(row => row.field), ['language', 'mode', 'maxTokens', 'timeoutSeconds', 'temperature'])
+  assert.deepEqual(panel.rows.map(row => row.field), ['direction', 'language', 'mode', 'maxTokens', 'timeoutSeconds', 'temperature'])
   assert.deepEqual(settings.values(), DEFAULTS)
   assert.equal(settings.menuSnapshot().maxTokens, '8192')
+  assert.equal(settings.menuSnapshot().direction, 'default')
   assert.equal(settings.menuSnapshot(), settings.menuSnapshot())
 
-  update({ status: 'ready', writable: true, value: { maxTokens: 16384, temperature: 0.5, mode: 'full', autoMaxTokens: false } })
+  update({ status: 'ready', writable: true, value: { maxTokens: 16384, temperature: 0.5, mode: 'full', direction: 'structured', autoMaxTokens: false } })
   assert.equal(settings.menuSnapshot().maxTokens, '16384')
   assert.equal(settings.menuSnapshot().temperature, '0.5')
   assert.equal(settings.menuSnapshot().mode, 'full')
+  assert.equal(settings.menuSnapshot().direction, 'structured')
   assert.equal(settings.values().autoMaxTokens, false)
   assert.equal(settings.values().language, 'zh')
-  update({ status: 'ready', writable: true, value: { maxTokens: 1234, mode: 'bogus' } })
+  update({ status: 'ready', writable: true, value: { maxTokens: 1234, mode: 'bogus', direction: 'bogus' } })
   assert.equal(settings.menuSnapshot().maxTokens, '8192')
   assert.equal(settings.menuSnapshot().mode, 'fast')
+  assert.equal(settings.menuSnapshot().direction, 'default')
   assert.equal(normalizeSettings({ language: 'en', autoMaxTokens: false }).language, 'en')
-  assert.deepEqual(Object.keys(CHOICE_FIELDS).sort(), ['language', 'maxTokens', 'mode', 'temperature', 'timeoutSeconds'])
+  assert.deepEqual(Object.keys(CHOICE_FIELDS).sort(), ['direction', 'language', 'maxTokens', 'mode', 'temperature', 'timeoutSeconds'])
 
   panel.rows.find(row => row.field === 'maxTokens').onChange('32768')
   panel.rows.find(row => row.field === 'timeoutSeconds').onChange('300')
   panel.rows.find(row => row.field === 'temperature').onChange('0.5')
   panel.rows.find(row => row.field === 'language').onChange('en')
-  await until(() => writes.length === 4)
-  assert.deepEqual(writes, [['maxTokens', 32768], ['timeoutSeconds', 300], ['temperature', 0.5], ['language', 'en']])
+  panel.rows.find(row => row.field === 'direction').onChange('detailed')
+  await until(() => writes.length === 5)
+  assert.deepEqual(writes, [['maxTokens', 32768], ['timeoutSeconds', 300], ['temperature', 0.5], ['language', 'en'], ['direction', 'detailed']])
 
   acceptWrites = false
   panel.rows.find(row => row.field === 'mode').onChange('full')
