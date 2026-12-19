@@ -21,9 +21,9 @@ var client = (() => {
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
-      for (let key3 of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key3) && key3 !== except)
-          __defProp(to, key3, { get: () => from[key3], enumerable: !(desc = __getOwnPropDesc(from, key3)) || desc.enumerable });
+      for (let key4 of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key4) && key4 !== except)
+          __defProp(to, key4, { get: () => from[key4], enumerable: !(desc = __getOwnPropDesc(from, key4)) || desc.enumerable });
     }
     return to;
   };
@@ -42,7 +42,7 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react15 = __toESM(__require("react"), 1);
+  var import_react17 = __toESM(__require("react"), 1);
 
   // icon.svg
   var icon_default = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="189" viewBox="0 0 256 189">%0A  <title>Better DSH</title>%0A  <defs>%0A%0A    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="228" y2="189">%0A      <stop offset="0" stop-color="%23f8fcff"/>%0A      <stop offset=".12" stop-color="%23ccdbea"/>%0A      <stop offset=".27" stop-color="%237f95ad"/>%0A      <stop offset=".43" stop-color="%23eaf3fb"/>%0A      <stop offset=".54" stop-color="%238ea4bc"/>%0A      <stop offset=".67" stop-color="%23536b85"/>%0A      <stop offset=".79" stop-color="%23c5d6e7"/>%0A      <stop offset=".91" stop-color="%236c849e"/>%0A      <stop offset="1" stop-color="%2334495f"/>%0A    </linearGradient>%0A    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="256" y2="140">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".12" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".2" stop-color="%23ffffff" stop-opacity=".92"/>%0A      <stop offset=".245" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".31" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".44" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".485" stop-color="%23ffffff" stop-opacity=".6"/>%0A      <stop offset=".515" stop-color="%23ffffff" stop-opacity=".1"/>%0A      <stop offset=".55" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".66" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".715" stop-color="%23b7e4ff" stop-opacity=".38"/>%0A      <stop offset=".76" stop-color="%236fb9fa" stop-opacity=".12"/>%0A      <stop offset=".85" stop-color="%236fb9fa" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </linearGradient>%0A    <linearGradient id="horizon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="189">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".26"/>%0A      <stop offset=".32" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".53" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset=".63" stop-color="%230a1b2d" stop-opacity=".34"/>%0A      <stop offset=".69" stop-color="%230a1b2d" stop-opacity=".06"/>%0A      <stop offset=".78" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%2306111d" stop-opacity=".42"/>%0A    </linearGradient>%0A    <radialGradient id="hot" gradientUnits="userSpaceOnUse" cx="77" cy="48" r="92">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".38" stop-color="%23ffffff" stop-opacity=".12"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </radialGradient>%0A    <radialGradient id="bounce" gradientUnits="userSpaceOnUse" cx="190" cy="162" r="88">%0A      <stop offset="0" stop-color="%23b7e4ff" stop-opacity=".28"/>%0A      <stop offset=".52" stop-color="%2376bdf2" stop-opacity=".1"/>%0A      <stop offset="1" stop-color="%2376bdf2" stop-opacity="0"/>%0A    </radialGradient>%0A    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="36" y1="8" x2="216" y2="180">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".9"/>%0A      <stop offset=".36" stop-color="%23d9e7f4" stop-opacity=".55"/>%0A      <stop offset=".6" stop-color="%233e566f" stop-opacity=".5"/>%0A      <stop offset="1" stop-color="%23091725" stop-opacity=".72"/>%0A    </linearGradient>%0A  </defs>%0A<path fill="url(%23base)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23horizon)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23sheen)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23hot)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23bounce)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="none" stroke="url(%23edge)" stroke-width="1.4" stroke-linejoin="round" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A</svg>%0A';
@@ -109,21 +109,21 @@ var client = (() => {
     }
     function onKeyDown(event) {
       if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
-      const { key: key3 } = event;
-      if (key3 === "Escape" || key3 === "Tab") {
+      const { key: key4 } = event;
+      if (key4 === "Escape" || key4 === "Tab") {
         event.preventDefault();
         event.stopPropagation();
-        if (key3 === "Tab" && !event.shiftKey) event.target.click();
+        if (key4 === "Tab" && !event.shiftKey) event.target.click();
         else close();
         return;
       }
-      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key3)) return;
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key4)) return;
       event.preventDefault();
       event.stopPropagation();
       const rows = Array.from(event.currentTarget.children);
-      const offset = key3 === "ArrowDown" ? 1 : -1;
+      const offset = key4 === "ArrowDown" ? 1 : -1;
       const index = (rows.indexOf(event.target) + offset + rows.length) % rows.length;
-      rows[key3 === "Home" ? 0 : key3 === "End" ? rows.length - 1 : index].focus();
+      rows[key4 === "Home" ? 0 : key4 === "End" ? rows.length - 1 : index].focus();
     }
     return h(
       "div",
@@ -343,21 +343,21 @@ var client = (() => {
     if (event.key !== key && event.key !== null) return;
     const previous = snapshot;
     restore();
-    if (snapshot !== previous) for (const notify2 of listeners) notify2();
+    if (snapshot !== previous) for (const notify3 of listeners) notify3();
   }
   var pickerPreferences = {
     getSnapshot() {
       if (!listeners.size && !memoryOnly) restore();
       return snapshot;
     },
-    subscribe(notify2) {
+    subscribe(notify3) {
       if (!listeners.size) {
         window.addEventListener("storage", onStorage);
         if (!memoryOnly) restore();
       }
-      listeners.add(notify2);
+      listeners.add(notify3);
       return () => {
-        listeners.delete(notify2);
+        listeners.delete(notify3);
         if (!listeners.size) window.removeEventListener("storage", onStorage);
       };
     }
@@ -539,13 +539,13 @@ var client = (() => {
     const [railW, setRailW] = import_react6.default.useState(readRailWidth);
     const resize = import_react6.default.useRef(null);
     import_react6.default.useEffect(() => {
-      const onStorage3 = (event) => {
+      const onStorage4 = (event) => {
         if (event.key !== RAIL_WIDTH_KEY) return;
         const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
         if (Number.isFinite(next)) setRailW(clampRailWidth(next));
       };
-      window.addEventListener("storage", onStorage3);
-      return () => window.removeEventListener("storage", onStorage3);
+      window.addEventListener("storage", onStorage4);
+      return () => window.removeEventListener("storage", onStorage4);
     }, []);
     const panelWidth = Math.max(0, Math.min(520, viewportWidth - 24));
     const railMax = Math.round(Math.max(panelWidth * 0.35, panelWidth - 160));
@@ -675,15 +675,15 @@ var client = (() => {
     }
     return true;
   }
-  function fuzzyNameScore(term, key3) {
-    if (!inOrder(term, key3.folded)) return void 0;
+  function fuzzyNameScore(term, key4) {
+    if (!inOrder(term, key4.folded)) return void 0;
     let best;
-    for (const start of key3.starts) {
-      if (key3.folded[start] !== term[0]) continue;
+    for (const start of key4.starts) {
+      if (key4.folded[start] !== term[0]) continue;
       let matched = 0;
       let last = start;
-      for (let index = start; index < key3.folded.length && matched < term.length; index += 1) {
-        if (key3.folded[index] === term[matched]) {
+      for (let index = start; index < key4.folded.length && matched < term.length; index += 1) {
+        if (key4.folded[index] === term[matched]) {
           matched += 1;
           last = index;
         }
@@ -704,12 +704,12 @@ var client = (() => {
     const take = (score) => {
       if (best === void 0 || score > best) best = score;
     };
-    for (const key3 of fuzzy) {
-      const at = key3.folded.indexOf(term);
+    for (const key4 of fuzzy) {
+      const at = key4.folded.indexOf(term);
       if (at === 0) take(FUZZY_PREFIX);
       else if (at > 0) take(FUZZY_SUBSTRING);
       else {
-        const score = fuzzyNameScore(term, key3);
+        const score = fuzzyNameScore(term, key4);
         if (score !== void 0) take(FUZZY_SUBSEQUENCE + Math.min(score, 0.99));
       }
     }
@@ -1323,22 +1323,22 @@ var client = (() => {
 
   // src/model-catalog.js
   function createModelCatalog(getModels) {
-    let snapshot3 = { value: null, status: "idle", error: null };
+    let snapshot4 = { value: null, status: "idle", error: null };
     let inflight = null;
-    const listeners3 = /* @__PURE__ */ new Set();
+    const listeners4 = /* @__PURE__ */ new Set();
     function publish(next) {
-      snapshot3 = next;
-      for (const notify2 of listeners3) notify2();
+      snapshot4 = next;
+      for (const notify3 of listeners4) notify3();
     }
     async function refresh() {
-      publish({ value: snapshot3.value, status: "loading", error: null });
+      publish({ value: snapshot4.value, status: "loading", error: null });
       try {
         const response = await getModels()?.catalog?.();
         if (response?.ok !== true || !Array.isArray(response.value?.groups)) throw new Error("unavailable");
         publish({ value: response.value, status: "ready", error: null });
         return response.value;
       } catch {
-        publish({ value: snapshot3.value, status: "error", error: "unavailable" });
+        publish({ value: snapshot4.value, status: "error", error: "unavailable" });
         return null;
       }
     }
@@ -1349,10 +1349,10 @@ var client = (() => {
       return inflight;
     }
     return {
-      getSnapshot: () => snapshot3,
-      subscribe(notify2) {
-        listeners3.add(notify2);
-        return () => listeners3.delete(notify2);
+      getSnapshot: () => snapshot4,
+      subscribe(notify3) {
+        listeners4.add(notify3);
+        return () => listeners4.delete(notify3);
       },
       load
     };
@@ -1370,15 +1370,15 @@ var client = (() => {
     return left !== null && sameModel2(left.current, right.current) && left.groups === right.groups && left.failures === right.failures && left.status === right.status && left.error === right.error;
   }
   function createModelDirectory(catalog, { readValue, onChange, errorText }) {
-    const listeners3 = /* @__PURE__ */ new Set();
+    const listeners4 = /* @__PURE__ */ new Set();
     let cached = null;
     let groupsSource;
     let groups = [];
     let previousProp = normalizeModel(readValue());
     let current = previousProp;
     let unsubscribeCatalog = null;
-    function notify2() {
-      for (const listener of listeners3) listener();
+    function notify3() {
+      for (const listener of listeners4) listener();
     }
     function getSnapshot() {
       const incoming = normalizeModel(readValue());
@@ -1413,17 +1413,17 @@ var client = (() => {
         return { ok: false };
       }
       current = next;
-      notify2();
+      notify3();
       return { ok: true, value: void 0 };
     }
     return {
       getSnapshot,
       subscribe(listener) {
-        listeners3.add(listener);
-        if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify2);
+        listeners4.add(listener);
+        if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify3);
         return () => {
-          listeners3.delete(listener);
-          if (!listeners3.size) {
+          listeners4.delete(listener);
+          if (!listeners4.size) {
             unsubscribeCatalog?.();
             unsubscribeCatalog = null;
           }
@@ -1490,7 +1490,7 @@ var client = (() => {
     import_react12.default.useEffect(() => {
       void catalog.load();
     }, [catalog]);
-    const translate = import_react12.default.useMemo(() => (key3) => t(PICKER_LABELS[key3] ?? "modelTitle"), [t]);
+    const translate = import_react12.default.useMemo(() => (key4) => t(PICKER_LABELS[key4] ?? "modelTitle"), [t]);
     return h10(
       "div",
       { className: "sbc-model-field" },
@@ -1545,16 +1545,16 @@ var client = (() => {
   }
   function createPanelRegistry() {
     let panels = [];
-    const listeners3 = /* @__PURE__ */ new Set();
+    const listeners4 = /* @__PURE__ */ new Set();
     function publish(next) {
       panels = next;
-      for (const notify2 of listeners3) notify2();
+      for (const notify3 of listeners4) notify3();
     }
     return {
       getSnapshot: () => panels,
-      subscribe(notify2) {
-        listeners3.add(notify2);
-        return () => listeners3.delete(notify2);
+      subscribe(notify3) {
+        listeners4.add(notify3);
+        return () => listeners4.delete(notify3);
       },
       register({ id, order, title, form, switches = [], store, rows = [], ...extra }) {
         if (typeof id !== "string" || !id.trim()) throw new Error("Missing settings panel id");
@@ -1705,10 +1705,10 @@ var client = (() => {
   }
   function PreferenceRows({ panel: { store, rows }, ...runtime }) {
     const subscribe = import_react13.default.useCallback((listener) => store.subscribe(listener), [store]);
-    const snapshot3 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
+    const snapshot4 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
     const reducedMotion = runtime.useMediaQuery("(prefers-reduced-motion: reduce)");
     return rows.map(({ field, label, hint, options, onChange, control }) => {
-      const value = snapshot3?.[field];
+      const value = snapshot4?.[field];
       const model = control === "model";
       const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : options ? typeof value === "string" : typeof value === "boolean";
       return h11(SettingRow, {
@@ -1786,6 +1786,9 @@ var client = (() => {
       menuTitle: "菜单",
       menuLabel: "DSH 硅基菜单",
       menuHint: "启用增强版硅基菜单",
+      autoReviewTitle: "自动审查",
+      autoReviewSkipLabel: "关闭[自动审查]确认弹窗",
+      autoReviewSkipHint: "我已知晓风险，干掉烦人的弹窗。",
       mode: "明暗模式",
       plugins: "设置分类",
       general: "通用",
@@ -1819,6 +1822,9 @@ var client = (() => {
       menuTitle: "Menu",
       menuLabel: "DSH Silicon-based menu",
       menuHint: "Use the enhanced Silicon-based menu",
+      autoReviewTitle: "Auto review",
+      autoReviewSkipLabel: "Turn off the Auto review confirmation dialog",
+      autoReviewSkipHint: "I understand the risks. Ditch that annoying dialog.",
       mode: "Color mode",
       plugins: "Settings categories",
       general: "General",
@@ -1957,14 +1963,14 @@ var client = (() => {
       if (!listeners2.size && !memoryOnly2) restore2();
       return snapshot2;
     },
-    subscribe(notify2) {
+    subscribe(notify3) {
       if (!listeners2.size) {
         window.addEventListener("storage", onStorage2);
         if (!memoryOnly2) restore2();
       }
-      listeners2.add(notify2);
+      listeners2.add(notify3);
       return () => {
-        listeners2.delete(notify2);
+        listeners2.delete(notify3);
         if (!listeners2.size) window.removeEventListener("storage", onStorage2);
       };
     }
@@ -2013,10 +2019,10 @@ var client = (() => {
   }
   function walk(event, rows) {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-    const { key: key3 } = event;
-    if (!["Home", "End", "ArrowDown", "ArrowUp"].includes(key3)) return;
-    const step = key3 === "ArrowDown" ? 1 : -1;
-    const next = key3 === "Home" ? 0 : key3 === "End" ? rows.length - 1 : (rows.indexOf(event.target) + step + rows.length) % rows.length;
+    const { key: key4 } = event;
+    if (!["Home", "End", "ArrowDown", "ArrowUp"].includes(key4)) return;
+    const step = key4 === "ArrowDown" ? 1 : -1;
+    const next = key4 === "Home" ? 0 : key4 === "End" ? rows.length - 1 : (rows.indexOf(event.target) + step + rows.length) % rows.length;
     event.preventDefault();
     event.stopPropagation();
     rows[next].focus();
@@ -2026,7 +2032,7 @@ var client = (() => {
     const id = import_react14.default.useId();
     const triggers = import_react14.default.useRef([]);
     const panel = import_react14.default.useRef(null);
-    const restore3 = import_react14.default.useRef(null);
+    const restore4 = import_react14.default.useRef(null);
     const hoverTimer = import_react14.default.useRef(null);
     const [open, setOpen] = import_react14.default.useState(null);
     const group = groups[open?.index];
@@ -2046,13 +2052,13 @@ var client = (() => {
     }
     function back() {
       cancelHover();
-      restore3.current = open.index;
+      restore4.current = open.index;
       setOpen(null);
     }
     import_react14.default.useLayoutEffect(() => {
       if (!open) {
-        if (restore3.current !== null) triggers.current[restore3.current]?.focus();
-        restore3.current = null;
+        if (restore4.current !== null) triggers.current[restore4.current]?.focus();
+        restore4.current = null;
         return;
       }
       const list = panel.current;
@@ -2112,8 +2118,8 @@ var client = (() => {
       "div",
       { className: "sbc-appearance" },
       h12("style", null, appearance_default),
-      !open?.page && groups.map(({ id: key3, label }, index) => h12("button", {
-        key: key3,
+      !open?.page && groups.map(({ id: key4, label }, index) => h12("button", {
+        key: key4,
         type: "button",
         role: "menuitem",
         ref: (node) => {
@@ -2136,7 +2142,7 @@ var client = (() => {
           cancelHover();
           setOpen({ index, enter: true });
         }
-      }, icon2(key3 === "mode" ? "appearance" : "language"), h12("span", null, label), icon2("next"))),
+      }, icon2(key4 === "mode" ? "appearance" : "language"), h12("span", null, label), icon2("next"))),
       group && h12(
         "div",
         {
@@ -2183,7 +2189,7 @@ var client = (() => {
       if (enabled && !remove) {
         remove = slots.inject("settings.launcher", () => followAccountLauncher(slots, (useLauncher) => {
           return function AppearanceLauncher(props) {
-            const preference = props.useTheme((snapshot3) => snapshot3.preference);
+            const preference = props.useTheme((snapshot4) => snapshot4.preference);
             const root = useLauncher(props);
             const children = root?.props?.children;
             if (!Array.isArray(children)) return root;
@@ -2207,11 +2213,748 @@ var client = (() => {
     };
   }
 
+  // src/auto-review.js
+  var import_react16 = __toESM(__require("react"), 1);
+
+  // src/permission-select.js
+  var import_react15 = __toESM(__require("react"), 1);
+
+  // src/permission.css
+  var permission_default = ".sbc-perm-root {\n  position: relative;\n  display: inline-flex;\n  min-width: 0;\n}\n\n.sbc-perm-trigger {\n  anchor-name: var(--sbc-perm-anchor);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  max-width: 220px;\n  height: 28px;\n  padding: 0 4px 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .sbc-perm-trigger:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-trigger:focus-visible {\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n}\n\n.sbc-perm-trigger:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n\n.sbc-perm-trigger-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n}\n\n.sbc-perm-trigger-icon svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n.sbc-perm-trigger-label {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-chevron {\n  display: inline-flex;\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-caption);\n  transition: transform 120ms ease;\n}\n\n.sbc-perm-chevron svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-chevron-open {\n  transform: rotate(180deg);\n}\n\n/* Match the composer permission chip: the narrow row keeps the icon and\n   chevron while the text label collapses. */\n@container (max-width: 460px) {\n  .sbc-perm-trigger-icon ~ .sbc-perm-trigger-label {\n    display: none;\n  }\n}\n\n.sbc-perm-menu {\n  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  --dsh-menu-above-inset: max(12px, calc(anchor(top) + 4px));\n  --dsh-menu-row-height: 34px;\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--sbc-perm-anchor);\n  position-area: none;\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: max(12px, anchor(left));\n  right: 12px;\n  align-self: end;\n  justify-self: start;\n  margin: 0;\n  z-index: 1100;\n  width: max-content;\n  height: fit-content;\n  min-width: min(144px, calc(100vw - 24px));\n  max-width: min(360px, calc(100vw - 24px));\n  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-1));\n  box-shadow: var(--dsw-elevation-prominent);\n  backdrop-filter: var(--dsw-menu-backdrop-filter);\n  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);\n  position-try-fallbacks: --sbc-perm-below, --sbc-perm-wide-above, --sbc-perm-wide-below, --sbc-perm-window, --sbc-perm-wide-window;\n}\n\n@position-try --sbc-perm-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  align-self: start;\n}\n\n@position-try --sbc-perm-wide-above {\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: 12px;\n  right: 12px;\n  align-self: end;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-wide-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  left: 12px;\n  right: 12px;\n  align-self: start;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-window {\n  top: var(--dsh-menu-window-top);\n  bottom: 12px;\n  align-self: safe start;\n}\n\n@position-try --sbc-perm-wide-window {\n  top: var(--dsh-menu-window-top);\n  left: 12px;\n  right: 12px;\n  bottom: 12px;\n  align-self: safe start;\n  justify-self: safe end;\n}\n\n.sbc-perm-item {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  min-height: var(--dsh-menu-row-height);\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  text-align: left;\n}\n\n@media (hover: hover) {\n  .sbc-perm-item:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-item:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n.sbc-perm-item:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n\n.sbc-perm-item-icon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-menu-icon);\n}\n\n.sbc-perm-item-icon svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-item-label {\n  flex: 1;\n  min-width: 0;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  overflow: hidden;\n}\n\n.sbc-perm-item-text {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-badge {\n  flex: none;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 8px;\n  line-height: 10px;\n  font-weight: 500;\n  letter-spacing: 0.2px;\n}\n\n.sbc-perm-check {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-label-primary);\n  visibility: hidden;\n}\n\n.sbc-perm-check[data-checked] {\n  visibility: visible;\n}\n\n.sbc-perm-check svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n/* Risk confirmation modal copied from the Web UI's compact warning dialog\n   geometry and tokens; it stays local to this plugin and never targets the\n   settings page classes. */\n.sbc-perm-modal-root {\n  pointer-events: auto;\n  position: fixed;\n  inset: 0;\n  z-index: 1000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: max(24px, var(--dsh-frame-overlay-top, 24px)) 24px;\n}\n\n.sbc-perm-mask {\n  position: absolute;\n  inset: var(--dsh-frame-chrome-top, 0px) 0 0;\n  backdrop-filter: var(--dsw-mask-blur);\n  -webkit-backdrop-filter: var(--dsw-mask-blur);\n}\n\n.sbc-perm-mask::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: var(--dsw-alias-bg-mask-1);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n.sbc-perm-dialog {\n  box-sizing: border-box;\n  position: relative;\n  z-index: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 20px;\n  width: min(440px, 100%);\n  max-height: 100%;\n  padding: 0 0 24px;\n  overflow: hidden;\n  border: 0;\n  border-radius: var(--dsw-radius-panel);\n  background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n@supports (height: 100dvh) {\n  .sbc-perm-dialog {\n    max-height: calc(100dvh - 48px);\n  }\n}\n\n@keyframes sbc-perm-modal-enter {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sbc-perm-mask::after,\n  .sbc-perm-dialog {\n    animation: none;\n  }\n}\n\n.sbc-perm-dialog:focus {\n  outline: none;\n}\n\n.sbc-perm-dialog-content {\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.sbc-perm-dialog-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 22px 24px 12px;\n}\n\n.sbc-perm-dialog-title {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  margin: 0;\n  font-size: 16px;\n  line-height: 24px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-dialog-warning {\n  flex: none;\n  margin-top: 3px;\n  color: var(--dsw-alias-state-warn-primary);\n}\n\n.sbc-perm-dialog-warning svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n}\n\n.sbc-perm-dialog-close {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  background: transparent;\n  cursor: pointer;\n  color: var(--dsw-alias-label-secondary);\n}\n\n@media (hover: hover) {\n  .sbc-perm-dialog-close:hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-dialog-close svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-dialog-description {\n  margin: 0;\n  padding: 0 24px 12px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  line-height: 22px;\n  overflow-wrap: anywhere;\n}\n\n.sbc-perm-dialog-body {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  padding: 0 24px;\n}\n\n.sbc-perm-checkbox {\n  position: relative;\n  display: inline-flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin-top: 16px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  font-weight: 400;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-perm-checkbox input {\n  appearance: none;\n  box-sizing: border-box;\n  flex: 0 0 auto;\n  width: 14px;\n  height: 14px;\n  margin: 3px 0 0;\n  border: 0.5px solid var(--dsw-alias-border-l4);\n  border-radius: var(--dsw-radius-xs);\n  background: var(--dsw-alias-bg-layer-1);\n  cursor: inherit;\n}\n\n.sbc-perm-checkbox input:checked {\n  border-color: var(--dsw-alias-button-primary-fill);\n  background: var(--dsw-alias-button-primary-fill);\n}\n\n.sbc-perm-checkbox input:focus-visible {\n  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n.sbc-perm-checkbox-mark {\n  position: absolute;\n  top: 0;\n  left: 0;\n  display: flex;\n  width: 10px;\n  height: 10px;\n  margin: 5px 0 0 2px;\n  align-items: center;\n  justify-content: center;\n  visibility: hidden;\n  pointer-events: none;\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n.sbc-perm-checkbox input:checked + .sbc-perm-checkbox-mark {\n  visibility: visible;\n}\n\n.sbc-perm-checkbox-mark svg {\n  display: block;\n  width: 10px;\n  height: 10px;\n}\n\n.sbc-perm-checkbox:has(input:disabled) {\n  cursor: default;\n  opacity: 0.5;\n}\n\n.sbc-perm-dialog-footer {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 0 24px;\n}\n\n.sbc-perm-button {\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n  height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  cursor: pointer;\n  background: transparent;\n  font-family: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-button:disabled {\n  cursor: not-allowed;\n  opacity: 0.4;\n}\n\n.sbc-perm-button-outline {\n  border: 0.5px solid transparent;\n  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsh-button-outline-color, var(--dsw-alias-border-l3));\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-outline:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-button-primary {\n  background: var(--dsw-alias-button-primary-fill);\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-primary:hover:not(:disabled) {\n    background: var(--dsw-alias-button-primary-hover);\n  }\n}\n";
+
+  // src/auto-review-preferences.js
+  var key3 = "dsh.silicon-based.settings.skip-auto-review-confirmation";
+  var listeners3 = /* @__PURE__ */ new Set();
+  var snapshot3 = { skipAutoReviewConfirmation: false };
+  var memoryOnly3 = false;
+  function restore3() {
+    try {
+      const skipAutoReviewConfirmation = window.localStorage.getItem(key3) === "true";
+      if (skipAutoReviewConfirmation !== snapshot3.skipAutoReviewConfirmation) {
+        snapshot3 = { skipAutoReviewConfirmation };
+      }
+      memoryOnly3 = false;
+    } catch {
+    }
+  }
+  function notify2() {
+    for (const listener of Array.from(listeners3)) listener();
+  }
+  function onStorage3(event) {
+    if (event.key !== null && event.key !== key3) return;
+    const previous = snapshot3;
+    restore3();
+    if (snapshot3 !== previous) notify2();
+  }
+  var autoReviewPreferences = {
+    getSnapshot() {
+      if (!listeners3.size && !memoryOnly3) restore3();
+      return snapshot3;
+    },
+    subscribe(notify3) {
+      if (!listeners3.size) {
+        window.addEventListener("storage", onStorage3);
+        if (!memoryOnly3) restore3();
+      }
+      listeners3.add(notify3);
+      return () => {
+        listeners3.delete(notify3);
+        if (!listeners3.size) window.removeEventListener("storage", onStorage3);
+      };
+    }
+  };
+  function setSkipAutoReviewConfirmation(skipAutoReviewConfirmation) {
+    if (skipAutoReviewConfirmation === snapshot3.skipAutoReviewConfirmation) return;
+    snapshot3 = { skipAutoReviewConfirmation };
+    try {
+      window.localStorage.setItem(key3, String(skipAutoReviewConfirmation));
+      memoryOnly3 = false;
+    } catch {
+      memoryOnly3 = true;
+    }
+    notify2();
+  }
+
+  // src/permission-logic.js
+  var FULL_ACCESS_PRESET = "danger-full-access";
+  var AUTO_REVIEW_PRESET = "auto";
+  function needsPermissionConfirmation(preset, skipAutoReviewConfirmation) {
+    return preset === FULL_ACCESS_PRESET || preset === AUTO_REVIEW_PRESET && !skipAutoReviewConfirmation;
+  }
+  function advanceAutoReviewConfirmation(popup) {
+    const state = popup.state.getSnapshot();
+    if (!state.open || state.confirming?.id !== AUTO_REVIEW_PRESET) return false;
+    if (!state.acknowledged) popup.acknowledge(true);
+    const next = popup.state.getSnapshot();
+    if (!next.open || next.confirming?.id !== AUTO_REVIEW_PRESET || !next.acknowledged) return false;
+    void popup.confirm();
+    return true;
+  }
+
+  // src/permission-select.js
+  var h13 = import_react15.default.createElement;
+  var PRESET_LABEL_KEYS = /* @__PURE__ */ new Map([
+    ["read-only", "preset.readOnly"],
+    ["workspace-write", "preset.workspaceWrite"],
+    [FULL_ACCESS_PRESET, "preset.fullAccess"]
+  ]);
+  var DEFAULT_PRESET_LABELS = {
+    "preset.readOnly": "Read Only",
+    "preset.workspaceWrite": "Workspace Write",
+    "preset.fullAccess": "Full access"
+  };
+  var ICON_PATHS = {
+    "read-only": [
+      { d: "M5.08545 8.13775L7.18455 10.2368C7.26636 10.3187 7.4003 10.3142 7.47649 10.2271L11.5148 5.61194" },
+      { d: "M6.59624 2.14853C7.50155 1.80917 8.49914 1.80919 9.40444 2.14859L14 4V7.11961C14 11.6089 10.5565 13.5975 8.00035 14.5779C5.44423 13.5975 2 11.6089 2 7.11961V4L6.59624 2.14853Z", strokeLinejoin: "round" }
+    ],
+    "workspace-write": [
+      { d: "M14 6.68994V4L9.40444 2.14859C8.49914 1.80919 7.50155 1.80917 6.59624 2.14853L2 4V7.11961C2 11.6089 5.44423 13.5975 8.00035 14.5779C8.404 14.4231 8.8303 14.2432 9.264 14.035", strokeLinejoin: "round" },
+      { d: "M5.5 6.5H10.5M5.5 10H8.5" },
+      { d: "M10.37865 13.47795L14.23015 8.23882M12.5 13H15.5" }
+    ],
+    [FULL_ACCESS_PRESET]: [
+      { d: "M6.59624 2.14853C7.50155 1.80917 8.49914 1.80919 9.40444 2.14859L14 4V7.11961C14 11.6089 10.5565 13.5975 8.00035 14.5779C5.44423 13.5975 2 11.6089 2 7.11961V4L6.59624 2.14853Z", strokeLinejoin: "round" },
+      { d: "M8 4.5V10" },
+      { d: "M8 11V12" }
+    ],
+    [AUTO_REVIEW_PRESET]: [
+      { d: "M6.59624 2.14853C7.50155 1.80917 8.49914 1.80919 9.40444 2.14859L14 4V7.11961C14 11.6089 10.5565 13.5975 8.00035 14.5779C5.44423 13.5975 2 11.6089 2 7.11961V4L6.59624 2.14853Z", strokeLinejoin: "round" },
+      { d: "M5.75 10.15L8 4.95L10.25 10.15M6.5 8.5H9.5", strokeLinecap: "round", strokeLinejoin: "round" }
+    ]
+  };
+  function PermissionIcon({ value, size = 14, strokeWidth = 1 }) {
+    const paths = ICON_PATHS[value];
+    if (paths === void 0) return null;
+    return h13("svg", {
+      viewBox: "0 0 16 16",
+      width: size,
+      height: size,
+      fill: "none",
+      "aria-hidden": "true",
+      strokeWidth,
+      xmlns: "http://www.w3.org/2000/svg"
+    }, paths.map((path, index) => h13("path", {
+      key: index,
+      vectorEffect: "non-scaling-stroke",
+      stroke: "currentColor",
+      ...path
+    })));
+  }
+  function ChevronIcon() {
+    return h13(
+      "svg",
+      { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
+      h13("path", {
+        d: "M4 6.25L8 10.25L12 6.25",
+        stroke: "currentColor",
+        strokeWidth: 1,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        vectorEffect: "non-scaling-stroke"
+      })
+    );
+  }
+  function CheckIcon() {
+    return h13(
+      "svg",
+      { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
+      h13("path", {
+        d: "M3.5 8.5L6.5 11.25L12.5 4.75",
+        stroke: "currentColor",
+        strokeWidth: 1,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        vectorEffect: "non-scaling-stroke"
+      })
+    );
+  }
+  function CloseIcon() {
+    return h13(
+      "svg",
+      { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
+      h13("path", {
+        d: "M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5",
+        stroke: "currentColor",
+        strokeWidth: 1,
+        strokeLinecap: "round",
+        vectorEffect: "non-scaling-stroke"
+      })
+    );
+  }
+  function WarningIcon() {
+    return h13(
+      "svg",
+      { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
+      h13("path", {
+        d: "M8 2.1L14.5 13.5H1.5L8 2.1Z",
+        stroke: "currentColor",
+        strokeWidth: 1,
+        strokeLinejoin: "round",
+        vectorEffect: "non-scaling-stroke"
+      }),
+      h13("path", {
+        d: "M8 6V9.2M8 11.4V11.7",
+        stroke: "currentColor",
+        strokeWidth: 1,
+        strokeLinecap: "round",
+        vectorEffect: "non-scaling-stroke"
+      })
+    );
+  }
+  function displayPresetName(name2) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name2)) return name2;
+    return name2.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  }
+  function displayPermissionPreset(value, name2, t) {
+    const key4 = PRESET_LABEL_KEYS.get(value);
+    if (key4 !== void 0 && (name2 === value || name2 === DEFAULT_PRESET_LABELS[key4])) {
+      return t?.(key4) ?? DEFAULT_PRESET_LABELS[key4];
+    }
+    return displayPresetName(name2);
+  }
+  function permissionLabel(value, name2, t) {
+    if (value === AUTO_REVIEW_PRESET) return t("auto.label");
+    return displayPermissionPreset(value, name2, (key4) => t(key4));
+  }
+  function optionDescription(option, t) {
+    return option.value === AUTO_REVIEW_PRESET ? t("auto.description") : option.description;
+  }
+  function RiskConfirmation({
+    title,
+    description,
+    acknowledgeLabel,
+    cancelLabel,
+    closeLabel,
+    confirmLabel,
+    acknowledged,
+    disabled = false,
+    onAcknowledgedChange,
+    onCancel,
+    onConfirm,
+    returnFocus,
+    Portal
+  }) {
+    const dialogRef = import_react15.default.useRef(null);
+    const descriptionId = import_react15.default.useId() + "-description";
+    import_react15.default.useEffect(() => {
+      const previous = typeof document === "undefined" ? null : document.activeElement;
+      const dialog = dialogRef.current;
+      const initial = dialog?.querySelector?.("[data-sbc-perm-autofocus]") ?? dialog;
+      initial?.focus?.();
+      const onKeyDown = (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          onCancel();
+          return;
+        }
+        if (event.key !== "Tab" || dialog === null) return;
+        const focusable = Array.from(
+          dialog.querySelectorAll?.("button:not([disabled]), input:not([disabled])") ?? []
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      };
+      document.addEventListener("keydown", onKeyDown, true);
+      return () => {
+        document.removeEventListener("keydown", onKeyDown, true);
+        if (previous !== null && previous !== void 0 && previous.isConnected !== false && typeof previous.focus === "function") {
+          previous.focus();
+        } else {
+          returnFocus?.();
+        }
+      };
+    }, [onCancel, returnFocus]);
+    return h13(
+      Portal,
+      null,
+      h13(
+        "div",
+        { className: "sbc-perm-modal-root", role: "presentation" },
+        h13("div", { className: "sbc-perm-mask", "aria-hidden": "true", onClick: onCancel }),
+        h13(
+          "div",
+          {
+            ref: dialogRef,
+            className: "sbc-perm-dialog",
+            tabIndex: -1,
+            role: "dialog",
+            "aria-modal": "true",
+            "aria-label": title,
+            "aria-describedby": descriptionId
+          },
+          h13(
+            "div",
+            { className: "sbc-perm-dialog-content" },
+            h13(
+              "div",
+              { className: "sbc-perm-dialog-header" },
+              h13(
+                "h2",
+                { className: "sbc-perm-dialog-title" },
+                h13("span", { className: "sbc-perm-dialog-warning" }, h13(WarningIcon)),
+                title
+              ),
+              h13("button", {
+                type: "button",
+                className: "sbc-perm-dialog-close",
+                "aria-label": closeLabel,
+                onClick: onCancel
+              }, h13(CloseIcon))
+            ),
+            h13("p", { id: descriptionId, className: "sbc-perm-dialog-description" }, description),
+            h13(
+              "div",
+              { className: "sbc-perm-dialog-body" },
+              h13(
+                "label",
+                { className: "sbc-perm-checkbox" },
+                h13("input", {
+                  type: "checkbox",
+                  checked: acknowledged,
+                  disabled,
+                  "data-sbc-perm-autofocus": "",
+                  onChange: (event) => onAcknowledgedChange(event.currentTarget.checked)
+                }),
+                h13("span", { className: "sbc-perm-checkbox-mark", "aria-hidden": "true" }, h13(CheckIcon)),
+                h13("span", null, acknowledgeLabel)
+              )
+            )
+          ),
+          h13(
+            "div",
+            { className: "sbc-perm-dialog-footer" },
+            h13("button", {
+              type: "button",
+              className: "sbc-perm-button sbc-perm-button-outline",
+              onClick: onCancel
+            }, cancelLabel),
+            h13("button", {
+              type: "button",
+              className: "sbc-perm-button sbc-perm-button-primary",
+              disabled: disabled || !acknowledged,
+              onClick: onConfirm
+            }, confirmLabel)
+          )
+        )
+      )
+    );
+  }
+  function PermissionSelect({
+    locked,
+    select,
+    usePermissionCatalog,
+    useProjection,
+    useDocumentPortal,
+    t
+  }) {
+    const selection = useProjection("permissions");
+    const catalog = usePermissionCatalog((state) => state.value);
+    const preferences = import_react15.default.useSyncExternalStore(
+      autoReviewPreferences.subscribe,
+      autoReviewPreferences.getSnapshot
+    );
+    const skipAutoReviewConfirmation = preferences.skipAutoReviewConfirmation;
+    const Portal = useDocumentPortal();
+    const id = import_react15.default.useId();
+    const menuId = id + "-menu";
+    const anchorName = "--sbc-perm-" + String(id).replace(/[^a-zA-Z0-9_-]/g, "-");
+    const itemRefs = import_react15.default.useRef([]);
+    const triggerRef = import_react15.default.useRef(null);
+    const rootRef = import_react15.default.useRef(null);
+    const menuRef = import_react15.default.useRef(null);
+    const [pick, setPick] = import_react15.default.useState(null);
+    const [open, setOpen] = import_react15.default.useState(false);
+    const [confirmation, setConfirmation] = import_react15.default.useState(null);
+    const [acknowledged, setAcknowledged] = import_react15.default.useState(false);
+    import_react15.default.useEffect(() => {
+      if (!locked && selection !== void 0 && catalog !== null && (confirmation === null || catalog.options.some((option) => option.value === confirmation))) return;
+      setOpen(false);
+      setAcknowledged(false);
+      setConfirmation(null);
+    }, [catalog, confirmation, locked, selection]);
+    import_react15.default.useEffect(() => {
+      if (!open) return void 0;
+      const onPointerDown = (event) => {
+        const target = event.target;
+        if (rootRef.current?.contains?.(target) || menuRef.current?.contains?.(target)) return;
+        setOpen(false);
+      };
+      const onKeyDown = (event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus?.();
+      };
+      const onWindowBlur = () => {
+        setOpen(false);
+      };
+      document.addEventListener("pointerdown", onPointerDown, true);
+      document.addEventListener("keydown", onKeyDown, true);
+      window.addEventListener("blur", onWindowBlur);
+      return () => {
+        document.removeEventListener("pointerdown", onPointerDown, true);
+        document.removeEventListener("keydown", onKeyDown, true);
+        window.removeEventListener("blur", onWindowBlur);
+      };
+    }, [open]);
+    import_react15.default.useEffect(() => {
+      if (!open) return;
+      const items2 = itemRefs.current.filter(Boolean);
+      if (items2.length === 0) return;
+      const index = catalog?.options.findIndex((option) => option.value === (pick !== null && catalog.options.some((item) => item.value === pick) ? pick : selection?.currentValue)) ?? -1;
+      items2[index >= 0 ? index : 0]?.focus?.();
+    }, [open]);
+    const submit = import_react15.default.useCallback((preset) => {
+      setPick(preset);
+      void select(preset).catch(() => false).then(() => {
+        setPick(null);
+      });
+    }, [select]);
+    const closeConfirmation = import_react15.default.useCallback(() => {
+      setAcknowledged(false);
+      setConfirmation(null);
+    }, []);
+    const returnFocus = import_react15.default.useCallback(() => {
+      triggerRef.current?.focus?.();
+    }, []);
+    const closeMenu = import_react15.default.useCallback(() => {
+      setOpen(false);
+    }, []);
+    const choose = import_react15.default.useCallback((preset) => {
+      if (selection === void 0) return;
+      setOpen(false);
+      triggerRef.current?.focus?.();
+      if (preset === selection.currentValue) return;
+      if (needsPermissionConfirmation(preset, skipAutoReviewConfirmation)) {
+        setAcknowledged(false);
+        setConfirmation(preset);
+        return;
+      }
+      submit(preset);
+    }, [selection, skipAutoReviewConfirmation, submit]);
+    const confirmationPreset = confirmation === AUTO_REVIEW_PRESET ? AUTO_REVIEW_PRESET : FULL_ACCESS_PRESET;
+    const confirmSelection = import_react15.default.useCallback(() => {
+      closeConfirmation();
+      submit(confirmationPreset);
+    }, [closeConfirmation, confirmationPreset, submit]);
+    if (selection === void 0 || catalog === null) return null;
+    const currentValue = pick !== null && catalog.options.some((option) => option.value === pick) ? pick : selection.currentValue;
+    const current = catalog.options.find((option) => option.value === currentValue);
+    const currentLabel = current === void 0 ? permissionLabel(currentValue, currentValue, t) : permissionLabel(current.value, current.name, t);
+    const busy = pick !== null || confirmation !== null;
+    const onMenuKeyDown = (event) => {
+      const items2 = itemRefs.current.filter(Boolean);
+      const index = items2.indexOf(event.target);
+      if (index < 0 || items2.length === 0) return;
+      let next;
+      switch (event.key) {
+        case "ArrowDown":
+          next = (index + 1) % items2.length;
+          break;
+        case "ArrowUp":
+          next = (index + items2.length - 1) % items2.length;
+          break;
+        case "Home":
+          next = 0;
+          break;
+        case "End":
+          next = items2.length - 1;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      items2[next]?.focus?.();
+    };
+    const items = catalog.options.map((option, index) => {
+      const icon3 = h13(PermissionIcon, { value: option.value });
+      const label = permissionLabel(option.value, option.name, t);
+      const badge = option.value === AUTO_REVIEW_PRESET ? t("auto.badge") : void 0;
+      const checked = option.value === currentValue;
+      return h13(
+        "button",
+        {
+          key: option.value,
+          ref: (node) => {
+            itemRefs.current[index] = node;
+          },
+          type: "button",
+          role: "menuitemradio",
+          "aria-checked": checked,
+          className: "sbc-perm-item",
+          title: optionDescription(option, t),
+          onClick: () => {
+            choose(option.value);
+          }
+        },
+        h13("span", { className: "sbc-perm-item-icon", "aria-hidden": "true" }, icon3),
+        h13(
+          "span",
+          { className: "sbc-perm-item-label" },
+          h13("span", { className: "sbc-perm-item-text" }, label),
+          badge === void 0 ? null : h13("span", { className: "sbc-perm-badge" }, badge)
+        ),
+        h13("span", {
+          className: "sbc-perm-check",
+          "aria-hidden": "true",
+          "data-checked": checked ? "" : void 0
+        }, h13(CheckIcon))
+      );
+    });
+    const trigger = h13(
+      "button",
+      {
+        ref: triggerRef,
+        type: "button",
+        className: "sbc-perm-trigger",
+        "aria-haspopup": "menu",
+        "aria-expanded": open,
+        "aria-controls": open ? menuId : void 0,
+        "aria-label": t("mode", { name: currentLabel }),
+        title: current === void 0 ? void 0 : optionDescription(current, t),
+        disabled: locked || busy,
+        style: { "--sbc-perm-anchor": anchorName },
+        onClick: () => {
+          setOpen((value) => !value);
+        },
+        onKeyDown: (event) => {
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          event.preventDefault();
+          setOpen(true);
+        }
+      },
+      h13(
+        "span",
+        { className: "sbc-perm-trigger-icon", "aria-hidden": "true" },
+        h13(PermissionIcon, { value: currentValue, size: 16, strokeWidth: 1.3 })
+      ),
+      h13("span", { className: "sbc-perm-trigger-label" }, currentLabel),
+      h13("span", {
+        className: "sbc-perm-chevron" + (open ? " sbc-perm-chevron-open" : ""),
+        "aria-hidden": "true"
+      }, h13(ChevronIcon))
+    );
+    const menu = open && h13(
+      Portal,
+      null,
+      h13("div", {
+        ref: menuRef,
+        id: menuId,
+        className: "sbc-perm-menu",
+        role: "menu",
+        "aria-label": t("mode", { name: currentLabel }),
+        style: { "--sbc-perm-anchor": anchorName },
+        onKeyDown: onMenuKeyDown,
+        onBlur: (event) => {
+          const next = event.relatedTarget;
+          if (next && (rootRef.current?.contains?.(next) || menuRef.current?.contains?.(next))) return;
+          setOpen(false);
+        }
+      }, items)
+    );
+    const confirmationAuto = confirmation === AUTO_REVIEW_PRESET;
+    const confirmationTitle = confirmationAuto ? t("auto.confirm.title") : t("confirm.title");
+    const confirmationDescription = confirmationAuto ? t("auto.confirm.description") : t("confirm.description");
+    const confirmationAcknowledge = confirmationAuto ? t("auto.confirm.acknowledge") : t("confirm.acknowledge");
+    const confirmationEnable = confirmationAuto ? t("auto.confirm.enable") : t("confirm.enable");
+    return h13(
+      import_react15.default.Fragment,
+      null,
+      h13("style", null, permission_default),
+      h13(
+        "div",
+        { ref: rootRef, className: "sbc-perm-root" },
+        trigger,
+        menu,
+        confirmation !== null && h13(RiskConfirmation, {
+          title: confirmationTitle,
+          description: confirmationDescription,
+          acknowledgeLabel: confirmationAcknowledge,
+          cancelLabel: t("confirm.cancel"),
+          closeLabel: t("close"),
+          confirmLabel: confirmationEnable,
+          acknowledged,
+          disabled: locked,
+          onAcknowledgedChange: setAcknowledged,
+          onCancel: closeConfirmation,
+          onConfirm: confirmSelection,
+          returnFocus,
+          Portal
+        })
+      )
+    );
+  }
+
+  // src/shared-store.js
+  function createSharedStore(initial) {
+    let snapshot4 = initial;
+    const listeners4 = /* @__PURE__ */ new Set();
+    return {
+      getSnapshot() {
+        return snapshot4;
+      },
+      set(next) {
+        if (Object.is(next, snapshot4)) return;
+        snapshot4 = next;
+        for (const listener of Array.from(listeners4)) listener();
+      },
+      subscribe(listener) {
+        listeners4.add(listener);
+        return () => {
+          listeners4.delete(listener);
+        };
+      }
+    };
+  }
+
+  // src/permission-catalog.js
+  function createPermissionCatalog(ctx) {
+    const connection = ctx.connection;
+    const store = createSharedStore({ value: null });
+    let generationId;
+    let initialized = false;
+    let epoch = 0;
+    let pending;
+    let disposed = false;
+    function accepts(id, generation) {
+      return !disposed && id === epoch && generation === generationId && connection.generation.getSnapshot()?.id === generation;
+    }
+    function startRead(generation) {
+      const id = ++epoch;
+      const operation = ctx.remote.permissionPresets.catalog().then((result) => {
+        if (!accepts(id, generation)) return;
+        if (!result.ok) throw new Error(`${result.error.code}: ${result.error.message}`);
+        store.set({ value: result.value });
+      }).catch(() => {
+        if (!accepts(id, generation)) return;
+        if (store.getSnapshot().value !== null) store.set({ value: null });
+      }).finally(() => {
+        if (pending === operation) pending = void 0;
+      });
+      pending = operation;
+    }
+    function syncGeneration() {
+      if (disposed) return;
+      const next = connection.generation.getSnapshot()?.id;
+      if (initialized && next === generationId) return;
+      initialized = true;
+      generationId = next;
+      ++epoch;
+      pending = void 0;
+      if (store.getSnapshot().value !== null) store.set({ value: null });
+      if (next !== void 0) startRead(next);
+    }
+    const stopGeneration = connection.generation.subscribe(syncGeneration);
+    const stopCatalog = ctx.remote.$on("permission-presets/catalog-changed", () => {
+      if (disposed) return;
+      const next = connection.generation.getSnapshot()?.id;
+      if (next === void 0) return;
+      if (next !== generationId) {
+        syncGeneration();
+        return;
+      }
+      startRead(next);
+    });
+    syncGeneration();
+    return {
+      store,
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        ++epoch;
+        pending = void 0;
+        stopGeneration();
+        stopCatalog();
+      }
+    };
+  }
+
+  // src/auto-review.js
+  async function submitPreset(sessions, sessionId, preset) {
+    const live = sessions.binding(sessionId)?.session;
+    if (live === void 0) throw new Error("this session is not materialized yet");
+    const result = await live.command(`/permission ${preset}`);
+    if (!result.ok) {
+      throw new Error(`permission switch failed: ${result.error.code}: ${result.error.message}`);
+    }
+    if (!result.value.matched) throw new Error("the host offers no /permission command");
+    return true;
+  }
+  function AutoReviewConfirmation({ popup }) {
+    const preferences = import_react16.default.useSyncExternalStore(
+      autoReviewPreferences.subscribe,
+      autoReviewPreferences.getSnapshot
+    );
+    import_react16.default.useEffect(() => {
+      if (popup === null || !preferences.skipAutoReviewConfirmation) return void 0;
+      const adopt = () => {
+        advanceAutoReviewConfirmation(popup);
+      };
+      adopt();
+      return popup.state.subscribe(adopt);
+    }, [popup, preferences.skipAutoReviewConfirmation]);
+    return null;
+  }
+  function installAutoReview(ctx, sections, t) {
+    ctx.inject(
+      ["commandUi", "sessions", "connection", "remote", "remote.permissionPresets"],
+      (child) => {
+        const directory = createPermissionCatalog(child);
+        child.effect(() => () => {
+          directory.dispose();
+        }, "settings-silicon-based: auto-review permission catalog");
+        child.effect(() => sections.register({
+          id: "settings-silicon-based-auto-review",
+          order: 40,
+          title: () => t("autoReviewTitle"),
+          store: autoReviewPreferences,
+          rows: [{
+            field: "skipAutoReviewConfirmation",
+            label: () => t("autoReviewSkipLabel"),
+            hint: () => t("autoReviewSkipHint"),
+            onChange: setSkipAutoReviewConfirmation
+          }]
+        }), "settings-silicon-based: auto-review setting");
+        child.slots.inject("conversation.input.permission", () => child.slots.register({
+          name: "conversation.input.permission",
+          // Single slots render their lowest-priority occupant. Shadow the
+          // shipped picker (priority 0) while keeping it registered underneath.
+          priority: -10,
+          locale: "permission.access",
+          inject: (sessionId) => ({
+            hooks: { permissionCatalog: directory.store },
+            select: (preset) => submitPreset(child.sessions, sessionId, preset)
+          })
+        }, PermissionSelect));
+        child.slots.inject("conversation.input.overlay", () => child.slots.register({
+          name: "conversation.input.overlay",
+          id: "settings-silicon-based-auto-review-confirmation",
+          order: 0,
+          inject: (sessionId) => {
+            const scope = child.sessions.scope(sessionId);
+            return { popup: scope === void 0 ? null : child.commandUi.popupFor(scope) };
+          }
+        }, AutoReviewConfirmation));
+      }
+    );
+  }
+
   // src/main.js
   var name = "settings-silicon-based";
-  var h13 = import_react15.default.createElement;
+  var h14 = import_react17.default.createElement;
   function SettingsIcon({ size }) {
-    return h13("img", {
+    return h14("img", {
       src: icon_default,
       width: size,
       height: size,
@@ -2236,6 +2979,7 @@ var client = (() => {
         store: menuPreferences,
         rows: [{ field: "menu", label: () => t("menuLabel"), hint: () => t("menuHint"), onChange: setSiliconMenu }]
       }));
+      installAutoReview(ctx, sections, t);
       const modelCatalog = createModelCatalog(() => ctx.get("remote.models"));
       ctx.provide("siliconSettings", {
         registerTab: tabs.register,
@@ -2247,7 +2991,7 @@ var client = (() => {
         order: 30,
         label: () => t("title"),
         locale: name
-      }, (props) => h13(SettingsPage, {
+      }, (props) => h14(SettingsPage, {
         tabs,
         sections,
         t: props.t,

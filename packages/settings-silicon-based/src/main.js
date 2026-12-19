@@ -6,6 +6,7 @@ import { createPanelRegistry } from './registry.js'
 import { installAppearance } from './appearance.js'
 import { createModelCatalog } from './model-catalog.js'
 import { menuPreferences, setSiliconMenu } from './preferences.js'
+import { installAutoReview } from './auto-review.js'
 
 const name = 'settings-silicon-based'
 const h = React.createElement
@@ -31,6 +32,7 @@ export default {
       store: menuPreferences,
       rows: [{ field: 'menu', label: () => t('menuLabel'), hint: () => t('menuHint'), onChange: setSiliconMenu }],
     }))
+    installAutoReview(ctx, sections, t)
     // Optional at the call site so older config hosts still load without a
     // model catalogue. ctx.get bypasses the provider's property access guard.
     const modelCatalog = createModelCatalog(() => ctx.get('remote.models'))

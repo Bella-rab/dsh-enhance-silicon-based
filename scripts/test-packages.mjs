@@ -39,8 +39,8 @@ const expected = [
   {
     dir: 'settings-silicon-based',
     name: 'settings-silicon-based',
-    zh: 'DSH 硅基配置',
-    en: 'DSH Silicon-based settings',
+    zh: '[硅基]DSH 硅基配置',
+    en: '[Silicon-based] DSH settings',
     // The settings model row deliberately reuses the picker component.
     forbidden: ['DeleteSession', 'ComposerEffects'],
   },
@@ -87,7 +87,7 @@ for (const pkg of expected) {
   }
   console.log(`\n## ${pkg.name}`)
   check('package name 统一', manifest.name === pkg.name, manifest.name)
-  check('版本为 1.5.0', manifest.version === '1.5.0', manifest.version)
+  check('版本为 1.6.0', manifest.version === '1.6.0', manifest.version)
   check('每个包都可以独立作为 bundle',
     manifest.dsh?.bundle?.patch === './cordis.patch.yml' && manifest.dsh?.client?.platform === 'web')
   check('根导出指向 Host、Client、locale 和 icon',
