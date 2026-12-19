@@ -70,7 +70,8 @@ const RULES_ZH = `# 保真与明确化原则(全程遵守)
 - 来源可回溯:任何具体化的内容都必须能从草稿或上下文已确认信息找到依据;推断处用「如无特别说明/默认」措辞保留选择权,无依据的宁可不补
 - 保真自检:输出前逐要素核对——草稿的每个原子信息都要在优化稿中找到对应,找不到即为语义漂移,必须修正
 - 长度纪律:简单任务的优化稿控制在 500 字符以内,复杂任务可超出;优化稿就是提示词本身——不复述原稿、不加多余的解释或前言;任何情况下保真自检优先于长度——要素缺失比冗长更严重,但也不得冗余
-- 语言匹配:草稿以中文为主体则输出必须为中文,以英文为主体则输出必须为英文;保留原文的术语与专有名词`
+- 语言匹配:草稿以中文为主体则输出必须为中文,以英文为主体则输出必须为英文;保留原文的术语与专有名词
+- 占位符保真:草稿中形如 [[PO1]] 的占位符代表 @ 引用、命令或代码块,必须原样保留在合适位置且恰好出现一次;不得改写、翻译、拆分或删除(草稿中没有占位符时忽略本条)`
 
 const RULES_EN = `# Fidelity & clarification rules (always apply)
 - Understand first: list what the draft explicitly states (subject, action, constraints, scope, terms, numbers, tone), and separate it from your guesses — guesses may shape wording only, never enter the output
@@ -78,7 +79,8 @@ const RULES_EN = `# Fidelity & clarification rules (always apply)
 - Traceability: every concretized detail must trace back to the draft or to information the context has confirmed; mark inferences with "unless otherwise specified / by default" phrasing; when in doubt, leave it out
 - Fidelity self-check: before output, verify every atomic element of the draft has a counterpart in your rewrite — a missing one is semantic drift and must be fixed
 - Length discipline: keep the rewrite under 500 characters for simple tasks; longer is allowed for complex ones. The rewrite is the prompt itself — never restate the draft or add explanations or preamble. Fidelity always outranks length — a missing element is worse than verbosity, but never pad
-- Language match: Chinese-dominant draft → Chinese output; English-dominant → English output; keep the draft's terms and proper nouns`
+- Language match: Chinese-dominant draft → Chinese output; English-dominant → English output; keep the draft's terms and proper nouns
+- Placeholder fidelity: tokens like [[PO1]] in the draft stand for @ references, commands, or code blocks; keep each one verbatim, exactly once, in a fitting position; never rewrite, translate, split, or drop them (ignore this rule when none appear)`
 
 const EXAMPLE_TEMPLATE_ZH = `# 示例(严格模仿其「输入 → 输出」的风格)
 输入:帮我写个请假条
@@ -163,6 +165,126 @@ export function estimateTokens(text) {
     else other += 1
   }
   return Math.ceil(wide + other / 4)
+}
+
+/* ------------------------------------------------------------------
+ * Protected spans: @ references and fenced code blocks stay verbatim.
+ * The Host swaps them for [[PO<n>]] placeholders before the model call
+ * and restores the originals (with fresh offsets for chips) afterwards.
+ * ------------------------------------------------------------------ */
+
+function fencedCodeRanges(text) {
+  const ranges = []
+  let index = 0
+  const open = /(`{3,}|~{3,})/g
+  for (;;) {
+    open.lastIndex = index
+    const start = open.exec(text)
+    if (!start) break
+    const marker = start[1]
+    const close = new RegExp(marker[0] === '`' ? `\`{${marker.length},}` : `~{${marker.length},}`, 'g')
+    close.lastIndex = start.index + marker.length
+    const end = close.exec(text)
+    if (!end) {
+      ranges.push({ start: start.index, end: text.length })
+      break
+    }
+    const stop = end.index + end[0].length
+    ranges.push({ start: start.index, end: stop })
+    index = stop
+  }
+  return ranges
+}
+
+function cleanReference(reference, text) {
+  if (!reference || typeof reference !== 'object') return undefined
+  const { offset, length } = reference
+  if (!Number.isInteger(offset) || !Number.isInteger(length) || length <= 0) return undefined
+  if (offset < 0 || offset + length > text.length) return undefined
+  return {
+    source: String(reference.source ?? ''),
+    ref: String(reference.ref ?? ''),
+    label: String(reference.label ?? ''),
+    ...(reference.appearance !== undefined ? { appearance: String(reference.appearance) } : {}),
+    clipboardText: String(reference.clipboardText ?? ''),
+    ...(reference.invalid === true ? { invalid: true } : {}),
+    offset,
+    length,
+  }
+}
+
+export function protectDraft(text, references = []) {
+  const items = []
+  const ranges = []
+  const refs = (Array.isArray(references) ? references : [])
+    .map(reference => cleanReference(reference, text))
+    .filter(Boolean)
+    .sort((a, b) => a.offset - b.offset)
+  for (const reference of refs) {
+    const start = reference.offset
+    const end = start + reference.length
+    if (ranges.some(range => start < range.end && end > range.start)) continue
+    ranges.push({ start, end })
+    items.push({ start, end, kind: 'ref', reference })
+  }
+  for (const range of fencedCodeRanges(text)) {
+    if (ranges.some(other => range.start < other.end && range.end > other.start)) continue
+    ranges.push(range)
+    items.push({ ...range, kind: 'code' })
+  }
+  items.sort((a, b) => a.start - b.start)
+  if (items.length === 0) return { text, items: [] }
+  let output = ''
+  let cursor = 0
+  items.forEach((item, index) => {
+    item.text = text.slice(item.start, item.end)
+    item.placeholder = `[[PO${index + 1}]]`
+    output += text.slice(cursor, item.start) + item.placeholder
+    cursor = item.end
+  })
+  output += text.slice(cursor)
+  return { text: output, items }
+}
+
+const PLACEHOLDER_PATTERN = /\[\[PO(\d+)\]\]/g
+
+export function restoreProtected(optimized, items = []) {
+  if (!items.length) return { text: optimized, references: [], corrected: false }
+  let output = ''
+  let cursor = 0
+  let corrected = false
+  const seen = new Set()
+  const references = []
+  const pattern = new RegExp(PLACEHOLDER_PATTERN.source, 'g')
+  for (let match = pattern.exec(optimized); match; match = pattern.exec(optimized)) {
+    const index = Number(match[1]) - 1
+    const item = items[index]
+    output += optimized.slice(cursor, match.index)
+    cursor = match.index + match[0].length
+    if (item === undefined || seen.has(index)) {
+      // Unknown or repeated placeholder: drop it instead of duplicating the protected content.
+      corrected = true
+      continue
+    }
+    seen.add(index)
+    if (item.kind === 'ref') {
+      references.push({ ...item.reference, offset: output.length, length: item.text.length })
+    }
+    output += item.text
+  }
+  output += optimized.slice(cursor)
+  for (const [index, item] of items.entries()) {
+    if (seen.has(index)) continue
+    // The model dropped this item: append it verbatim so nothing is lost, and flag the result for review.
+    corrected = true
+    if (output.length && !/\s$/.test(output)) output += '\n'
+    if (item.kind === 'ref') {
+      references.push({ ...item.reference, offset: output.length, length: item.text.length })
+    }
+    output += item.text
+  }
+  references.sort((a, b) => a.offset - b.offset)
+  return { text: output, references, corrected }
 }
 
 /* ------------------------------------------------------------------

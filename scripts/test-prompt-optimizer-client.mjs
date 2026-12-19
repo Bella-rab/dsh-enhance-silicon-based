@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  createOptimizerController, parseDraft, shouldAutoClose,
+  buildReplacePayload, captureReferences, createOptimizerController, draftSnapshot, parseDraft, shouldAutoClose,
 } from '../packages/prompt-optimizer-silicon-based/src/controller.js'
 import {
   CHOICE_FIELDS, DEFAULTS, createSettings, normalizeSettings, registerSiliconSettings,
@@ -64,7 +64,7 @@ function controllerFixture(t, { settings: overrides = {}, fetchImpl, selection =
 test('parseDraft 拆分斜杠命令与正文并保留偏移，命令无正文时标记 commandOnly', () => {
   assert.deepEqual(parseDraft({ draft: '  帮我写个请假条  ' }), {
     draft: '  帮我写个请假条  ', empty: false, commandOnly: false, body: '帮我写个请假条',
-    prefix: undefined, bodyOffset: 2,
+    prefix: undefined, commandToken: undefined, bodyOffset: 2,
   })
   const slash = parseDraft({ draft: '/goal 帮我写周报' })
   assert.equal(slash.prefix, '/goal')
@@ -104,11 +104,14 @@ test('控制器流式优化：请求体携带会话模型，done 结果落地，
   assert.equal(requests[0].body.provider, 'p-session')
   assert.equal(requests[0].body.model, 'm-session')
   assert.equal(requests[0].body.direction, 'default')
-  assert.deepEqual(Object.keys(requests[0].body).sort(), ['direction', 'model', 'provider', 'sessionId', 'text'])
+  assert.deepEqual(requests[0].body.references, [])
+  assert.deepEqual(Object.keys(requests[0].body).sort(), ['direction', 'model', 'provider', 'references', 'sessionId', 'text'])
   const state = controller.getSnapshot()
   assert.equal(state.status, 'done')
   assert.equal(state.result.optimized, '优化稿')
   assert.equal(state.result.wellFormed, true)
+  assert.deepEqual(state.result.references, [])
+  assert.equal(state.result.protectedLost, false)
   assert.equal(controller.getSnapshot(), state)
 
   globalThis.fetch = async (route, init) => {
@@ -268,4 +271,56 @@ test('设置适配：菜单快照映射为字符串 id，写入还原为数字�
   assert.ok(changes >= 1)
   stop()
   assert.match(panel.rows.find(row => row.field === 'timeoutSeconds').options[1].label(), /120/)
+})
+test('captureReferences 把引用芯片重定位到正文坐标，draftSnapshot 保留原始偏移与命令', () => {
+  const input = {
+    draft: '/goal 看 @a.js 和 @b.js',
+    claim: { token: '/goal ' },
+    occurrences: [
+      { occurrenceId: 7, source: 'file', ref: 'a.js', label: 'a.js', clipboardText: '@a.js', offset: 8, length: 5 },
+      { occurrenceId: 8, source: 'file', ref: 'b.js', label: 'b.js', clipboardText: '@b.js', offset: 16, length: 5, appearance: 'file' },
+    ],
+  }
+  const references = captureReferences(input, 6, input.draft.length - 6)
+  assert.deepEqual(references.map(reference => [reference.ref, reference.offset, reference.length]), [['a.js', 2, 5], ['b.js', 10, 5]])
+  assert.equal(references[1].appearance, 'file')
+  assert.equal(references[0].occurrenceId, undefined)
+  assert.deepEqual(captureReferences({ draft: 'x', occurrences: [{ offset: 5, length: 2 }, { offset: 0, length: 2 }, null] }, 0, 1), [])
+  const snapshot = draftSnapshot(input)
+  assert.equal(snapshot.text, input.draft)
+  assert.deepEqual(snapshot.command, { token: '/goal ' })
+  assert.deepEqual(snapshot.references.map(reference => [reference.ref, reference.offset]), [['a.js', 8], ['b.js', 16]])
+  assert.deepEqual(draftSnapshot({ draft: 'plain', occurrences: [] }), { text: 'plain', references: [] })
+})
+
+test('buildReplacePayload：草稿未变时保留引用与命令芯片，用户改过草稿则退回纯文本', () => {
+  const last = {
+    draft: '/goal 看 @a.js [ [x] ]',
+    prefix: '/goal',
+    commandToken: '/goal ',
+    backup: { text: '/goal 看 @a.js [ [x] ]', references: [{ source: 'file', ref: 'a.js', offset: 9, length: 5, label: 'a.js', clipboardText: '@a.js' }], command: { token: '/goal ' } },
+  }
+  const result = { optimized: '请看 @a.js 并总结', references: [{ source: 'file', ref: 'a.js', label: 'a.js', clipboardText: '@a.js', offset: 3, length: 5 }] }
+  const same = { draft: last.draft, claim: { token: '/goal ' }, occurrences: [{ source: 'file', ref: 'a.js', offset: 9, length: 5, label: 'a.js', clipboardText: '@a.js' }] }
+  const unchanged = buildReplacePayload(last, result, same)
+  assert.equal(unchanged.text, '/goal 请看 @a.js 并总结')
+  assert.deepEqual(unchanged.payload, {
+    text: '/goal 请看 @a.js 并总结',
+    references: [{ source: 'file', ref: 'a.js', label: 'a.js', clipboardText: '@a.js', offset: 3 + 6, length: 5 }],
+    command: { token: '/goal ' },
+  })
+  assert.deepEqual(unchanged.backup, last.backup)
+
+  const edited = buildReplacePayload(last, result, { draft: '用户又改了', occurrences: [] })
+  assert.deepEqual(edited.payload, '请看 @a.js 并总结')
+  assert.equal(edited.text, '请看 @a.js 并总结')
+  assert.deepEqual(edited.backup, { text: '用户又改了', references: [] })
+
+  const editedClaim = buildReplacePayload(last, result, { draft: '/goal 用户又改了', claim: { token: '/goal ' }, occurrences: [] })
+  assert.deepEqual(editedClaim.payload, { text: '/goal 请看 @a.js 并总结', references: [], command: { token: '/goal ' } })
+
+  const plain = buildReplacePayload({ draft: '原稿', backup: { text: '原稿', references: [] } }, { optimized: '新稿', references: [] }, { draft: '原稿', occurrences: [] })
+  assert.equal(plain.payload, '新稿')
+  assert.equal(plain.text, '新稿')
+  assert.equal(buildReplacePayload(null, { optimized: 'x' }, { draft: 'd', occurrences: [] }).payload, 'x')
 })

@@ -208,6 +208,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       duration: "用时",
       truncated: "输出达到 Token 上限被截断。可在「更好的 DSH 配置 → 提示词优化」中调高「最大输出 Token」。",
       notWellFormed: "模型未完全遵守输出格式,以上内容可能混入多余文字,替换前请扫一眼。",
+      protectedLost: "模型未完整保留引用或代码块,已自动校正还原,替换前请检查。",
       errorCommandOnly: "检测到斜杠命令但没有正文:请先输入要优化的内容。",
       errorTimeout: "请求超时(客户端 {seconds} 秒无响应,Host 可能未运行)。可在「更好的 DSH 配置 → 提示词优化」中调高「超时时间」。",
       directionLabel: "优化方向",
@@ -265,6 +266,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       duration: "took",
       truncated: "Output hit the token cap and was truncated. Raise “Max output tokens” in Better DSH settings → Prompt optimizer.",
       notWellFormed: "The model did not fully follow the output format; the content above may contain extra text — review before replacing.",
+      protectedLost: "The model did not keep every reference or code block; they were restored automatically — review before replacing.",
       errorCommandOnly: "A slash command without a body was found: type what you want optimized after the command.",
       errorTimeout: "Request timed out ({seconds}s without a reply from the Host). Raise “Timeout” in Better DSH settings → Prompt optimizer.",
       directionLabel: "Direction",
@@ -282,23 +284,108 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
     const draft = typeof input?.draft === "string" ? input.draft : "";
     const trimmed = draft.trim();
     if (!trimmed) {
-      return { draft, empty: true, commandOnly: false, body: "", prefix: void 0, bodyOffset: draft.length };
+      return { draft, empty: true, commandOnly: false, body: "", prefix: void 0, commandToken: void 0, bodyOffset: draft.length };
     }
-    const match = /^(\/[A-Za-z][\w-]*)(?:\s+([\s\S]+))?$/.exec(trimmed);
-    if (!match) {
-      return { draft, empty: false, commandOnly: false, body: trimmed, prefix: void 0, bodyOffset: draft.indexOf(trimmed) };
+    const claimToken = typeof input?.claim?.token === "string" ? input.claim.token : void 0;
+    let prefix;
+    let commandToken;
+    let rest;
+    if (claimToken && trimmed.startsWith(claimToken.trimEnd())) {
+      commandToken = claimToken;
+      prefix = claimToken.trimEnd();
+      rest = trimmed.slice(prefix.length).trim();
+    } else {
+      const match = /^(\/[A-Za-z][\w-]*)(?:\s+([\s\S]+))?$/.exec(trimmed);
+      if (match) {
+        prefix = match[1];
+        rest = (match[2] ?? "").trim();
+      } else {
+        rest = trimmed;
+      }
     }
-    const prefix = match[1];
-    const rest = (match[2] ?? "").trim();
-    if (!rest) {
-      return { draft, empty: false, commandOnly: true, body: "", prefix, bodyOffset: draft.length };
+    if (prefix !== void 0 && rest === "") {
+      return { draft, empty: false, commandOnly: true, body: "", prefix, commandToken, bodyOffset: draft.length };
     }
-    const start = draft.indexOf(rest, prefix.length);
-    return { draft, empty: false, commandOnly: false, body: rest, prefix, bodyOffset: start < 0 ? 0 : start };
+    const start = draft.indexOf(rest, prefix ? prefix.length : 0);
+    return { draft, empty: false, commandOnly: false, body: rest, prefix, commandToken, bodyOffset: start < 0 ? 0 : start };
+  }
+  function captureReferences(input, bodyOffset, bodyLength) {
+    const list = [];
+    for (const occurrence of input?.occurrences ?? []) {
+      if (!occurrence || !Number.isInteger(occurrence.offset) || !Number.isInteger(occurrence.length)) continue;
+      const start = occurrence.offset - bodyOffset;
+      const end = start + occurrence.length;
+      if (start < 0 || end > bodyLength) continue;
+      list.push({
+        source: String(occurrence.source ?? ""),
+        ref: String(occurrence.ref ?? ""),
+        label: String(occurrence.label ?? ""),
+        ...occurrence.appearance !== void 0 ? { appearance: String(occurrence.appearance) } : {},
+        clipboardText: String(occurrence.clipboardText ?? ""),
+        ...occurrence.invalid === true ? { invalid: true } : {},
+        offset: start,
+        length: occurrence.length
+      });
+    }
+    return list.sort((a, b) => a.offset - b.offset);
+  }
+  function draftSnapshot(input) {
+    const text = typeof input?.draft === "string" ? input.draft : "";
+    const references = [];
+    for (const occurrence of input?.occurrences ?? []) {
+      if (!occurrence || !Number.isInteger(occurrence.offset) || !Number.isInteger(occurrence.length)) continue;
+      references.push({
+        source: String(occurrence.source ?? ""),
+        ref: String(occurrence.ref ?? ""),
+        label: String(occurrence.label ?? ""),
+        ...occurrence.appearance !== void 0 ? { appearance: String(occurrence.appearance) } : {},
+        clipboardText: String(occurrence.clipboardText ?? ""),
+        ...occurrence.invalid === true ? { invalid: true } : {},
+        offset: occurrence.offset,
+        length: occurrence.length
+      });
+    }
+    references.sort((a, b) => a.offset - b.offset);
+    const command = typeof input?.claim?.token === "string" && input.claim.token ? { token: input.claim.token } : void 0;
+    return { text, references, ...command ? { command } : {} };
+  }
+  function snapshotInput(input) {
+    const snapshot = draftSnapshot(input);
+    return {
+      draft: snapshot.text,
+      claim: snapshot.command,
+      occurrences: snapshot.references.map((reference) => ({ ...reference, occurrenceId: 0 }))
+    };
   }
   function shouldAutoClose(input) {
     if (!input.open || input.status === "loading") return false;
     return input.phase === "sending" || input.phase === "submitting" || !input.draft.trim() || !input.prevRunning && input.running || input.queued > input.prevQueued;
+  }
+  function buildReplacePayload(last, result, currentInput) {
+    const optimized = typeof result?.optimized === "string" ? result.optimized : "";
+    const fresh = draftSnapshot(currentInput);
+    if (!last) return { payload: optimized, text: optimized, backup: fresh };
+    if (fresh.text !== last.draft) {
+      const parsed = parseDraft(currentInput);
+      if (parsed.prefix) {
+        const text2 = `${parsed.prefix} ${optimized}`;
+        return {
+          payload: parsed.commandToken ? { text: text2, references: [], command: { token: parsed.commandToken } } : text2,
+          text: text2,
+          backup: fresh
+        };
+      }
+      return { payload: optimized, text: optimized, backup: fresh };
+    }
+    const text = last.prefix ? `${last.prefix} ${optimized}` : optimized;
+    const shift = last.prefix ? last.prefix.length + 1 : 0;
+    const references = (Array.isArray(result?.references) ? result.references : []).filter((reference) => reference && Number.isInteger(reference.offset) && Number.isInteger(reference.length) && reference.length > 0).map((reference) => ({ ...reference, offset: reference.offset + shift }));
+    const needsSnapshot = references.length > 0 || Boolean(last.commandToken);
+    return {
+      payload: needsSnapshot ? { text, references, ...last.commandToken ? { command: { token: last.commandToken } } : {} } : text,
+      text,
+      backup: last.backup ?? fresh
+    };
   }
   function createOptimizerController(ctx, settings, t) {
     let state = INITIAL;
@@ -323,6 +410,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       const direction = DIRECTIONS.includes(override.direction) ? override.direction : DIRECTIONS.includes(values.direction) ? values.direction : "default";
       const parsed = parseDraft(input);
       if (parsed.empty || state.status === "loading") return;
+      const snapshot = snapshotInput(input);
       if (parsed.commandOnly) {
         set({
           open: true,
@@ -330,7 +418,16 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
           error: t("errorCommandOnly"),
           live: null,
           result: null,
-          last: { draft: parsed.draft, prefix: parsed.prefix, sessionId, body: "", direction },
+          last: {
+            input: snapshot,
+            draft: parsed.draft,
+            prefix: parsed.prefix,
+            commandToken: parsed.commandToken,
+            sessionId,
+            body: "",
+            direction,
+            backup: draftSnapshot(input)
+          },
           applied: null,
           direction
         });
@@ -355,13 +452,23 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         set({ status: "error", live: null, error: t("errorTimeout", { seconds }) });
       };
       const startedAt = Date.now();
+      const references = captureReferences(input, parsed.bodyOffset, parsed.body.length);
       set({
         open: true,
         status: "loading",
         error: null,
         result: null,
         live: { analysis: "", optimized: "" },
-        last: { draft: parsed.draft, prefix: parsed.prefix, body: parsed.body, sessionId, direction },
+        last: {
+          input: snapshot,
+          draft: parsed.draft,
+          prefix: parsed.prefix,
+          commandToken: parsed.commandToken,
+          body: parsed.body,
+          sessionId,
+          direction,
+          backup: draftSnapshot(input)
+        },
         applied: null,
         direction
       });
@@ -386,7 +493,8 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
             sessionId,
             provider: selection?.provider,
             model: selection?.model,
-            direction
+            direction,
+            references
           }),
           signal: controller.signal
         });
@@ -454,7 +562,9 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
                   provider: String(event.provider ?? ""),
                   model: String(event.model ?? ""),
                   fallbackUsed: event.fallbackUsed === true,
-                  durationMs: Date.now() - startedAt
+                  durationMs: Date.now() - startedAt,
+                  references: Array.isArray(event.references) ? event.references : [],
+                  protectedLost: event.protectedLost === true
                 }
               });
             } else if (event.type === "error") {
@@ -490,7 +600,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       getSnapshot: () => state,
       optimize,
       retry() {
-        if (state.last) void optimize({ draft: state.last.draft }, state.last.sessionId, { direction: state.direction });
+        if (state.last) void optimize(state.last.input, state.last.sessionId, { direction: state.direction });
       },
       changeDirection(direction) {
         if (!DIRECTIONS.includes(direction) || state.status === "loading" || direction === state.direction) return;
@@ -498,7 +608,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
           set({ direction });
           return;
         }
-        void optimize({ draft: state.last.draft }, state.last.sessionId, { direction });
+        void optimize(state.last.input, state.last.sessionId, { direction });
       },
       markApplied(applied) {
         set({ applied });
@@ -928,9 +1038,9 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       };
       const onReplace = () => {
         if (!result) return;
-        const nextDraft = state.last?.prefix ? `${state.last.prefix} ${result.optimized}` : result.optimized;
-        controller.markApplied({ backup: input.draft ?? "", text: nextDraft });
-        inputActions?.setDraft(nextDraft);
+        const replacement = buildReplacePayload(state.last, result, input);
+        controller.markApplied({ backup: replacement.backup, text: replacement.text });
+        inputActions?.setDraft(replacement.payload);
       };
       const onUndo = () => {
         if (!applied) return;
@@ -1003,6 +1113,12 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
             { className: "spo-warn", style: { marginTop: 0, marginBottom: 8 } },
             h3("span", { "aria-hidden": true }, "⚠"),
             h3("span", null, t("notWellFormed"))
+          ),
+          result.protectedLost && h3(
+            "div",
+            { className: "spo-warn", style: { marginTop: 0, marginBottom: 8 } },
+            h3("span", { "aria-hidden": true }, "⚠"),
+            h3("span", null, t("protectedLost"))
           ),
           h3(
             "div",

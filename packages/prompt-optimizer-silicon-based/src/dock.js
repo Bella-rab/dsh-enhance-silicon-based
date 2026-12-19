@@ -1,6 +1,6 @@
 import React from 'react'
 import { SparkleIcon } from './icons.js'
-import { shouldAutoClose } from './controller.js'
+import { buildReplacePayload, shouldAutoClose } from './controller.js'
 import { DIRECTION_KEYS } from './locale.js'
 import css from './prompt.css'
 
@@ -121,9 +121,9 @@ export function createDock(controller, directions) {
     }
     const onReplace = () => {
       if (!result) return
-      const nextDraft = state.last?.prefix ? `${state.last.prefix} ${result.optimized}` : result.optimized
-      controller.markApplied({ backup: input.draft ?? '', text: nextDraft })
-      inputActions?.setDraft(nextDraft)
+      const replacement = buildReplacePayload(state.last, result, input)
+      controller.markApplied({ backup: replacement.backup, text: replacement.text })
+      inputActions?.setDraft(replacement.payload)
     }
     const onUndo = () => {
       if (!applied) return
@@ -177,6 +177,8 @@ export function createDock(controller, directions) {
       state.status === 'done' && result && h(React.Fragment, null,
         !result.wellFormed && h('div', { className: 'spo-warn', style: { marginTop: 0, marginBottom: 8 } },
           h('span', { 'aria-hidden': true }, '⚠'), h('span', null, t('notWellFormed'))),
+        result.protectedLost && h('div', { className: 'spo-warn', style: { marginTop: 0, marginBottom: 8 } },
+          h('span', { 'aria-hidden': true }, '⚠'), h('span', null, t('protectedLost'))),
         h('div', { className: 'spo-body' },
           result.analysis && h(React.Fragment, null,
             h('button', {

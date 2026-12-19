@@ -8,25 +8,89 @@ const INITIAL = { open: false, status: 'idle', error: null, result: null, live: 
 
 /**
  * Split one draft into its optional leading slash command and the body to optimize.
- * A typed `/word ...` prefix is split by pattern so the command word is never rewritten.
+ * A claimed command chip carries its own token; otherwise a typed `/word ...` prefix is split by pattern.
  */
 export function parseDraft(input) {
   const draft = typeof input?.draft === 'string' ? input.draft : ''
   const trimmed = draft.trim()
   if (!trimmed) {
-    return { draft, empty: true, commandOnly: false, body: '', prefix: undefined, bodyOffset: draft.length }
+    return { draft, empty: true, commandOnly: false, body: '', prefix: undefined, commandToken: undefined, bodyOffset: draft.length }
   }
-  const match = /^(\/[A-Za-z][\w-]*)(?:\s+([\s\S]+))?$/.exec(trimmed)
-  if (!match) {
-    return { draft, empty: false, commandOnly: false, body: trimmed, prefix: undefined, bodyOffset: draft.indexOf(trimmed) }
+  const claimToken = typeof input?.claim?.token === 'string' ? input.claim.token : undefined
+  let prefix
+  let commandToken
+  let rest
+  if (claimToken && trimmed.startsWith(claimToken.trimEnd())) {
+    commandToken = claimToken
+    prefix = claimToken.trimEnd()
+    rest = trimmed.slice(prefix.length).trim()
+  } else {
+    const match = /^(\/[A-Za-z][\w-]*)(?:\s+([\s\S]+))?$/.exec(trimmed)
+    if (match) {
+      prefix = match[1]
+      rest = (match[2] ?? '').trim()
+    } else {
+      rest = trimmed
+    }
   }
-  const prefix = match[1]
-  const rest = (match[2] ?? '').trim()
-  if (!rest) {
-    return { draft, empty: false, commandOnly: true, body: '', prefix, bodyOffset: draft.length }
+  if (prefix !== undefined && rest === '') {
+    return { draft, empty: false, commandOnly: true, body: '', prefix, commandToken, bodyOffset: draft.length }
   }
-  const start = draft.indexOf(rest, prefix.length)
-  return { draft, empty: false, commandOnly: false, body: rest, prefix, bodyOffset: start < 0 ? 0 : start }
+  const start = draft.indexOf(rest, prefix ? prefix.length : 0)
+  return { draft, empty: false, commandOnly: false, body: rest, prefix, commandToken, bodyOffset: start < 0 ? 0 : start }
+}
+
+/** Reference chips inside the optimized body, re-based to body-relative offsets. */
+export function captureReferences(input, bodyOffset, bodyLength) {
+  const list = []
+  for (const occurrence of input?.occurrences ?? []) {
+    if (!occurrence || !Number.isInteger(occurrence.offset) || !Number.isInteger(occurrence.length)) continue
+    const start = occurrence.offset - bodyOffset
+    const end = start + occurrence.length
+    if (start < 0 || end > bodyLength) continue
+    list.push({
+      source: String(occurrence.source ?? ''),
+      ref: String(occurrence.ref ?? ''),
+      label: String(occurrence.label ?? ''),
+      ...(occurrence.appearance !== undefined ? { appearance: String(occurrence.appearance) } : {}),
+      clipboardText: String(occurrence.clipboardText ?? ''),
+      ...(occurrence.invalid === true ? { invalid: true } : {}),
+      offset: start,
+      length: occurrence.length,
+    })
+  }
+  return list.sort((a, b) => a.offset - b.offset)
+}
+
+/** Editor-independent snapshot of one input state, accepted by InputActions.setDraft to keep chips and the command chip. */
+export function draftSnapshot(input) {
+  const text = typeof input?.draft === 'string' ? input.draft : ''
+  const references = []
+  for (const occurrence of input?.occurrences ?? []) {
+    if (!occurrence || !Number.isInteger(occurrence.offset) || !Number.isInteger(occurrence.length)) continue
+    references.push({
+      source: String(occurrence.source ?? ''),
+      ref: String(occurrence.ref ?? ''),
+      label: String(occurrence.label ?? ''),
+      ...(occurrence.appearance !== undefined ? { appearance: String(occurrence.appearance) } : {}),
+      clipboardText: String(occurrence.clipboardText ?? ''),
+      ...(occurrence.invalid === true ? { invalid: true } : {}),
+      offset: occurrence.offset,
+      length: occurrence.length,
+    })
+  }
+  references.sort((a, b) => a.offset - b.offset)
+  const command = typeof input?.claim?.token === 'string' && input.claim.token ? { token: input.claim.token } : undefined
+  return { text, references, ...(command ? { command } : {}) }
+}
+
+function snapshotInput(input) {
+  const snapshot = draftSnapshot(input)
+  return {
+    draft: snapshot.text,
+    claim: snapshot.command,
+    occurrences: snapshot.references.map(reference => ({ ...reference, occurrenceId: 0 })),
+  }
 }
 
 /**
@@ -43,6 +107,43 @@ export function shouldAutoClose(input) {
     (!input.prevRunning && input.running) ||
     input.queued > input.prevQueued
   )
+}
+
+/**
+ * Build the replacement for the composer draft.
+ * When the draft still equals the optimized one, the payload is a DraftSnapshot (text + reference chips + command chip)
+ * accepted by the runtime's setDraft, so @ references and the command chip survive the replacement.
+ * If the user edited the draft meanwhile, fall back to plain text (keeping a currently claimed command).
+ */
+export function buildReplacePayload(last, result, currentInput) {
+  const optimized = typeof result?.optimized === 'string' ? result.optimized : ''
+  const fresh = draftSnapshot(currentInput)
+  if (!last) return { payload: optimized, text: optimized, backup: fresh }
+  if (fresh.text !== last.draft) {
+    const parsed = parseDraft(currentInput)
+    if (parsed.prefix) {
+      const text = `${parsed.prefix} ${optimized}`
+      return {
+        payload: parsed.commandToken ? { text, references: [], command: { token: parsed.commandToken } } : text,
+        text,
+        backup: fresh,
+      }
+    }
+    return { payload: optimized, text: optimized, backup: fresh }
+  }
+  const text = last.prefix ? `${last.prefix} ${optimized}` : optimized
+  const shift = last.prefix ? last.prefix.length + 1 : 0
+  const references = (Array.isArray(result?.references) ? result.references : [])
+    .filter(reference => reference && Number.isInteger(reference.offset) && Number.isInteger(reference.length) && reference.length > 0)
+    .map(reference => ({ ...reference, offset: reference.offset + shift }))
+  const needsSnapshot = references.length > 0 || Boolean(last.commandToken)
+  return {
+    payload: needsSnapshot
+      ? { text, references, ...(last.commandToken ? { command: { token: last.commandToken } } : {}) }
+      : text,
+    text,
+    backup: last.backup ?? fresh,
+  }
 }
 
 export function createOptimizerController(ctx, settings, t) {
@@ -73,10 +174,14 @@ export function createOptimizerController(ctx, settings, t) {
       : DIRECTIONS.includes(values.direction) ? values.direction : 'default'
     const parsed = parseDraft(input)
     if (parsed.empty || state.status === 'loading') return
+    const snapshot = snapshotInput(input)
     if (parsed.commandOnly) {
       set({
         open: true, status: 'error', error: t('errorCommandOnly'), live: null, result: null,
-        last: { draft: parsed.draft, prefix: parsed.prefix, sessionId, body: '', direction },
+        last: {
+          input: snapshot, draft: parsed.draft, prefix: parsed.prefix, commandToken: parsed.commandToken,
+          sessionId, body: '', direction, backup: draftSnapshot(input),
+        },
         applied: null, direction,
       })
       return
@@ -100,9 +205,13 @@ export function createOptimizerController(ctx, settings, t) {
       set({ status: 'error', live: null, error: t('errorTimeout', { seconds }) })
     }
     const startedAt = Date.now()
+    const references = captureReferences(input, parsed.bodyOffset, parsed.body.length)
     set({
       open: true, status: 'loading', error: null, result: null, live: { analysis: '', optimized: '' },
-      last: { draft: parsed.draft, prefix: parsed.prefix, body: parsed.body, sessionId, direction },
+      last: {
+        input: snapshot, draft: parsed.draft, prefix: parsed.prefix, commandToken: parsed.commandToken,
+        body: parsed.body, sessionId, direction, backup: draftSnapshot(input),
+      },
       applied: null, direction,
     })
     try {
@@ -127,6 +236,7 @@ export function createOptimizerController(ctx, settings, t) {
           provider: selection?.provider,
           model: selection?.model,
           direction,
+          references,
         }),
         signal: controller.signal,
       })
@@ -196,6 +306,8 @@ export function createOptimizerController(ctx, settings, t) {
                 model: String(event.model ?? ''),
                 fallbackUsed: event.fallbackUsed === true,
                 durationMs: Date.now() - startedAt,
+                references: Array.isArray(event.references) ? event.references : [],
+                protectedLost: event.protectedLost === true,
               },
             })
           } else if (event.type === 'error') {
@@ -232,7 +344,7 @@ export function createOptimizerController(ctx, settings, t) {
     getSnapshot: () => state,
     optimize,
     retry() {
-      if (state.last) void optimize({ draft: state.last.draft }, state.last.sessionId, { direction: state.direction })
+      if (state.last) void optimize(state.last.input, state.last.sessionId, { direction: state.direction })
     },
     changeDirection(direction) {
       if (!DIRECTIONS.includes(direction) || state.status === 'loading' || direction === state.direction) return
@@ -240,7 +352,7 @@ export function createOptimizerController(ctx, settings, t) {
         set({ direction })
         return
       }
-      void optimize({ draft: state.last.draft }, state.last.sessionId, { direction })
+      void optimize(state.last.input, state.last.sessionId, { direction })
     },
     markApplied(applied) {
       set({ applied })

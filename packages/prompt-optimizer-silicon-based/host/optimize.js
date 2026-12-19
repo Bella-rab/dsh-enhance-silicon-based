@@ -1,5 +1,6 @@
 import {
   DIRECTIONS, buildSystemPrompt, buildUserPayload, createThinkFilter, estimateTokens, parseOptimizerOutput,
+  protectDraft, restoreProtected,
 } from './prompt.js'
 
 const NS = 'prompt-optimizer-silicon-based'
@@ -125,7 +126,8 @@ export function createRoutes(ctx, settings) {
       if (!route) return json(409, { ok: false, error: NO_ROUTE_MESSAGE })
 
       const sessionId = asOptionalString(body.sessionId) ?? ONESHOT_SESSION_ID
-      const payloadText = buildUserPayload(text, language)
+      const protectedDraft = protectDraft(text, body.references)
+      const payloadText = buildUserPayload(protectedDraft.text, language)
       const system = buildSystemPrompt(language, mode, direction)
       const maxTokens = cfg.autoMaxTokens === false
         ? cfg.maxTokens
@@ -186,14 +188,17 @@ export function createRoutes(ctx, settings) {
             }
             if (raw) {
               const parsed = parseOptimizerOutput(raw.text, mode)
+              const restored = parsed.optimized ? restoreProtected(parsed.optimized, protectedDraft.items) : { text: '', references: [], corrected: false }
               send({
                 type: 'done',
                 analysis: parsed.analysis,
-                optimized: parsed.optimized,
+                optimized: restored.text,
                 wellFormed: parsed.wellFormed,
                 truncated: raw.truncated,
                 provider: route.provider,
                 model: route.model,
+                references: restored.references,
+                protectedLost: restored.corrected,
               })
             } else if (timedOut) {
               send({

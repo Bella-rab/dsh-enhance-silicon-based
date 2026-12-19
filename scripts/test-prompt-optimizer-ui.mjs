@@ -101,7 +101,7 @@ async function until(condition, timeoutMs = 2000) {
   }
 }
 
-function fixture(t, { draft = '帮我写个请假条' } = {}) {
+function fixture(t, { draft = '帮我写个请假条', claim, occurrences = [] } = {}) {
   const { react, mount } = createTestReact()
   const translate = (key, params) => {
     const template = dictionaries.zh[key] ?? key
@@ -115,13 +115,18 @@ function fixture(t, { draft = '帮我写个请假条' } = {}) {
     set: async () => true,
   }
   const registrations = { slots: {}, panel: undefined, command: undefined, locales: {} }
-  let inputState = { draft, occurrences: [], phase: 'plain', attachmentIds: [], queue: [], draftRev: 1 }
+  let inputState = { draft, occurrences, claim, phase: 'plain', attachmentIds: [], queue: [], draftRev: 1 }
   const drafts = []
   const inputActions = {
     setDraft(payload) {
       drafts.push(payload)
       const value = typeof payload === 'string' ? payload : payload.text
-      inputState = { ...inputState, draft: value }
+      inputState = {
+        ...inputState,
+        draft: value,
+        occurrences: Array.isArray(payload?.references) ? payload.references.map((reference, index) => ({ ...reference, occurrenceId: index })) : [],
+        claim: payload?.command,
+      }
     },
   }
   const requests = []
@@ -224,7 +229,8 @@ test('客户端注册两个输入框槽位、设置面板、双语字典与可�
   await until(() => f.requests.length === 1)
   assert.equal(f.requests[0].body.text, '帮我写个请假条')
   assert.equal(f.requests[0].body.direction, 'default')
-  assert.deepEqual(Object.keys(f.requests[0].body).sort(), ['direction', 'model', 'provider', 'sessionId', 'text'])
+  assert.deepEqual(f.requests[0].body.references, [])
+  assert.deepEqual(Object.keys(f.requests[0].body).sort(), ['direction', 'model', 'provider', 'references', 'sessionId', 'text'])
   await f.send(0, doneEvent())
   f.end(0)
 })
@@ -264,7 +270,7 @@ test('按钮触发优化，结果面板流式预览，替换与撤回走文本�
   assert.ok(findButton(applied, dictionaries.zh.undo))
   assert.equal(findButton(applied, dictionaries.zh.replace), undefined)
   findButton(applied, dictionaries.zh.undo).props.onClick()
-  assert.deepEqual(f.drafts, ['请帮我撰写一张请假条', '帮我写个请假条'])
+  assert.deepEqual(dict(f.drafts), ['请帮我撰写一张请假条', { text: '帮我写个请假条', references: [] }])
   assert.equal(f.input().draft, '帮我写个请假条')
   const undone = f.dock()
   assert.match(text(undone), /已撤回/)
@@ -329,4 +335,47 @@ test('取消、失败重试、Esc 关闭与清空自动收起都走同一面板'
   g.input().draft = ''
   g.dock()
   assert.deepEqual(g.dock(), [])
+})
+test('替换保留 @ 引用与 / 命令芯片，模型遗漏占位符时给出校正提示', async t => {
+  const draft = '/goal 看 @a.js 并优化'
+  const at = draft.indexOf('@a.js')
+  const occurrence = { occurrenceId: 1, source: 'file', ref: 'a.js', label: 'a.js', clipboardText: '@a.js', offset: at, length: 5 }
+  const f = fixture(t, { draft, claim: { token: '/goal ' }, occurrences: [occurrence] })
+  findButton(f.button(), dictionaries.zh.buttonOptimize).props.onClick()
+  await until(() => f.requests.length === 1)
+  assert.equal(f.requests[0].body.text, '看 @a.js 并优化')
+  assert.deepEqual(f.requests[0].body.references, [{ source: 'file', ref: 'a.js', label: 'a.js', clipboardText: '@a.js', offset: at - 6, length: 5 }])
+
+  const resultReference = { source: 'file', ref: 'a.js', label: 'a.js', clipboardText: '@a.js', offset: 3, length: 5 }
+  await f.send(0, doneEvent({ optimized: '请修改 @a.js 并优化', references: [resultReference], protectedLost: false }))
+  f.end(0)
+  await until(() => findButton(f.dock(), dictionaries.zh.replace))
+  assert.doesNotMatch(text(f.dock()), /自动校正还原/)
+
+  findButton(f.dock(), dictionaries.zh.replace).props.onClick()
+  assert.equal(f.drafts.length, 1)
+  assert.deepEqual(dict(f.drafts[0]), {
+    text: '/goal 请修改 @a.js 并优化',
+    references: [{ ...resultReference, offset: 3 + 6 }],
+    command: { token: '/goal ' },
+  })
+  assert.equal(f.input().draft, '/goal 请修改 @a.js 并优化')
+  assert.deepEqual(dict(f.input().claim), { token: '/goal ' })
+
+  findButton(f.dock(), dictionaries.zh.undo).props.onClick()
+  assert.equal(f.drafts.length, 2)
+  assert.deepEqual(dict(f.drafts[1]), {
+    text: draft,
+    references: [{ source: 'file', ref: 'a.js', label: 'a.js', clipboardText: '@a.js', offset: at, length: 5 }],
+    command: { token: '/goal ' },
+  })
+  assert.equal(f.input().draft, draft)
+
+  const g = fixture(t, { draft: '带代码的草稿' })
+  findButton(g.button(), dictionaries.zh.buttonOptimize).props.onClick()
+  await until(() => g.requests.length === 1)
+  await g.send(0, doneEvent({ protectedLost: true }))
+  g.end(0)
+  await until(() => findButton(g.dock(), dictionaries.zh.replace))
+  assert.match(text(g.dock()), /自动校正还原/)
 })

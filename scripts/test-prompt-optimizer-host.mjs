@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { Config, readSettings, registerHostSettings } from '../packages/prompt-optimizer-silicon-based/host/settings.js'
 import {
   buildSystemPrompt, buildUserPayload, createThinkFilter, estimateTokens, parseOptimizerOutput,
+  protectDraft, restoreProtected,
 } from '../packages/prompt-optimizer-silicon-based/host/prompt.js'
 import { createRoutes } from '../packages/prompt-optimizer-silicon-based/host/optimize.js'
 import * as plugin from '../packages/prompt-optimizer-silicon-based/index.js'
@@ -126,6 +127,7 @@ test('系统提示词区分快慢模式与语言，用户载荷只含草稿', ()
   assert.match(full, /Analysis dimensions/)
   assert.match(full, /structured template/)
   assert.match(full, /Fidelity & clarification rules/)
+  assert.match(full, /Placeholder fidelity/)
   assert.match(full, /leave note/)
   for (const [direction, marker] of [['concise', '更精简'], ['detailed', '更详细'], ['structured', '结构化']]) {
     assert.match(buildSystemPrompt('zh', 'fast', direction), new RegExp(marker))
@@ -162,7 +164,7 @@ test('优化路由流式返回结果，请求体、系统提示词与载荷按�
   assert.equal(list[1].truncated, false)
   assert.equal(list[1].provider, 'p2')
   assert.equal(list[1].model, 'm2')
-  assert.deepEqual(Object.keys(list[1]).sort(), ['analysis', 'model', 'optimized', 'provider', 'truncated', 'type', 'wellFormed'])
+  assert.deepEqual(Object.keys(list[1]).sort(), ['analysis', 'model', 'optimized', 'protectedLost', 'provider', 'references', 'truncated', 'type', 'wellFormed'])
 
   const options = calls[0]
   assert.equal(options.provider, 'p2')
@@ -301,4 +303,72 @@ test('超时中止模型调用并返回超时错误事件；客户端断开时�
   controller.abort()
   assert.equal(await response.text(), '')
   assert.equal(disconnected.calls[0].signal.aborted, true)
+})
+test('保护引用与代码块为占位符，还原后更新引用偏移，缺失或重复时校正并标记', () => {
+  const draft = '先看 @fileA 再改\n```js\nconst a = 1\n```\n然后处理 @fileB'
+  const first = draft.indexOf('@fileA')
+  const second = draft.indexOf('@fileB')
+  const references = [
+    { source: 'file', ref: 'a', label: 'fileA', clipboardText: '@fileA', offset: first, length: 6 },
+    { source: 'file', ref: 'b', label: 'fileB', clipboardText: '@fileB', offset: second, length: 6 },
+  ]
+  const protectedDraft = protectDraft(draft, references)
+  assert.equal(protectedDraft.items.length, 3)
+  assert.equal(protectedDraft.text, '先看 [[PO1]] 再改\n[[PO2]]\n然后处理 [[PO3]]')
+  assert.deepEqual(protectedDraft.items.map(item => item.kind), ['ref', 'code', 'ref'])
+
+  const moved = restoreProtected('优化结果:[[PO3]] 先处理,再看 [[PO1]] 与代码:\n[[PO2]]', protectedDraft.items)
+  assert.equal(moved.corrected, false)
+  assert.equal(moved.text, '优化结果:@fileB 先处理,再看 @fileA 与代码:\n```js\nconst a = 1\n```')
+  assert.deepEqual(moved.references.map(reference => [reference.ref, reference.offset, reference.length]), [
+    ['b', '优化结果:'.length, 6],
+    ['a', '优化结果:@fileB 先处理,再看 '.length, 6],
+  ])
+
+  const missing = restoreProtected('只剩 [[PO1]]', protectedDraft.items)
+  assert.equal(missing.corrected, true)
+  assert.match(missing.text, /只剩 @fileA\n```js\nconst a = 1\n```\n@fileB$/)
+  assert.deepEqual(missing.references.map(reference => reference.ref), ['a', 'b'])
+  assert.equal(missing.references[1].offset, missing.text.length - 6)
+
+  const duplicated = restoreProtected('[[PO1]] [[PO1]] [[PO9]]', protectedDraft.items)
+  assert.equal(duplicated.corrected, true)
+  assert.equal((duplicated.text.match(/@fileA/g) ?? []).length, 1)
+  assert.equal((duplicated.text.match(/@fileB/g) ?? []).length, 1)
+  assert.doesNotMatch(duplicated.text, /\[\[PO/)
+  assert.equal(restoreProtected('no placeholders', []).corrected, false)
+  // References outside the text bounds are ignored, not trusted.
+  assert.equal(protectDraft('short', [{ offset: 2, length: 99 }]).items.length, 0)
+})
+
+test('未闭合围栏与多段代码块保持原样，引用优先于重叠的代码块', () => {
+  const draft = 'a\n```\nopen only'
+  const closed = protectDraft(draft, [])
+  assert.equal(closed.items.length, 1)
+  assert.equal(closed.items[0].text, '```\nopen only')
+  const nested = protectDraft('code:\n```js\nlet x = 1\n```\nend', [])
+  assert.equal(restoreProtected(nested.text, nested.items).text, 'code:\n```js\nlet x = 1\n```\nend')
+  const overlap = '```\n@file\n```'
+  const withRef = protectDraft(overlap, [{ source: 'file', ref: 'f', label: 'f', clipboardText: '@file', offset: 4, length: 5 }])
+  assert.deepEqual(withRef.items.map(item => item.kind), ['ref'])
+})
+
+test('引用与代码块端到端：模型看到占位符，结果还原原文并回传新引用偏移', async () => {
+  const text = '帮我改 @src/app.js\n```js\nconst a = 1\n```'
+  const ref = { source: 'file', ref: 'src/app.js', label: 'app.js', clipboardText: '@src/app.js', offset: text.indexOf('@src/app.js'), length: '@src/app.js'.length }
+  const okCtx = createCtx({
+    chunks: answer('<<<OPTIMIZED>>>\n请修改 [[PO1]] 中的逻辑:\n[[PO2]]\n<<<END>>>'),
+  })
+  const okRoutes = createRoutes(okCtx.ctx, () => ({ ...defaults }))
+  const done = (await events(await post(okRoutes.optimize, { text, provider: 'p1', model: 'm1', references: [ref] }))).find(event => event.type === 'done')
+  assert.match(okCtx.calls[0].messages[0].content[0].text, /\[\[PO1\]\][\s\S]*\[\[PO2\]\]/)
+  assert.equal(done.optimized, '请修改 @src/app.js 中的逻辑:\n```js\nconst a = 1\n```')
+  assert.equal(done.protectedLost, false)
+  assert.deepEqual(done.references, [{ ...ref, offset: '请修改 '.length }])
+
+  const lossCtx = createCtx({ chunks: answer('<<<OPTIMIZED>>>\n只保留了 [[PO1]]\n<<<END>>>') })
+  const lossRoutes = createRoutes(lossCtx.ctx, () => ({ ...defaults }))
+  const lossDone = (await events(await post(lossRoutes.optimize, { text, provider: 'p1', model: 'm1', references: [ref] }))).find(event => event.type === 'done')
+  assert.equal(lossDone.protectedLost, true)
+  assert.equal(lossDone.optimized, '只保留了 @src/app.js\n```js\nconst a = 1\n```')
 })
