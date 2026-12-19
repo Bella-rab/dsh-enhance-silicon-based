@@ -17,6 +17,10 @@ const check = (name, condition, detail) => {
 
 const cases = [
   {
+    dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
+    slots: ['conversation.input.activity'], menus: 0,
+  },
+  {
     dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
     slots: ['conversation.chat.user-actions', 'conversation.chat.assistant-actions', 'shell.overlay'],
     menus: 0,
@@ -28,8 +32,8 @@ const cases = [
     menus: 0,
   },
   {
-    dir: 'config-silicon-based',
-    name: 'config-silicon-based',
+    dir: 'settings-silicon-based',
+    name: 'settings-silicon-based',
     slots: ['settings.section', 'settings.section.icon'],
     menus: 0,
   },
@@ -89,7 +93,10 @@ for (const expected of cases) {
     effect(fn) { return fn() },
     inject() {}, // No optional services in the standalone case.
     provide(key, service) {
-      check('配置页提供插件注册服务', key === 'siliconSettings' && typeof service.register === 'function')
+      check('配置页提供插件注册服务',
+        key === 'siliconSettings'
+        && typeof service.registerTab === 'function'
+        && typeof service.registerGeneralSection === 'function')
     },
     configForms: { get(id) { check('配置页面使用自身的设置', id === expected.name); return {} } },
     slots: {

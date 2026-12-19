@@ -1,0 +1,81 @@
+// Only text crosses the boundary into React children, including after a
+// locale change. Never forward contributor props or elements to the DOM.
+export function text(source, fallback = '', context) {
+  const value = typeof source === 'function' ? source(context) : source
+  return typeof value === 'string' ? value : fallback
+}
+
+function rejectExtra(extra) {
+  const keys = Object.keys(extra)
+  if (keys.length) throw new Error(`Unsupported settings options: ${keys.join(', ')}. Use rows or switches.`)
+}
+
+// An empty list is a valid loading or "no choices yet" state; the page renders a disabled menu until options arrive.
+function normalizeOptions(field, options) {
+  if (!Array.isArray(options)) throw new TypeError(`Invalid options: ${field}`)
+  const ids = new Set()
+  return Array.from(options, ({ id, label, ...extra }) => {
+    rejectExtra(extra)
+    if (typeof id !== 'string' || !id || ids.has(id)) throw new Error(`Invalid or duplicate option: ${field}`)
+    ids.add(id)
+    return { id, label }
+  })
+}
+
+function fields(rows, local) {
+  if (!Array.isArray(rows)) throw new TypeError('Expected settings rows')
+  const seen = new Set()
+  return Array.from(rows, ({ field, label, hint, options, onChange, control, ...extra }) => {
+    rejectExtra(extra)
+    if (typeof field !== 'string' || !field.trim() || seen.has(field)) throw new Error('Invalid or duplicate settings field')
+    seen.add(field)
+    if (control !== undefined && (!local || control !== 'model')) throw new TypeError(`Invalid control: ${field}`)
+    if (!local) return { field, label, hint }
+    if (typeof onChange !== 'function') throw new TypeError(`Missing settings writer: ${field}`)
+    if (control === 'model' && options !== undefined) throw new TypeError(`Invalid options: ${field}`)
+    if (options !== undefined && typeof options !== 'function' && !Array.isArray(options)) {
+      throw new TypeError(`Invalid options: ${field}`)
+    }
+    // A function supplies menu options at render time, for values a plugin loads later (such as a model catalog).
+    // Arrays stay validated at registration; function results are validated on every render with the same rules.
+    // An empty result (either form) is the loading/no-choices state, not an error.
+    const choices = options === undefined ? undefined
+      : typeof options === 'function' ? () => normalizeOptions(field, options())
+      : normalizeOptions(field, options)
+    return { field, label, hint, options: choices, onChange, ...(control === 'model' ? { control } : {}) }
+  })
+}
+
+// Each registration lives as long as the contributing plugin's injection.
+export function createPanelRegistry() {
+  let panels = []
+  const listeners = new Set()
+
+  function publish(next) {
+    panels = next
+    for (const notify of listeners) notify()
+  }
+
+  return {
+    getSnapshot: () => panels,
+    subscribe(notify) {
+      listeners.add(notify)
+      return () => listeners.delete(notify)
+    },
+    register({ id, order, title, form, switches = [], store, rows = [], ...extra }) {
+      if (typeof id !== 'string' || !id.trim()) throw new Error('Missing settings panel id')
+      if (panels.some(item => item.id === id)) throw new Error(`Duplicate settings panel: ${id}`)
+      rejectExtra(extra)
+      if (rows.length && (typeof store?.subscribe !== 'function' || typeof store.getSnapshot !== 'function')) {
+        throw new TypeError(`Missing settings store: ${id}`)
+      }
+      if (switches.length && !form) throw new TypeError(`Missing settings form: ${id}`)
+      const panel = { id, order, title: () => text(title, id), form, store,
+        switches: fields(switches, false), rows: fields(rows, true) }
+      publish([...panels, panel].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)))
+      return () => {
+        if (panels.includes(panel)) publish(panels.filter(item => item !== panel))
+      }
+    },
+  }
+}

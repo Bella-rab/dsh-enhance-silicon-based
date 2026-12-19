@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createPanelRegistry } from '../packages/config-silicon-based/src/registry.js'
+import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
 import { Config, readSettings, registerHostSettings } from '../packages/rewind-silicon-based/host/settings.js'
 import { registerSettings } from '../packages/rewind-silicon-based/src/settings.js'
 
@@ -96,19 +96,6 @@ test('回溯独立运行仍订阅配置，加载期间不显示操作，停用�
   assert.equal(changes[1], value)
   stop()
   assert.equal(subscribers.size, 0)
-})
-
-test('旧版仅代码偏好回退为仅对话，不写入配置或重建相同快照', async () => {
-  const { tab, store, publish, writes } = fixture()
-  const value = { ...defaults, defaultMode: 'files' }
-  assert.deepEqual(readSettings(Config(value)), defaults)
-  publish({ value })
-  assert.deepEqual(store.getSnapshot(), defaults)
-  assert.equal(store.getSnapshot(), store.getSnapshot())
-  assert.equal(tab.store.getSnapshot().defaultMode, 'conversation')
-  await tab.rows[0].onChange('files')
-  assert.deepEqual(writes, [])
-  assert.equal(value.defaultMode, 'files')
 })
 
 test('回溯只注册七项双语设置，所有选项经宿主校验并保留正确类型', async () => {

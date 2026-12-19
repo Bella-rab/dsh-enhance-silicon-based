@@ -1,0 +1,53 @@
+.spo-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.spo-button:enabled:hover {
+  background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2));
+  color: var(--dsw-alias-label-primary);
+}
+
+.spo-button:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+.spo-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.spo-button[aria-busy='true']:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+.spo-spinner {
+  display: block;
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.spo-spinner-arc {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: spo-spin 0.8s linear infinite;
+}
+
+@keyframes spo-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spo-spinner-arc { animation-duration: 2.4s; }
+}

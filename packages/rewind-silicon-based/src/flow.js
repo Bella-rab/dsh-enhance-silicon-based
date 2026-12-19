@@ -124,9 +124,15 @@ export function connectWindows(ctx, onReplaced) {
 export async function finish(ctx, request, result, settings, windows) {
   const { sessionId: from, draft, preview } = request
   const to = result.sessionId
-  const prompt = draft.text || (settings.refill && preview.role === 'user' && result.draft) || ''
+  // The original message wins over an existing draft. Only fall back to carrying
+  // the draft when there is nothing to refill, so unsent text is never dropped
+  // without a replacement. The dialog warns before a draft is overwritten.
+  const prompt = (settings.refill && preview.role === 'user' && result.draft) || draft.text || ''
   const notices = result.notice === 'cleanup' ? ['cleanup'] : []
   let recovery = prompt
+  // If an existing draft is overwritten and the fill later fails, keep the draft
+  // recoverable too — the old session is already permanently gone.
+  if (draft.text && prompt && draft.text !== prompt) recovery = `${prompt}\n\n${draft.text}`
   try {
     await refresh(ctx)
   } catch { notices.push('refreshFailed') }
@@ -142,8 +148,8 @@ export async function finish(ctx, request, result, settings, windows) {
     if (!showing(ctx, to)) throw Error('navigation superseded')
     const target = readDraft(ctx, to)
     if (prompt && target.text !== prompt) {
-      const status = ctx.conversation.input.requestDraftInitialization(target.binding, { prompt, whenDraftExists: 'keep' })
-      if (status !== 'applied') return { notices: [...notices, 'keepDraft'], recovery }
+      const status = ctx.conversation.input.requestDraftInitialization(target.binding, { prompt, whenDraftExists: 'replace' })
+      if (status !== 'applied') return { notices: [...notices, 'fillBlocked'], recovery }
     }
     recovery = ''
     if (from !== to && draft.text && unchanged(draft) && ctx.sessions.binding(from) === draft.binding) {

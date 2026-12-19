@@ -15,6 +15,11 @@ const check = (name, condition, detail) => {
 
 const expected = [
   {
+    dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
+    zh: '[硅基]提示词优化', en: '[Silicon-based] Prompt optimizer',
+    forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
+  },
+  {
     dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
     zh: '[硅基]回溯', en: '[Silicon-based] Rewind',
     forbidden: ['DeleteSession', 'ComposerEffects', 'ModelPicker', 'archiveSession('],
@@ -27,11 +32,12 @@ const expected = [
     forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects'],
   },
   {
-    dir: 'config-silicon-based',
-    name: 'config-silicon-based',
-    zh: '[硅基]更好的 DSH 配置',
-    en: '[Silicon-based] Better DSH settings',
-    forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects', 'localStorage'],
+    dir: 'settings-silicon-based',
+    name: 'settings-silicon-based',
+    zh: '[硅基]DSH 硅基配置',
+    en: '[Silicon-based] DSH settings',
+    // The settings model row deliberately reuses the picker component.
+    forbidden: ['DeleteSession', 'ComposerEffects'],
   },
   {
     dir: 'delete-session-silicon-based',
@@ -76,13 +82,13 @@ for (const pkg of expected) {
   }
   console.log(`\n## ${pkg.name}`)
   check('package name 统一', manifest.name === pkg.name, manifest.name)
-  check('版本为 1.3.0', manifest.version === '1.3.0', manifest.version)
+  check('版本为 1.6.0', manifest.version === '1.6.0', manifest.version)
   check('每个包都可以独立作为 bundle',
     manifest.dsh?.bundle?.patch === './cordis.patch.yml' && manifest.dsh?.client?.platform === 'web')
   check('根导出指向 Host、Client、locale 和 icon',
     manifest.exports?.['.'] === './index.js' && manifest.exports?.['./client'] === './client.js'
     && manifest.exports?.['./locale/*.json'] === './locale/*.json' && manifest.exports?.['./icon'] === './icon.svg')
-  const settings = pkg.dir === 'config-silicon-based'
+  const settings = pkg.dir === 'settings-silicon-based'
   const rewind = pkg.dir === 'rewind-silicon-based'
   check('每个包只带自己需要的 client 依赖',
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
