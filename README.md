@@ -14,7 +14,7 @@
 
 </div>
 
-各插件均可在 [DeepSeek Harness](https://www.deepseek.com)（DSH）中独立安装和启停。
+各插件均可在 [DeepSeek Harness](https://www.deepseek.com)（DSH）中独立安装和启停。插件包**安装后默认关闭**，可以在 Plugins 页按需开启。
 
 ## 插件
 
@@ -25,7 +25,7 @@
 | 🎛️ [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
 | ✨ [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
 | ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
-| ⚙️ [更好的 DSH 配置](./packages/config-silicon-based/) | 在一个页面管理各插件的设置。 |
+| ⚙️ [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置。 |
 | 🗑️ [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
 
 <details>
@@ -67,20 +67,18 @@
 
 ## 安装
 
-各包分别安装，**仓库根目录不是 DSH bundle**。从本地源码安装配置插件或回溯插件前，在仓库根目录运行 `npm ci` 安装依赖。
+每个插件都是独立的包，按需安装即可；**仓库根目录不是 DSH bundle**。从本地源码安装「DSH 硅基配置」或「回溯」前，先在仓库根目录运行 `npm ci` 安装依赖。
 
-1. 打开 **Plugins → Add plugin**，本地安装时选择需要的子目录；也可以用 `plugin_manager` 的 `install_bundle`，把下面对应子目录的绝对路径作为 `target`：
+1. 打开 **Plugins → Add plugin**，选择要安装的插件子目录；也可以调用 `plugin_manager` 的 `install_bundle`，把对应子目录的绝对路径作为 `target`：
    - `packages/delete-session-silicon-based`
    - `packages/rewind-silicon-based`
    - `packages/model-picker-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
    - `packages/composer-effects-silicon-based`
-   - `packages/config-silicon-based`
+   - `packages/settings-silicon-based`
    - `packages/mermaid-silicon-based`
-2. 在 Plugins 页分别开启它们。每个包都有自己的开关。
+2. **插件安装后默认关闭**，不会立即生效。到 **Plugins** 页按需开启要用的插件即可——每个包都有独立的开关。先装好、再按需逐个开启，就不会一安装就与其他插件起冲突。
 3. 刷新界面，即可看到各包独立的名称和说明。
-
-> **从 0.x 升级时**，请先停用或移除旧版 `dsh-enhance-silicon-based`，再从对应子目录安装所需插件。请勿同时启用新旧版本。
 
 如果从 Git 地址直接安装，每个包要指向仓库内的对应子目录，并固定到完整提交；安装仓库根目录不会得到任何插件。
 
@@ -91,7 +89,7 @@
 - 回溯插件从启用检查点起，在当前 DSH 配置目录下的 `rewind-silicon-based` 中保存本地 SQLite 快照。快照可能包含敏感文本。仅支持当前工作区内通过 DSH 文件工具写入、编辑、移动或删除的普通 UTF-8 文件，单文件不超过 4 MiB。命令行、外部编辑、符号链接、远程文件和二进制文件不在恢复范围内。检查点过期或记录不完整时无法恢复相应区间。
 - 删除仅支持使用绝对路径的本地 JSONL 存储（含 Zstd 压缩）。插件逐个移除会话日志，并尝试清理锁文件和空目录。遇到未知文件、符号链接、其他实例的写锁或无法确认活动状态时会停止。
 - DSH 尚未提供正式删除接口。其他窗口、内存中的会话和搜索索引可能暂时保留旧内容。若删除结果未知，请先刷新列表核对。
-- 模型选择器的供应商栏宽度和图标开关、环境氛围的选择和 Mermaid 显示偏好保存在浏览器 `localStorage`。
+- 模型选择器的供应商栏宽度和图标开关、环境氛围的选择、左下角菜单的「DSH 硅基菜单 / 原版菜单」选择和 Mermaid 显示偏好保存在浏览器 `localStorage`。
 - Mermaid 13 在本地 Web Worker 中生成静态 SVG，禁用交互链接与外部图片。单图上限为 50,000 个 UTF-16 代码单元、500 个节点、600 条边，超限或绘制超过 10 秒时回退至源码。图表主题以插件设置为准。
 - 模型选择器会替换 DSH 自带的模型菜单。需要使用原生菜单中的 Agent Team 设置或其他插件添加的菜单项时，请先停用模型选择器。
 
@@ -106,7 +104,7 @@ dsh-enhance-silicon-based/
 │   ├── delete-session-silicon-based/   [硅基]删除会话
 │   ├── model-picker-silicon-based/     [硅基]模型选择器
 │   ├── prompt-optimizer-silicon-based/ [硅基]提示词优化
-│   ├── config-silicon-based/           [硅基]更好的 DSH 配置
+│   ├── settings-silicon-based/         DSH 硅基配置
 │   ├── mermaid-silicon-based/          [硅基]Mermaid
 │   └── composer-effects-silicon-based/ [硅基]氛围
 └── scripts/              客户端构建与各插件的测试

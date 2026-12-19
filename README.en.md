@@ -14,7 +14,7 @@
 
 </div>
 
-You can install, enable, or disable each plugin independently in [DeepSeek Harness](https://www.deepseek.com) (DSH).
+You can install, enable, or disable each plugin independently in [DeepSeek Harness](https://www.deepseek.com) (DSH). Plugins are **disabled after installation**; enable only the ones you need on the Plugins page.
 
 ## Plugins
 
@@ -25,7 +25,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | 🎛️ [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
 | ✨ [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
 | ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
-| ⚙️ [Better DSH settings](./packages/config-silicon-based/) | Manage settings for supported plugins in one place. |
+| ⚙️ [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place. |
 | 🗑️ [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
 
 <details>
@@ -33,7 +33,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 
 - Click **Rewind to here** beside a message. Selecting your own message removes it and returns its text to the composer by default. Existing drafts take priority. Reattach files manually. Selecting an AI reply keeps it.
 - Rewind changes the session ID and deletes the original log without keeping an archive or branch. Restoring files removes files created after the checkpoint. Review the diff and explicitly skip conflicts to proceed.
-- By default, Rewind keeps 100 file checkpoints per session and up to 1 GiB of snapshots overall. Adjust these limits under **Better DSH settings → Rewind**.
+- By default, Rewind keeps 100 file checkpoints per session and up to 1 GiB of snapshots overall. Adjust these limits under **DSH Silicon-based settings → Rewind**.
 
 </details>
 
@@ -62,36 +62,34 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 ## Compatibility
 
 - Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
-- Mermaid and Prompt optimizer require DeepSeek Harness `^0.3.0-rc.4`. Better DSH settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
+- Mermaid and Prompt optimizer require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
 ## Installation
 
-Install individual packages from their subdirectories. Run `npm ci` in the repository root before installing Better DSH settings or Rewind from a local checkout.
+Each plugin is a standalone package; install the ones you need. The repository root is not a DSH bundle. Run `npm ci` in the repository root before installing DSH Silicon-based settings or Rewind from a local checkout.
 
-1. Open **Plugins → Add plugin** and choose the package directories you want, or call `plugin_manager`'s `install_bundle` with the absolute path of the directory as `target`:
+1. Open **Plugins → Add plugin** and choose the plugin directories you want, or call `plugin_manager`'s `install_bundle` with a directory's absolute path as `target`:
    - `packages/delete-session-silicon-based`
    - `packages/rewind-silicon-based`
    - `packages/model-picker-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
    - `packages/composer-effects-silicon-based`
-   - `packages/config-silicon-based`
+   - `packages/settings-silicon-based`
    - `packages/mermaid-silicon-based`
-2. Enable them separately on the Plugins page. Each package has its own switch.
+2. **Plugins are disabled after installation** and do nothing until you opt in. Enable only what you need on the **Plugins** page; each package has its own switch. Install everything first and turn plugins on one at a time, so a new install never conflicts with your existing plugins.
 3. Refresh the interface to see each package's name and description.
-
-> **Upgrading from 0.x?** Disable or remove the old `dsh-enhance-silicon-based` package before installing individual plugins from their subdirectories. Do not enable the old and new versions together.
 
 When installing directly from Git, point each package at its own subdirectory in this repository and pin a full commit. Installing the repository root gives you no plugin.
 
 ## Data and boundaries
 
 - The plugins add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state. Rewind runs locally without calling a model.
-- Prompt optimizer sends the draft text at the moment you click to the current model, or the model specified in **Better DSH settings → General → Prompt optimizer**. It only writes the result back to the composer: it does not send the message or start a conversation. The optimizer preference is stored in browser `localStorage`. Only plain-text drafts are supported, and an edited draft is not overwritten when a result returns.
+- Prompt optimizer sends the draft text at the moment you click to the current model, or the model specified in **DSH Silicon-based settings → General → Prompt optimizer**. It only writes the result back to the composer: it does not send the message or start a conversation. The optimizer preference is stored in browser `localStorage`. Only plain-text drafts are supported, and an edited draft is not overwritten when a result returns.
 - Rewind stores local SQLite snapshots under `rewind-silicon-based` in the active DSH profile directory. Snapshots may contain sensitive text. Recording starts when checkpoints are enabled and covers regular UTF-8 files up to 4 MiB in the current workspace written, edited, moved or deleted by DSH file tools. Shell changes, external edits, symbolic links, remote files and binary files are excluded. Expired or incomplete checkpoints prevent file recovery across that range.
 - Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
 - DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
-- The model picker's provider-rail width and icon preference, atmosphere selection and Mermaid display preferences are stored in browser `localStorage`.
+- The model picker's provider-rail width and icon preference, atmosphere selection, the bottom-left menu choice (DSH Silicon-based menu or the original one) and Mermaid display preferences are stored in browser `localStorage`.
 - Mermaid 13 generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
 - The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.
 
@@ -106,7 +104,7 @@ dsh-enhance-silicon-based/
 │   ├── delete-session-silicon-based/   [Silicon-based] Delete session
 │   ├── model-picker-silicon-based/     [Silicon-based] Model picker
 │   ├── prompt-optimizer-silicon-based/ [Silicon-based] Prompt optimizer
-│   ├── config-silicon-based/           [Silicon-based] Better DSH settings
+│   ├── settings-silicon-based/         DSH Silicon-based settings
 │   ├── mermaid-silicon-based/          [Silicon-based] Mermaid
 │   └── composer-effects-silicon-based/ [Silicon-based] Atmosphere
 └── scripts/              client build and plugin tests
@@ -128,7 +126,7 @@ Run `npm run dev` to rebuild clients as you edit each plugin’s `src/` director
 
 ### Register plugin settings
 
-Better DSH settings renders the entire page. In `apply(ctx)`, register your preference store and setters through the optional service. See the [integration guide](docs/settings.md) for examples.
+DSH Silicon-based settings renders the entire page. In `apply(ctx)`, register your preference store and setters through the optional service. See the [integration guide](docs/settings.md) for examples.
 
 ```js
 ctx.inject(['siliconSettings'], child => {
