@@ -87,7 +87,7 @@ var client = (() => {
       emptyResult: "The model returned no optimized prompt. Try again.",
       rateLimit: "The model is temporarily unavailable. Try again later or choose another model.",
       credentials: "Model credentials are unavailable. Check your model settings in DSH.",
-      modelUnavailable: "The selected model is unavailable. Choose another optimizer model in Better DSH settings.",
+      modelUnavailable: "The selected model is unavailable. Choose another optimizer model in DSH Silicon-based settings.",
       settingTitle: "Prompt optimizer",
       modelLabel: "Model for optimizing prompts",
       modelHint: "Uses the current conversation’s model by default."

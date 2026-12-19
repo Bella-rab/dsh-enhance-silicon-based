@@ -1,12 +1,12 @@
 {
-  "name": "config-silicon-based",
+  "name": "settings-silicon-based",
   "version": "1.4.0",
-  "description": "[硅基]更好的 DSH 配置，集中管理已接入插件的设置。",
+  "description": "DSH 硅基配置，集中管理已接入插件的设置。",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based.git",
-    "directory": "packages/config-silicon-based"
+    "directory": "packages/settings-silicon-based"
   },
   "homepage": "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based#readme",
   "type": "module",

@@ -1,6 +1,6 @@
 # 接入 DSH 硅基配置
 
-整个页面由 `config-silicon-based` 绘制。业务插件只向可选的 `siliconSettings` 服务注册数据和读写接口。配置插件停用时，业务插件仍能使用已保存的值或默认值。升级时请一并更新配置插件和接入插件。旧版配置页无法识别 `rows`，新版拒绝旧的 `Content` 注册。
+整个页面由 `settings-silicon-based` 绘制。业务插件只向可选的 `siliconSettings` 服务注册数据和读写接口。配置插件停用时，业务插件仍能使用已保存的值或默认值。升级时请一并更新配置插件和接入插件。旧版配置页无法识别 `rows`，新版拒绝旧的 `Content` 注册。
 
 ## 声明本地偏好
 
@@ -50,15 +50,23 @@ ctx.inject(['siliconSettings'], child => {
 
 ## 宿主配置开关
 
-已有 ConfigForm 的布尔字段使用 `form` 和 `switches`。配置页统一处理订阅、只读、保存中和保存失败。该组也能同时声明 `store` 和 `rows`，本地偏好排在宿主开关之后。见 [节日氛围](../packages/composer-effects-silicon-based/src/main.js)。
+功能插件在自己的 Host 入口导出 `Config`，客户端再用 `ctx.configForms.get(name)` 取到自己的表单，配合 `switches` 注册布尔字段。配置页统一处理订阅、只读、保存中和保存失败。该组也能同时声明 `store` 和 `rows`，本地偏好排在宿主开关之后。见[氛围](../packages/composer-effects-silicon-based/index.js)与[回溯](../packages/rewind-silicon-based/src/settings.js)。
 
 ```js
-{ form, switches: [{ field: 'enabled', label: () => t('enabled'), hint: () => t('hint') }] }
+const form = ctx.configForms.get(name)
+ctx.inject(['siliconSettings'], child => {
+  child.effect(() => child.siliconSettings.registerGeneralSection({
+    id: name, title: () => t('title'), order: 10, form,
+    switches: [{ field: 'enabled', label: () => t('enabled'), hint: () => t('hint') }],
+  }))
+})
 ```
+
+功能字段放在各自插件的 `Config` 里；配置页只负责渲染 `rows` 与 `switches`，不再提供共享的宿主表单。
 
 ## 新控件与 DSH 升级
 
 1. 先查当前安装的 DSH 原生「通用」页。当前基准为 `0.3.0-rc.4`，分组参考 `GeneralSection`，布尔行参考 `DeveloperToolsRow` 和 `Switch`，选择行参考 `DesktopChannelRow` 和 `Menu`，标签参考 `SegmentedTabs`。
-2. 只在 [配置页](../packages/config-silicon-based/src/page.js) 和 [公共菜单](../packages/config-silicon-based/src/menu.js) 或同目录新组件扩展渲染。对齐字号、间距、圆角、选中和禁用状态。颜色、阴影、焦点环使用 DSH 主题变量。
+2. 只在 [配置页](../packages/settings-silicon-based/src/page.js) 和 [公共菜单](../packages/settings-silicon-based/src/menu.js) 或同目录新组件扩展渲染。对齐字号、间距、圆角、选中和禁用状态。颜色、阴影、焦点环使用 DSH 主题变量。
 3. 更新本指南的字段示例，在 [配置测试](../scripts/test-config.mjs) 覆盖跨插件复用、键盘、写入和卸载。运行 `npm run build`、`npm test`。确认旧偏好仍可读取。
 4. 在真实 DSH 的浅色和深色主题下对照原生设置，检查窄屏、长文案、菜单定位、方向键、Esc 和焦点恢复。分清已做的自动化检查和实际界面验收。

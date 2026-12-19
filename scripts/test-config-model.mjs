@@ -146,7 +146,7 @@ function mount({ accept = () => true } = {}) {
       if (deps.includes('siliconSettings')) run({ effect, siliconSettings: service })
     },
   }
-  load(new URL('../packages/config-silicon-based/client.js', import.meta.url)).apply(context)
+  load(new URL('../packages/settings-silicon-based/client.js', import.meta.url)).apply(context)
   load(new URL('../packages/prompt-optimizer-silicon-based/client.js', import.meta.url)).apply({
     ...context,
     modelDirectories: { directoryFor: () => ({ store: { getSnapshot: () => ({ current: null, status: 'ready', groups: [] }) }, load: async () => {} }) },
@@ -184,7 +184,7 @@ test('配置页用模型选择器保存优化模型，并可恢复跟随当前�
   const f = mount()
   assert.equal(f.classes('sbc-page').length, 1)
   assert.equal(f.classes('sbc-model-field').length, 1)
-  assert.equal(f.classes('sbc-section').length, 1)
+  assert.equal(f.classes('sbc-section').length, 2)
   await f.settle()
   assert.match(f.trigger().props['aria-label'], /modelLabel.*modelFollow/)
   assert.ok(f.trigger().props['aria-describedby'])
@@ -255,7 +255,7 @@ test('方向键可恢复跟随模型，拒绝清除时保留选择和菜单，�
 })
 
 test('目录返回失败、拒绝或同步抛错时能重试，并保留上次成功的目录', async () => {
-  const { createModelCatalog } = await import('../packages/config-silicon-based/src/model-catalog.js')
+  const { createModelCatalog } = await import('../packages/settings-silicon-based/src/model-catalog.js')
   const value = { groups: [], failures: [] }
   const success = () => Promise.resolve({ ok: true, value })
   let catalog = success
@@ -277,7 +277,7 @@ test('目录返回失败、拒绝或同步抛错时能重试，并保留上次�
 })
 
 test('目录未加载时快照保持同一引用，避免 useSyncExternalStore 无限重渲染', async () => {
-  const { createModelCatalog, createModelDirectory } = await import('../packages/config-silicon-based/src/model-catalog.js')
+  const { createModelCatalog, createModelDirectory } = await import('../packages/settings-silicon-based/src/model-catalog.js')
   let resolveCatalog
   const catalog = createModelCatalog(() => ({ catalog: () => new Promise(resolve => { resolveCatalog = resolve }) }))
   const directory = createModelDirectory(catalog, {

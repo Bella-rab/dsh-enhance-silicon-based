@@ -1,6 +1,9 @@
 export const dictionaries = {
   zh: {
     title: 'DSH 硅基配置',
+    menuTitle: '菜单',
+    menuLabel: 'DSH 硅基菜单',
+    menuHint: '启用增强版硅基菜单',
     mode: '明暗模式',
     plugins: '设置分类',
     general: '通用',
@@ -30,7 +33,10 @@ export const dictionaries = {
     modelLoadFailed: '无法加载模型列表，请重试。',
   },
   en: {
-    title: 'Better DSH settings',
+    title: 'DSH Silicon-based settings',
+    menuTitle: 'Menu',
+    menuLabel: 'DSH Silicon-based menu',
+    menuHint: 'Use the enhanced Silicon-based menu',
     mode: 'Color mode',
     plugins: 'Settings categories',
     general: 'General',

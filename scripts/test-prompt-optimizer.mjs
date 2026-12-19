@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
-import { createModelCatalog, createModelDirectory, normalizeModel } from '../packages/config-silicon-based/src/model-catalog.js'
-import { createPanelRegistry } from '../packages/config-silicon-based/src/registry.js'
+import { createModelCatalog, createModelDirectory, normalizeModel } from '../packages/settings-silicon-based/src/model-catalog.js'
+import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
 import { createOptimizer, HEADER, MAX_INPUT_BYTES, OptimizeError, readRequest, route } from '../packages/prompt-optimizer-silicon-based/host/optimizer.js'
 import {
   canOptimize, failureLabelKey, idleLabelKey, modelSelection, OptimizeFailure, requestOptimization, resolveModel,

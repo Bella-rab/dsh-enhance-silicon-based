@@ -32,10 +32,10 @@ const expected = [
     forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects'],
   },
   {
-    dir: 'config-silicon-based',
-    name: 'config-silicon-based',
-    zh: '[硅基]更好的 DSH 配置',
-    en: '[Silicon-based] Better DSH settings',
+    dir: 'settings-silicon-based',
+    name: 'settings-silicon-based',
+    zh: 'DSH 硅基配置',
+    en: 'DSH Silicon-based settings',
     // The settings model row deliberately reuses the picker component.
     forbidden: ['DeleteSession', 'ComposerEffects'],
   },
@@ -88,7 +88,7 @@ for (const pkg of expected) {
   check('根导出指向 Host、Client、locale 和 icon',
     manifest.exports?.['.'] === './index.js' && manifest.exports?.['./client'] === './client.js'
     && manifest.exports?.['./locale/*.json'] === './locale/*.json' && manifest.exports?.['./icon'] === './icon.svg')
-  const settings = pkg.dir === 'config-silicon-based'
+  const settings = pkg.dir === 'settings-silicon-based'
   const rewind = pkg.dir === 'rewind-silicon-based'
   check('每个包只带自己需要的 client 依赖',
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
