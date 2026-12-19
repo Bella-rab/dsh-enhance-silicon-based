@@ -90,6 +90,7 @@ When installing directly from Git, point each package at its own subdirectory in
 - Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
 - DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
 - The model picker's provider-rail width and icon preference, atmosphere selection, the bottom-left menu choice (DSH Silicon-based menu or the original one) and Mermaid display preferences are stored in browser `localStorage`.
+- The **Turn off the Auto review confirmation dialog** switch in **DSH Silicon-based settings → General → Auto review** is off by default and stored in browser `localStorage`. With it on, switching to Auto review from the access mode menu or `/permission` takes effect directly without the experimental-risk dialog; Full access confirmations are unchanged.
 - Mermaid 13 generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
 - The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.
 

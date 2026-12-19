@@ -149,9 +149,15 @@ function fixture() {
       locale, effect: run => run(), configForms: { get: () => form },
       slots: { inject: (_, run) => run(), register: (opts, view) => slots.set(opts.name, view) },
       provide(name, value) { assert.equal(name, 'siliconSettings'); service = value },
-      inject([name], run) {
-        if (pkg === 'settings' && name === 'theme') return
-        assert.equal(name, 'siliconSettings')
+      inject(deps, run) {
+        const names = Array.isArray(deps) ? deps : [deps]
+        if (names.length === 1 && names[0] === 'theme') return
+        // The Auto review surface needs the live Web command services; the
+        // page-only fixture does not provide them, so that optional branch
+        // stays idle here and is covered by scripts/test-auto-review.mjs.
+        if (!names.includes('siliconSettings')) return
+        assert.equal(names.length, 1)
+        assert.equal(names[0], 'siliconSettings')
         run({ siliconSettings: service, effect: fn => cleanup.push(fn()) })
       },
     })

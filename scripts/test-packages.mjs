@@ -34,8 +34,8 @@ const expected = [
   {
     dir: 'settings-silicon-based',
     name: 'settings-silicon-based',
-    zh: 'DSH 硅基配置',
-    en: 'DSH Silicon-based settings',
+    zh: '[硅基]DSH 硅基配置',
+    en: '[Silicon-based] DSH settings',
     // The settings model row deliberately reuses the picker component.
     forbidden: ['DeleteSession', 'ComposerEffects'],
   },
