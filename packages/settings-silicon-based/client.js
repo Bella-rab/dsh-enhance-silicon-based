@@ -87,10 +87,10 @@ var client = (() => {
         popup.setAttribute("popover", "manual");
         popup.showPopover();
       }
-      const checked = popup.querySelector('[aria-checked="true"]');
-      checked?.focus({ preventScroll: true });
-      if (checked && popup.scrollHeight > popup.clientHeight) {
-        popup.scrollTop = checked.offsetTop - (popup.clientHeight - checked.offsetHeight) / 2;
+      const focused = popup.querySelector('[aria-checked="true"]') ?? popup.querySelector('[role="menuitemradio"]');
+      focused?.focus({ preventScroll: true });
+      if (focused && popup.scrollHeight > popup.clientHeight) {
+        popup.scrollTop = focused.offsetTop - (popup.clientHeight - focused.offsetHeight) / 2;
       }
       function dismiss(event) {
         if (!popup.contains(event.target) && !trigger.current.contains(event.target)) setOpen(false);
@@ -129,10 +129,11 @@ var client = (() => {
       "div",
       { className: "sbc-control" },
       h("button", {
+        // Keep the menu operable while choices exist even when the stored value is no longer listed (shows "—").
         ref: trigger,
         type: "button",
         className: "sbc-select",
-        disabled: disabled || !selected,
+        disabled: disabled || !options.length,
         "aria-label": `${label} ${selected?.label ?? ""}`,
         "aria-describedby": hintId,
         "aria-haspopup": "menu",
@@ -1521,6 +1522,16 @@ var client = (() => {
     const keys = Object.keys(extra);
     if (keys.length) throw new Error(`Unsupported settings options: ${keys.join(", ")}. Use rows or switches.`);
   }
+  function normalizeOptions(field, options) {
+    if (!Array.isArray(options)) throw new TypeError(`Invalid options: ${field}`);
+    const ids = /* @__PURE__ */ new Set();
+    return Array.from(options, ({ id, label, ...extra }) => {
+      rejectExtra(extra);
+      if (typeof id !== "string" || !id || ids.has(id)) throw new Error(`Invalid or duplicate option: ${field}`);
+      ids.add(id);
+      return { id, label };
+    });
+  }
   function fields(rows, local) {
     if (!Array.isArray(rows)) throw new TypeError("Expected settings rows");
     const seen = /* @__PURE__ */ new Set();
@@ -1532,14 +1543,10 @@ var client = (() => {
       if (!local) return { field, label, hint };
       if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
       if (control === "model" && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
-      if (options !== void 0 && (!Array.isArray(options) || !options.length)) throw new TypeError(`Invalid options: ${field}`);
-      const ids = /* @__PURE__ */ new Set();
-      const choices = options && Array.from(options, ({ id, label: label2, ...extra2 }) => {
-        rejectExtra(extra2);
-        if (typeof id !== "string" || !id || ids.has(id)) throw new Error(`Invalid or duplicate option: ${field}`);
-        ids.add(id);
-        return { id, label: label2 };
-      });
+      if (options !== void 0 && typeof options !== "function" && !Array.isArray(options)) {
+        throw new TypeError(`Invalid options: ${field}`);
+      }
+      const choices = options === void 0 ? void 0 : typeof options === "function" ? () => normalizeOptions(field, options()) : normalizeOptions(field, options);
       return { field, label, hint, options: choices, onChange, ...control === "model" ? { control } : {} };
     });
   }
@@ -1703,6 +1710,15 @@ var client = (() => {
       }, item === current && (item ? renderPanel(item) : renderGeneral())))
     );
   }
+  function resolveChoices(field, options) {
+    if (typeof options !== "function") return options;
+    try {
+      return options();
+    } catch (error) {
+      console.warn(`[settings-silicon-based] options() for "${field}" failed:`, error);
+      return [];
+    }
+  }
   function PreferenceRows({ panel: { store, rows }, ...runtime }) {
     const subscribe = import_react13.default.useCallback((listener) => store.subscribe(listener), [store]);
     const snapshot4 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
@@ -1710,12 +1726,13 @@ var client = (() => {
     return rows.map(({ field, label, hint, options, onChange, control }) => {
       const value = snapshot4?.[field];
       const model = control === "model";
-      const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : options ? typeof value === "string" : typeof value === "boolean";
+      const choices = resolveChoices(field, options);
+      const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : choices ? typeof value === "string" : typeof value === "boolean";
       return h11(SettingRow, {
         key: field,
         label: text(label, field),
         hint: text(hint, "", { reducedMotion }),
-        options: options?.map((item) => ({ id: item.id, label: text(item.label, item.id) })),
+        options: choices?.map((item) => ({ id: item.id, label: text(item.label, item.id) })),
         control: model ? "model" : void 0,
         value: valid ? value : model ? null : false,
         disabled: !valid,
