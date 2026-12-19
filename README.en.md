@@ -50,7 +50,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 
 - Click **Optimize** in the composer toolbar, or press `Ctrl/⌘ + Alt + E` (`Ctrl/⌘ + Shift + E` on desktop; change it in the shortcut settings), to rewrite the draft into a clearer, more specific, actionable prompt. The result streams into a preview panel first; only **Replace input** writes it back, and nothing is ever sent automatically. After replacing, **Undo** restores the original draft; editing the replaced draft invalidates undo.
 - Directions: Default / More concise / More detailed / Structured. Changing the direction in the result panel regenerates the prompt; the default direction lives under **DSH Silicon-based settings → Prompt optimizer**.
-- Keeps the original intent and language and never invents facts; a leading `/` command prefix is split off and preserved. Failures, timeouts or cancelling never touch the draft; retry is one click away.
+- Keeps the original intent and language and never invents facts. `@` references, `/` commands, attachments and code blocks survive: the command prefix is split off and references/code blocks are guarded by placeholders; replacement restores them with the same structure (references stay chips, the command stays a command). When the model drops an item it is appended back with a review warning. Failures, timeouts or cancelling never touch the draft; retry is one click away.
 - Settings: optimization direction, instruction language, mode (Fast / Full), max output tokens, timeout, temperature and adaptive output cap. Full mode adds a diagnosis pass.
 
 </details>
