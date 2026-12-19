@@ -30,10 +30,9 @@ function fixture(t, { text = '', otherText = '', attachmentIds = [], respond } =
     conversation: { input: {
       for: id => ({ state: { getSnapshot: () => drafts[id] }, setDraft: value => { drafts[id].draft = value }, focus() { focused++ } }),
       requestDraftInitialization(binding, { prompt, whenDraftExists }) {
-        assert.equal(whenDraftExists, 'keep')
         const target = drafts[binding.sessionId]
-        if (target.draft || target.attachmentIds.length) return 'preserved'
-        target.draft = prompt
+        assert.equal(whenDraftExists, 'replace')
+        target.draft = prompt ?? ''
         return 'applied'
       },
     } },
@@ -114,6 +113,11 @@ test('弹窗仅保留两种回溯，按操作显示风险和文件差异', async
   const conflict = show('both', { files: [file, { ...file, path: 'b', conflict: true }] })
   assert.equal(conflict.match(/跳过/g).length, 1)
   assert.doesNotMatch(show('conversation', {}, 'existing'), /回到发送前|保留草稿/)
+  const overwrite = show('conversation', {}, 'existing')
+  assert.match(overwrite, /将用原消息覆盖当前草稿/)
+  assert.match(overwrite, /复制草稿/)
+  assert.doesNotMatch(show('conversation', {}, ''), /将用原消息覆盖当前草稿/)
+  assert.doesNotMatch(show('conversation', { role: 'assistant' }, 'existing'), /将用原消息覆盖当前草稿/)
   assert.match(show('conversation', { role: 'assistant' }), /保留这条回复/)
 })
 
@@ -180,23 +184,47 @@ test('重复确认仅提交一次，刷新目录，切换会话，回填后聚�
   assert.equal(f.flow.get().phase, 'toast')
 })
 
-test('已有草稿优先迁移，成功后才能清空原草稿', async t => {
+test('有草稿时用原消息覆盖，成功后清空原草稿', async t => {
   const f = fixture(t, { text: 'unsent' })
   await f.open()
   await f.flow.apply(f.flow.get(), { mode: 'both' })
-  assert.equal(f.drafts.target.draft, 'unsent')
+  assert.equal(f.drafts.target.draft, 'original message')
   assert.equal(f.drafts.old.draft, '')
   assert.equal(f.counts().persisted, 1)
 })
 
-test('目标已有草稿时不覆盖，给出可复制的未迁移文本', async t => {
+test('目标已有草稿时也用原消息覆盖', async t => {
   const f = fixture(t, { text: 'unsent', otherText: 'protected' })
   await f.open()
   await f.flow.apply(f.flow.get(), { mode: 'conversation' })
-  assert.equal(f.drafts.target.draft, 'protected')
-  assert.equal(f.drafts.old.draft, 'unsent')
-  assert.equal(f.flow.get().recovery, 'unsent')
-  assert.ok(f.flow.get().notices.includes('keepDraft'))
+  assert.equal(f.drafts.target.draft, 'original message')
+  assert.equal(f.drafts.old.draft, '')
+  assert.equal(f.flow.get().phase, 'toast')
+})
+
+test('无法填入原消息时给出可复制的恢复文本', async t => {
+  const f = fixture(t)
+  await f.open()
+  f.ctx.conversation.input.requestDraftInitialization = () => 'blocked'
+  await f.flow.apply(f.flow.get(), { mode: 'conversation' })
+  assert.equal(f.flow.get().recovery, 'original message')
+  assert.ok(f.flow.get().notices.includes('fillBlocked'))
+})
+
+test('覆盖草稿后回填失败时恢复文本同时包含原消息和草稿', async t => {
+  const f = fixture(t, { text: 'unsent' })
+  await f.open()
+  f.ctx.conversation.input.requestDraftInitialization = () => 'blocked'
+  await f.flow.apply(f.flow.get(), { mode: 'conversation' })
+  assert.equal(f.flow.get().recovery, 'original message\n\nunsent')
+  assert.ok(f.flow.get().notices.includes('fillBlocked'))
+})
+
+test('从助手消息回溯时迁移草稿，不丢失未发送文字', async t => {
+  const f = fixture(t, { text: 'unsent' })
+  await f.open()
+  await finish(f.ctx, { ...f.flow.get(), preview: { ...preview, role: 'assistant' } }, { sessionId: 'target', draft: 'ignore' }, settings)
+  assert.equal(f.drafts.target.draft, 'unsent')
 })
 
 test('预览后修改草稿或添加附件时停止写入', async t => {

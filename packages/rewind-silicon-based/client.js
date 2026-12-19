@@ -158,9 +158,12 @@ var client = (() => {
   async function finish(ctx, request, result, settings, windows) {
     const { sessionId: from, draft, preview } = request;
     const to = result.sessionId;
-    const prompt = draft.text || settings.refill && preview.role === "user" && result.draft || "";
+    const prompt = settings.refill && preview.role === "user" && result.draft || draft.text || "";
     const notices = result.notice === "cleanup" ? ["cleanup"] : [];
     let recovery = prompt;
+    if (draft.text && prompt && draft.text !== prompt) recovery = `${prompt}
+
+${draft.text}`;
     try {
       await refresh(ctx);
     } catch {
@@ -177,8 +180,8 @@ var client = (() => {
       if (!showing(ctx, to)) throw Error("navigation superseded");
       const target = readDraft(ctx, to);
       if (prompt && target.text !== prompt) {
-        const status = ctx.conversation.input.requestDraftInitialization(target.binding, { prompt, whenDraftExists: "keep" });
-        if (status !== "applied") return { notices: [...notices, "keepDraft"], recovery };
+        const status = ctx.conversation.input.requestDraftInitialization(target.binding, { prompt, whenDraftExists: "replace" });
+        if (status !== "applied") return { notices: [...notices, "fillBlocked"], recovery };
       }
       recovery = "";
       if (from !== to && draft.text && unchanged(draft) && ctx.sessions.binding(from) === draft.binding) {
@@ -326,6 +329,8 @@ var client = (() => {
       allConflicts: "所有文件都有冲突，无法安全恢复。",
       cannotRewind: "此处无法回溯对话。",
       draft: "草稿已变化或含附件、引用或命令，请先保存并清空草稿。",
+      overwriteDraft: "将用原消息覆盖当前草稿，请先复制保存。",
+      currentDraft: "当前草稿",
       busy: "会话仍在运行，请先结束当前任务。",
       stale: "会话已变化，请重新选择回溯位置。",
       unsupported: "当前会话不支持此操作。",
@@ -339,7 +344,7 @@ var client = (() => {
       disabled: "回溯已关闭。",
       cleanup: "对话已回溯，部分关联数据尚未清理。",
       invalid: "回溯信息无效，请重新选择消息。",
-      keepDraft: "输入框已包含其他内容，未覆盖现有草稿。",
+      fillBlocked: "未能填入原消息，请复制保存。",
       previewFailed: "无法获取回溯预览，请检查连接。",
       failed: "操作失败，请检查会话及工作区。",
       unconfirmed: "无法确认操作结果。请先刷新并核对会话和文件。",
@@ -396,6 +401,8 @@ var client = (() => {
       allConflicts: "All files have conflicts. None can be safely restored.",
       cannotRewind: "Conversation rewind is unavailable here.",
       draft: "The draft changed or includes an attachment, reference or command. Save and clear it first.",
+      overwriteDraft: "The original message will replace your current draft. Copy it first to keep it.",
+      currentDraft: "Your current draft",
       busy: "Finish the active task first.",
       stale: "This session changed. Select a message again.",
       unsupported: "This session does not support this action.",
@@ -409,7 +416,7 @@ var client = (() => {
       disabled: "Rewind is disabled.",
       cleanup: "Conversation rewound. Some associated data still needs cleanup.",
       invalid: "Invalid rewind details. Select a message again.",
-      keepDraft: "The composer already has a draft. Your existing draft is unchanged.",
+      fillBlocked: "Couldn’t fill in the original message. Copy it to keep it.",
       previewFailed: "Preview unavailable. Check your connection.",
       failed: "Action failed. Check your session and workspace.",
       unconfirmed: "Could not confirm the result. Refresh and check the conversation and files.",
@@ -438,7 +445,7 @@ var client = (() => {
   // src/dialog.js
   var import_react = __toESM(__require("react"), 1);
   var h = import_react.default.createElement;
-  function Recovery({ t, text }) {
+  function Recovery({ t, text, label }) {
     const [status, setStatus] = import_react.default.useState(null);
     const field = import_react.default.useRef(null);
     async function copy() {
@@ -453,7 +460,7 @@ var client = (() => {
     return h(
       "div",
       { className: "sbr-recovery" },
-      h("label", null, t("recovery"), h("textarea", { ref: field, rows: 4, readOnly: true, value: text })),
+      h("label", null, label ?? t("recovery"), h("textarea", { ref: field, rows: 4, readOnly: true, value: text })),
       h("button", { type: "button", className: "sbr-button", onClick: copy }, t("copy")),
       h("span", { role: "status" }, status && t(status))
     );
@@ -487,6 +494,7 @@ var client = (() => {
     const restoring = restoresFiles(mode);
     const impact = import_react.default.useMemo(() => fileImpact(preview.files), [preview.files]);
     const conflicts = impact.skipped;
+    const overwritesDraft = settings.refill && preview.role === "user" && !!preview.text && !!draft?.text;
     const reason = unavailable(mode ?? settings.defaultMode, preview, settings, draft);
     const explainDefault = !mode && settings.defaultMode === "both" && !unavailable("conversation", preview, settings, draft);
     const blocked = !mode || !!reason || restoring && conflicts > 0 && !skipConflicts;
@@ -531,6 +539,11 @@ var client = (() => {
             disabled && (explaining === value && disabled !== reason || explainDefault && value === "both") && h("small", null, explanation)
           );
         })),
+        overwritesDraft && h(
+          "div",
+          { className: "sbr-overwrite" },
+          h(Recovery, { text: draft.text, t, label: t("currentDraft") })
+        ),
         restoring && preview.files.length > 0 && h(
           "details",
           { className: "sbr-changes" },
@@ -560,6 +573,7 @@ var client = (() => {
           reason && !explainDefault && h("div", null, t(reason)),
           restoring && h("div", null, impactLabel(t, impact)),
           mode && preview.role === "user" && preview.hasAttachments && h("div", { className: "sbr-error" }, t("attachments")),
+          overwritesDraft && h("div", { className: "sbr-error" }, t("overwriteDraft")),
           mode && h("div", { className: "sbr-error" }, counted(t, "permanent", preview.turns))
         ),
         h(
@@ -796,7 +810,7 @@ var client = (() => {
   }
 
   // src/rewind.css
-  var rewind_default = ".sbr-action {\n  box-sizing: border-box;\n  display: inline-flex;\n  justify-content: center;\n  align-items: center;\n  flex: none;\n  width: calc(28px + var(--dsh-content-font-delta, 0px));\n  height: calc(28px + var(--dsh-content-font-delta, 0px));\n  padding: 6px;\n  border: 0;\n  border-radius: var(--dsw-radius-sm);\n  color: var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary));\n  background: transparent;\n  cursor: pointer;\n}\n.sbr-action svg {\n  flex: none;\n  width: calc(16px + var(--dsh-content-font-delta, 0px));\n  height: calc(16px + var(--dsh-content-font-delta, 0px));\n}\n.sbr-user svg {\n  width: calc(15px + var(--dsh-content-font-delta, 0px));\n  height: calc(15px + var(--dsh-content-font-delta, 0px));\n}\n.sbr-dialog, .sbr-toast {\n  box-sizing: border-box;\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  border-radius: var(--dsw-radius-panel);\n  border: 0;\n  background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent);\n  overflow-wrap: anywhere;\n}\n.sbr-toast {\n  position: fixed;\n  z-index: 1000;\n  top: max(24px, var(--dsh-frame-overlay-top, 24px));\n  left: 50%;\n  transform: translateX(-50%);\n  width: max-content;\n  max-width: calc(100% - 32px);\n  padding: 10px 16px;\n  pointer-events: none;\n}\n.sbr-dialog {\n  --sbr-gap: clamp(14px, 5vw, 24px);\n  position: fixed;\n  inset: 0;\n  width: min(464px, 100% - 2 * var(--sbr-gap));\n  max-height: calc(100dvh - 2 * max(var(--sbr-gap), var(--dsh-frame-overlay-top, 24px)));\n  margin: auto;\n  padding: 0;\n  pointer-events: auto;\n  overscroll-behavior: contain;\n}\n.sbr-dialog[open] { display: flex; flex-direction: column; overflow-y: auto; }\n.sbr-dialog::backdrop { background: var(--dsw-alias-bg-mask-1); backdrop-filter: var(--dsw-mask-blur); pointer-events: auto; }\n.sbr-head, .sbr-footer { display: flex; align-items: center; gap: 8px; }\n.sbr-head { flex: none; justify-content: space-between; padding: 16px var(--sbr-gap) 8px; }\n.sbr-head h2 { margin: 0; color: inherit; font-size: 16px; font-weight: 500; line-height: 24px; }\n.sbr-content { min-height: 0; padding: 0 var(--sbr-gap); overflow-y: auto; overscroll-behavior: contain; }\n.sbr-bottom { flex: none; padding: 6px var(--sbr-gap) 16px; }\n.sbr-status { padding-bottom: 20px; }\n.sbr-status progress { display: block; width: 100%; height: 6px; margin-top: 12px; }\n.sbr-subject {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n  overflow: hidden;\n  white-space: pre-wrap;\n  padding-inline-start: 10px;\n  border-inline-start: 2px solid var(--dsw-alias-border-l2);\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-secondary);\n}\n.sbr-dialog fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }\n.sbr-dialog p, .sbr-impact { font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); margin: 6px 0 0; }\n.sbr-dialog input, .sbr-dialog progress { accent-color: var(--dsw-alias-brand-primary); }\n.sbr-dialog input { flex: none; width: 15px; height: 15px; margin: 3px 0 0; cursor: inherit; }\n.sbr-dialog input[type=radio] { appearance: auto; }\n.sbr-dialog input[type=checkbox] { appearance: auto; }\n.sbr-option, .sbr-conflicts {\n  display: flex;\n  gap: 10px;\n  margin: 1px 0;\n  align-items: flex-start;\n  border-radius: var(--dsw-radius-md);\n  cursor: pointer;\n  padding: 7px 10px;\n}\n.sbr-option { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; row-gap: 0; }\n.sbr-option input { margin: 0; }\n.sbr-option small { grid-column: 2; }\n.sbr-option:has(:checked) { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent); }\n.sbr-option[data-disabled] { cursor: help; color: var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary)); }\n.sbr-option[data-disabled] input { pointer-events: none; }\n.sbr-conflicts { font-size: 13px; padding-inline: 0; }\n.sbr-dialog small { display: block; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }\n.sbr-dialog textarea {\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  resize: vertical;\n  margin: 8px 0 2px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: var(--dsw-radius-md);\n  color: inherit;\n  padding: 8px 10px;\n  background: var(--dsw-alias-bg-layer-1);\n  font: inherit;\n}\n.sbr-changes { margin-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 13px; }\n.sbr-changes summary { display: list-item; cursor: pointer; padding: 6px 0; }\n.sbr-file { margin-inline-start: 10px; color: var(--dsw-alias-label-secondary); }\n.sbr-file bdi { color: var(--dsw-alias-label-primary); }\n.sbr-file pre {\n  max-height: 30dvh;\n  overflow: auto;\n  overscroll-behavior: contain;\n  padding: 8px;\n  margin: 0;\n  background: var(--dsw-alias-bg-layer-1);\n  border-radius: var(--dsw-radius-sm);\n  font-size: 12px;\n  line-height: 18px;\n  white-space: pre;\n  user-select: text;\n}\n.sbr-dialog .sbr-error, .sbr-minus { color: var(--dsw-alias-state-error-primary); }\n.sbr-plus { color: var(--dsw-alias-state-success-primary); }\n.sbr-footer { flex-wrap: wrap; justify-content: flex-end; margin-top: 12px; }\n.sbr-button {\n  font: inherit;\n  min-height: 36px;\n  padding: 0 14px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n}\n.sbr-danger {\n  border-color: transparent;\n  color: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-layer-2));\n  background: var(--dsw-alias-state-error-primary);\n}\n.sbr-dialog button:disabled { opacity: .4; cursor: not-allowed; }\n.sbr-action:focus-visible, .sbr-dialog :focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }\n.sbr-dialog input:focus-visible { outline-offset: 2px; }\n.sbr-dialog .sbr-button:focus-visible { outline: 2px solid var(--dsw-alias-label-primary); outline-offset: 3px; }\n.sbr-recovery { padding: 12px 0 0 4px; }\n.sbr-recovery .sbr-button { margin: 8px 10px 0 0; }\n@media (hover: hover) {\n  .sbr-action:enabled:hover, .sbr-option:not([data-disabled]):hover, .sbr-conflicts:hover, .sbr-button:enabled:not(.sbr-danger):hover {\n    background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-1));\n    color: var(--dsw-alias-label-primary);\n  }\n  .sbr-button:enabled:hover { filter: brightness(.94); }\n}\n@media (max-height: 470px), (max-width: 360px) and (max-height: 600px) {\n  .sbr-dialog[open] { display: block; overflow-y: auto; }\n  .sbr-content { overflow-y: visible; }\n}\n@media (pointer: coarse) { .sbr-dialog textarea { font-size: 16px; } }\n";
+  var rewind_default = ".sbr-action {\n  box-sizing: border-box;\n  display: inline-flex;\n  justify-content: center;\n  align-items: center;\n  flex: none;\n  width: calc(28px + var(--dsh-content-font-delta, 0px));\n  height: calc(28px + var(--dsh-content-font-delta, 0px));\n  padding: 6px;\n  border: 0;\n  border-radius: var(--dsw-radius-sm);\n  color: var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary));\n  background: transparent;\n  cursor: pointer;\n}\n.sbr-action svg {\n  flex: none;\n  width: calc(16px + var(--dsh-content-font-delta, 0px));\n  height: calc(16px + var(--dsh-content-font-delta, 0px));\n}\n.sbr-user svg {\n  width: calc(15px + var(--dsh-content-font-delta, 0px));\n  height: calc(15px + var(--dsh-content-font-delta, 0px));\n}\n.sbr-dialog, .sbr-toast {\n  box-sizing: border-box;\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  border-radius: var(--dsw-radius-panel);\n  border: 0;\n  background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent);\n  overflow-wrap: anywhere;\n}\n.sbr-toast {\n  position: fixed;\n  z-index: 1000;\n  top: max(24px, var(--dsh-frame-overlay-top, 24px));\n  left: 50%;\n  transform: translateX(-50%);\n  width: max-content;\n  max-width: calc(100% - 32px);\n  padding: 10px 16px;\n  pointer-events: none;\n}\n.sbr-dialog {\n  --sbr-gap: clamp(14px, 5vw, 24px);\n  position: fixed;\n  inset: 0;\n  width: min(464px, 100% - 2 * var(--sbr-gap));\n  max-height: calc(100dvh - 2 * max(var(--sbr-gap), var(--dsh-frame-overlay-top, 24px)));\n  margin: auto;\n  padding: 0;\n  pointer-events: auto;\n  overscroll-behavior: contain;\n}\n.sbr-dialog[open] { display: flex; flex-direction: column; overflow-y: auto; }\n.sbr-dialog::backdrop { background: var(--dsw-alias-bg-mask-1); backdrop-filter: var(--dsw-mask-blur); pointer-events: auto; }\n.sbr-head, .sbr-footer { display: flex; align-items: center; gap: 8px; }\n.sbr-head { flex: none; justify-content: space-between; padding: 16px var(--sbr-gap) 8px; }\n.sbr-head h2 { margin: 0; color: inherit; font-size: 16px; font-weight: 500; line-height: 24px; }\n.sbr-content { min-height: 0; padding: 0 var(--sbr-gap); overflow-y: auto; overscroll-behavior: contain; }\n.sbr-bottom { flex: none; padding: 6px var(--sbr-gap) 16px; }\n.sbr-status { padding-bottom: 20px; }\n.sbr-status progress { display: block; width: 100%; height: 6px; margin-top: 12px; }\n.sbr-subject {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n  overflow: hidden;\n  white-space: pre-wrap;\n  padding-inline-start: 10px;\n  border-inline-start: 2px solid var(--dsw-alias-border-l2);\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-secondary);\n}\n.sbr-dialog fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }\n.sbr-dialog p, .sbr-impact { font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); margin: 6px 0 0; }\n.sbr-dialog input, .sbr-dialog progress { accent-color: var(--dsw-alias-brand-primary); }\n.sbr-dialog input { flex: none; width: 15px; height: 15px; margin: 3px 0 0; cursor: inherit; }\n.sbr-dialog input[type=radio] { appearance: auto; }\n.sbr-dialog input[type=checkbox] { appearance: auto; }\n.sbr-option, .sbr-conflicts {\n  display: flex;\n  gap: 10px;\n  margin: 1px 0;\n  align-items: flex-start;\n  border-radius: var(--dsw-radius-md);\n  cursor: pointer;\n  padding: 7px 10px;\n}\n.sbr-option { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; row-gap: 0; }\n.sbr-option input { margin: 0; }\n.sbr-option small { grid-column: 2; }\n.sbr-option:has(:checked) { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent); }\n.sbr-option[data-disabled] { cursor: help; color: var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary)); }\n.sbr-option[data-disabled] input { pointer-events: none; }\n.sbr-conflicts { font-size: 13px; padding-inline: 0; }\n.sbr-dialog small { display: block; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }\n.sbr-dialog textarea {\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  resize: vertical;\n  margin: 8px 0 2px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: var(--dsw-radius-md);\n  color: inherit;\n  padding: 8px 10px;\n  background: var(--dsw-alias-bg-layer-1);\n  font: inherit;\n}\n.sbr-changes { margin-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 13px; }\n.sbr-changes summary { display: list-item; cursor: pointer; padding: 6px 0; }\n.sbr-file { margin-inline-start: 10px; color: var(--dsw-alias-label-secondary); }\n.sbr-file bdi { color: var(--dsw-alias-label-primary); }\n.sbr-file pre {\n  max-height: 30dvh;\n  overflow: auto;\n  overscroll-behavior: contain;\n  padding: 8px;\n  margin: 0;\n  background: var(--dsw-alias-bg-layer-1);\n  border-radius: var(--dsw-radius-sm);\n  font-size: 12px;\n  line-height: 18px;\n  white-space: pre;\n  user-select: text;\n}\n.sbr-dialog .sbr-error, .sbr-minus { color: var(--dsw-alias-state-error-primary); }\n.sbr-plus { color: var(--dsw-alias-state-success-primary); }\n.sbr-footer { flex-wrap: wrap; justify-content: flex-end; margin-top: 12px; }\n.sbr-button {\n  font: inherit;\n  min-height: 36px;\n  padding: 0 14px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n}\n.sbr-danger {\n  border-color: transparent;\n  color: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-layer-2));\n  background: var(--dsw-alias-state-error-primary);\n}\n.sbr-dialog button:disabled { opacity: .4; cursor: not-allowed; }\n.sbr-action:focus-visible, .sbr-dialog :focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }\n.sbr-dialog input:focus-visible { outline-offset: 2px; }\n.sbr-dialog .sbr-button:focus-visible { outline: 2px solid var(--dsw-alias-label-primary); outline-offset: 3px; }\n.sbr-recovery { padding: 12px 0 0 4px; }\n.sbr-recovery .sbr-button { margin: 8px 10px 0 0; }\n.sbr-overwrite { margin-top: 10px; }\n@media (hover: hover) {\n  .sbr-action:enabled:hover, .sbr-option:not([data-disabled]):hover, .sbr-conflicts:hover, .sbr-button:enabled:not(.sbr-danger):hover {\n    background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-1));\n    color: var(--dsw-alias-label-primary);\n  }\n  .sbr-button:enabled:hover { filter: brightness(.94); }\n}\n@media (max-height: 470px), (max-width: 360px) and (max-height: 600px) {\n  .sbr-dialog[open] { display: block; overflow-y: auto; }\n  .sbr-content { overflow-y: visible; }\n}\n@media (pointer: coarse) { .sbr-dialog textarea { font-size: 16px; } }\n";
 
   // src/main.js
   var h2 = import_react2.default.createElement;
