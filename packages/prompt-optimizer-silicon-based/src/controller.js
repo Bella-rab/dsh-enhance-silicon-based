@@ -1,4 +1,4 @@
-import { compactPartialBuffer, parsePartialOptimizerOutput } from '../host/prompt.js'
+import { capConversationContext, compactPartialBuffer, parsePartialOptimizerOutput } from '../host/prompt.js'
 import { NS } from './locale.js'
 
 const ROUTE = `api/${NS}/optimize`
@@ -109,6 +109,44 @@ export function shouldAutoClose(input) {
   )
 }
 
+function flattenText(content) {
+  if (!Array.isArray(content)) return ''
+  return content
+    .map(block => (block && typeof block === 'object' && block.type === 'text' ? String(block.text ?? '') : ''))
+    .filter(Boolean)
+    .join('\n')
+    .trim()
+}
+
+/** Most recent 4 user messages + 4 assistant replies in original order, then fitted to the shared budget. */
+function sampleContextTurns(turns) {
+  const users = turns.map((turn, index) => ({ turn, index })).filter(x => x.turn.role === 'user').slice(-4)
+  const assistants = turns.map((turn, index) => ({ turn, index })).filter(x => x.turn.role === 'assistant').slice(-4)
+  const merged = [...users, ...assistants].sort((a, b) => a.index - b.index).map(x => x.turn)
+  return capConversationContext(merged)
+}
+
+/**
+ * Extract conversation context from the session event window: human user messages
+ * (source.kind === 'user') and assistant replies (assistant/message).
+ */
+export function extractContextTurns(entries) {
+  const turns = []
+  for (const entry of entries ?? []) {
+    const event = entry?.event
+    if (!event || typeof event !== 'object') continue
+    if (event.type === 'user/message') {
+      if (event.data?.source?.kind !== 'user') continue
+      const text = flattenText(event.data.content)
+      if (text) turns.push({ role: 'user', text })
+    } else if (event.type === 'assistant/message') {
+      const text = flattenText(event.data?.message?.content)
+      if (text) turns.push({ role: 'assistant', text })
+    }
+  }
+  return sampleContextTurns(turns)
+}
+
 /**
  * Build the replacement for the composer draft.
  * When the draft still equals the optimized one, the payload is a DraftSnapshot (text + reference chips + command chip)
@@ -178,14 +216,17 @@ export function createOptimizerController(ctx, settings, t) {
     if (parsed.commandOnly) {
       set({
         open: true, status: 'error', error: t('errorCommandOnly'), live: null, result: null,
-        last: {
-          input: snapshot, draft: parsed.draft, prefix: parsed.prefix, commandToken: parsed.commandToken,
-          sessionId, body: '', direction, backup: draftSnapshot(input),
-        },
+        last: { input: snapshot, sessionId, direction, body: '', draft: parsed.draft, prefix: parsed.prefix, commandToken: parsed.commandToken, backup: draftSnapshot(input) },
         applied: null, direction,
       })
       return
     }
+    // Lightweight memory chain: carry the previous result when the draft changed since then.
+    const previous = state.result && state.result.wellFormed && state.last?.sessionId === sessionId &&
+      state.last.body !== parsed.body && values.includeContext !== false
+      ? state.result.optimized
+      : undefined
+    const references = captureReferences(input, parsed.bodyOffset, parsed.body.length)
     abort?.abort()
     clearLiveTimer()
     liveRaw = ''
@@ -205,28 +246,44 @@ export function createOptimizerController(ctx, settings, t) {
       set({ status: 'error', live: null, error: t('errorTimeout', { seconds }) })
     }
     const startedAt = Date.now()
-    const references = captureReferences(input, parsed.bodyOffset, parsed.body.length)
     set({
       open: true, status: 'loading', error: null, result: null, live: { analysis: '', optimized: '' },
       last: {
-        input: snapshot, draft: parsed.draft, prefix: parsed.prefix, commandToken: parsed.commandToken,
-        body: parsed.body, sessionId, direction, backup: draftSnapshot(input),
+        input: snapshot, sessionId, direction, body: parsed.body, draft: parsed.draft,
+        prefix: parsed.prefix, commandToken: parsed.commandToken, backup: draftSnapshot(input),
       },
       applied: null, direction,
     })
     try {
-      let selection
-      try {
-        const directoryState = await ctx.modelDirectories.directoryFor(sessionId).load()
-        const current = directoryState?.current
-        if (current?.provider && current.model) {
-          selection = { provider: current.provider, model: current.model }
-        } else {
-          console.warn(`[${NS}] 会话没有可用的模型选择,改用 Host 回退:`, directoryState?.error ?? current)
-        }
-      } catch (cause) {
-        console.warn(`[${NS}] 会话模型查询失败,改用 Host 回退:`, cause)
-      }
+      const [selection, context] = await Promise.all([
+        (async () => {
+          if (String(values.model ?? '').trim()) return undefined
+          try {
+            const directoryState = await ctx.modelDirectories.directoryFor(sessionId).load()
+            const current = directoryState?.current
+            if (current?.provider && current.model) {
+              return { provider: current.provider, model: current.model, reasoningEffort: current.reasoningEffort }
+            }
+            console.warn(`[${NS}] 会话没有可用的模型选择,改用 Host 回退:`, directoryState?.error ?? current)
+          } catch (cause) {
+            console.warn(`[${NS}] 会话模型查询失败,改用 Host 回退:`, cause)
+          }
+          return undefined
+        })(),
+        (async () => {
+          if (values.includeContext === false) return undefined
+          try {
+            const entries = ctx.sessions?.binding?.(sessionId)?.eventSource?.getSnapshot?.()?.entries
+            if (entries?.length) {
+              const turns = extractContextTurns(entries)
+              if (turns.length) return turns
+            }
+          } catch (cause) {
+            console.warn(`[${NS}] 读取会话事件窗口失败,按无上下文优化:`, cause)
+          }
+          return undefined
+        })(),
+      ])
       const resp = await fetch(ROUTE, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -235,6 +292,9 @@ export function createOptimizerController(ctx, settings, t) {
           sessionId,
           provider: selection?.provider,
           model: selection?.model,
+          reasoningEffort: selection?.reasoningEffort,
+          context,
+          previous,
           direction,
           references,
         }),
@@ -305,6 +365,7 @@ export function createOptimizerController(ctx, settings, t) {
                 provider: String(event.provider ?? ''),
                 model: String(event.model ?? ''),
                 fallbackUsed: event.fallbackUsed === true,
+                fallbackReason: typeof event.fallbackReason === 'string' && event.fallbackReason ? event.fallbackReason : undefined,
                 durationMs: Date.now() - startedAt,
                 references: Array.isArray(event.references) ? event.references : [],
                 protectedLost: event.protectedLost === true,

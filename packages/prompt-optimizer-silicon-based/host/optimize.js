@@ -1,14 +1,17 @@
 import {
-  DIRECTIONS, buildSystemPrompt, buildUserPayload, createThinkFilter, estimateTokens, parseOptimizerOutput,
-  protectDraft, restoreProtected,
+  DIRECTIONS, buildSystemPrompt, buildUserPayload, capConversationContext, createThinkFilter, estimateTokens,
+  parseOptimizerOutput, protectDraft, restoreProtected,
 } from './prompt.js'
 
 const NS = 'prompt-optimizer-silicon-based'
 const MAX_CONCURRENT_OPTIMIZES = 3
 const MAX_BODY_BYTES = 256 * 1024
 const SSE_HEARTBEAT_MS = 15_000
+const MAX_PREVIOUS_CHARS = 1500
+const TEST_TIMEOUT_MS = 20_000
 // Providers such as opencode require a session header; use a synthetic id when the caller sends none.
 const ONESHOT_SESSION_ID = 'prompt-optimizer-one-shot'
+const TEST_SESSION_ID = 'prompt-optimizer-connectivity-test'
 
 const NO_ROUTE_MESSAGE = '未找到可用模型。请先在「设置 → 模型」中配置提供方,或在「更好的 DSH 配置 → 提示词优化」中固定模型。'
 
@@ -44,6 +47,19 @@ async function readBody(request) {
   return { value: parsed }
 }
 
+function parseContextInput(value) {
+  if (!Array.isArray(value)) return undefined
+  const turns = []
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue
+    const { role, text } = item
+    if ((role === 'user' || role === 'assistant') && typeof text === 'string' && text.trim()) {
+      turns.push({ role, text: text.trim() })
+    }
+  }
+  return turns.length ? capConversationContext(turns) : undefined
+}
+
 // Streaming chunk folding. A finish with error/aborted throws; max-tokens marks truncation.
 async function collectText(stream, onDelta) {
   let deltas = ''
@@ -77,10 +93,53 @@ async function collectText(stream, onDelta) {
   return { text, truncated }
 }
 
-// Request selection → host default model → first registered provider.
-async function resolveRoute(ctx, bodyProvider, bodyModel) {
-  let provider = asOptionalString(bodyProvider)
-  let model = asOptionalString(bodyModel)
+/* Reasoning-effort ranking: read the strength ordinal from the effort id/name. */
+const EFFORT_RANK = [
+  { rank: 4, re: /(?:^|[^a-z])(?:x[\s_-]?high|very[\s_-]?high|maximum|max|highest)(?:$|[^a-z])|最高/i },
+  { rank: 3, re: /(?:^|[^a-z])high(?:$|[^a-z])|高/i },
+  { rank: 2, re: /(?:^|[^a-z])(?:medium|mid(?:dle)?|standard|default)(?:$|[^a-z])|中/i },
+  { rank: 1, re: /(?:^|[^a-z])(?:minimal|minimum|lowest|low)(?:$|[^a-z])|最少|最低|低/i },
+  { rank: 0, re: /(?:^|[^a-z])(?:none|off|disabled|no[\s_-]?reasoning)(?:$|[^a-z])|^(?:0)$/i },
+]
+
+function effortRank(id, name) {
+  for (const { rank, re } of EFFORT_RANK) {
+    if (re.test(id) || re.test(name)) return rank
+  }
+  return undefined
+}
+
+// Lowest effort tier of one route by readable strength ordinal; unknown ids return undefined (caller falls back to the session value).
+async function resolveLowestEffort(llm, provider, model) {
+  try {
+    const efforts = (await llm.resolveModelInfo(provider, model)).reasoning?.efforts
+    if (!efforts?.length) return undefined
+    let best
+    for (const effort of efforts) {
+      const rank = effortRank(String(effort.id), String(effort.name ?? ''))
+      if (rank === undefined) continue
+      if (!best || rank < best.rank) best = { id: String(effort.id), rank }
+    }
+    return best?.id
+  } catch {
+    return undefined
+  }
+}
+
+// Pinned model → session selection → host default model → first registered provider.
+async function resolveRoute(ctx, pinnedModel, bodyProvider, bodyModel) {
+  let provider
+  let model
+  const pinned = asOptionalString(pinnedModel)
+  if (pinned) {
+    const slash = pinned.indexOf('/')
+    if (slash > 0 && slash < pinned.length - 1) {
+      provider = pinned.slice(0, slash)
+      model = pinned.slice(slash + 1)
+    }
+  }
+  provider ??= asOptionalString(bodyProvider)
+  model ??= asOptionalString(bodyModel)
   if (!provider && !model) {
     const defaults = ctx.get('agentDefaultModel')
     const selected = defaults?.currentSelection?.()
@@ -103,6 +162,17 @@ async function resolveRoute(ctx, bodyProvider, bodyModel) {
 
 export function createRoutes(ctx, settings) {
   let inFlight = 0
+  // Route → lowest effort tier cache (instances live with the plugin; failures are not cached).
+  const effortCache = new Map()
+  const EFFORT_CACHE_TTL = 10 * 60 * 1000
+  const lowestEffort = async (llm, provider, model) => {
+    const key = `${provider}/${model}`
+    const hit = effortCache.get(key)
+    if (hit && Date.now() - hit.at < EFFORT_CACHE_TTL) return hit.effort
+    const effort = await resolveLowestEffort(llm, provider, model)
+    if (effort !== undefined) effortCache.set(key, { effort, at: Date.now() })
+    return effort
+  }
 
   async function handleOptimize(request) {
     const parsedBody = await readBody(request)
@@ -122,16 +192,33 @@ export function createRoutes(ctx, settings) {
       const direction = DIRECTIONS.includes(body.direction)
         ? body.direction
         : DIRECTIONS.includes(cfg.direction) ? cfg.direction : 'default'
-      const route = await resolveRoute(ctx, body.provider, body.model)
+      const route = await resolveRoute(ctx, cfg.model, body.provider, body.model)
       if (!route) return json(409, { ok: false, error: NO_ROUTE_MESSAGE })
 
       const sessionId = asOptionalString(body.sessionId) ?? ONESHOT_SESSION_ID
+      const routes = [route]
+      const fallbackRaw = asOptionalString(cfg.fallbackModel)
+      if (fallbackRaw) {
+        const slash = fallbackRaw.indexOf('/')
+        if (slash > 0 && slash < fallbackRaw.length - 1) {
+          const fallback = { provider: fallbackRaw.slice(0, slash), model: fallbackRaw.slice(slash + 1) }
+          if (fallback.provider !== route.provider || fallback.model !== route.model) routes.push(fallback)
+        }
+      }
+
+      const context = cfg.includeContext === false ? undefined : parseContextInput(body.context)
+      const previousRaw = cfg.includeContext === false ? undefined : asOptionalString(body.previous)
+      const previous = previousRaw
+        ? previousRaw.length > MAX_PREVIOUS_CHARS ? `${previousRaw.slice(0, MAX_PREVIOUS_CHARS)}…` : previousRaw
+        : undefined
       const protectedDraft = protectDraft(text, body.references)
-      const payloadText = buildUserPayload(protectedDraft.text, language)
-      const system = buildSystemPrompt(language, mode, direction)
+      const payloadText = buildUserPayload(protectedDraft.text, language, context, previous)
+      const system = buildSystemPrompt(language, mode, context?.length ? 'intent' : 'template', direction)
       const maxTokens = cfg.autoMaxTokens === false
         ? cfg.maxTokens
         : Math.min(32768, Math.max(cfg.maxTokens, Math.ceil(estimateTokens(text) * (mode === 'fast' ? 1.5 : 2))))
+      const sessionEffort = asOptionalString(body.reasoningEffort)
+      const preferSessionEffort = cfg.reasoningEffort === 'session'
       const timeoutSec = Number(cfg.timeoutSeconds) > 0 ? Number(cfg.timeoutSeconds) : 120
       const temperature = Number.isFinite(cfg.temperature) ? cfg.temperature : 0.2
 
@@ -163,28 +250,47 @@ export function createRoutes(ctx, settings) {
             abort.abort()
           }, timeoutSec * 1000)
           try {
+            let sentAny = false
+            let used = routes[0]
             let raw = null
             let lastError = null
-            try {
-              const options = {
-                provider: route.provider,
-                model: route.model,
-                system,
-                messages: [{ role: 'user', content: [{ type: 'text', text: payloadText }] }],
-                maxTokens,
-                temperature,
-                signal: abort.signal,
-                sessionId,
+            let fallbackReason
+            for (const attempt of routes) {
+              used = attempt
+              try {
+                const options = {
+                  provider: attempt.provider,
+                  model: attempt.model,
+                  system,
+                  messages: [{ role: 'user', content: [{ type: 'text', text: payloadText }] }],
+                  maxTokens,
+                  temperature,
+                  signal: abort.signal,
+                  sessionId,
+                }
+                let effort = sessionEffort
+                if (!preferSessionEffort) {
+                  effort = (await lowestEffort(ctx.llm, attempt.provider, attempt.model)) ?? sessionEffort
+                }
+                if (effort) options.reasoningEffort = effort
+                const thinkFilter = createThinkFilter()
+                raw = await collectText(ctx.llm.stream(options), delta => {
+                  sentAny = true
+                  const clean = thinkFilter.push(delta)
+                  if (clean) send({ type: 'delta', text: clean })
+                })
+                const thinkTail = thinkFilter.flush()
+                if (thinkTail) send({ type: 'delta', text: thinkTail })
+                lastError = null
+                break
+              } catch (error) {
+                lastError = error
+                if (timedOut || abort.signal.aborted || sentAny) break
+                if (attempt !== routes[routes.length - 1]) {
+                  fallbackReason = error instanceof Error ? error.message : String(error)
+                  console.error(`[${NS}] 主路由 ${attempt.provider}/${attempt.model} 失败,尝试回退路由:`, error)
+                }
               }
-              const thinkFilter = createThinkFilter()
-              raw = await collectText(ctx.llm.stream(options), delta => {
-                const clean = thinkFilter.push(delta)
-                if (clean) send({ type: 'delta', text: clean })
-              })
-              const thinkTail = thinkFilter.flush()
-              if (thinkTail) send({ type: 'delta', text: thinkTail })
-            } catch (error) {
-              lastError = error
             }
             if (raw) {
               const parsed = parseOptimizerOutput(raw.text, mode)
@@ -195,8 +301,10 @@ export function createRoutes(ctx, settings) {
                 optimized: restored.text,
                 wellFormed: parsed.wellFormed,
                 truncated: raw.truncated,
-                provider: route.provider,
-                model: route.model,
+                provider: used.provider,
+                model: used.model,
+                fallbackUsed: used !== routes[0],
+                ...(fallbackReason ? { fallbackReason } : {}),
                 references: restored.references,
                 protectedLost: restored.corrected,
               })
@@ -251,7 +359,52 @@ export function createRoutes(ctx, settings) {
     }
   }
 
+  // Connectivity probe: tiny 32-token call through the same route resolution, 20s cap; reports failure in JSON.
+  async function handleTest(request) {
+    const parsedBody = await readBody(request)
+    if (parsedBody.error) return parsedBody.error
+    const body = parsedBody.value
+    const cfg = settings()
+    const route = await resolveRoute(ctx, cfg.model, body.provider, body.model)
+    if (!route) return json(409, { ok: false, error: NO_ROUTE_MESSAGE })
+    const abort = new AbortController()
+    const onAbort = () => abort.abort()
+    if (request.signal.aborted) abort.abort()
+    else request.signal.addEventListener('abort', onAbort, { once: true })
+    let timedOut = false
+    const timer = setTimeout(() => {
+      timedOut = true
+      abort.abort()
+    }, TEST_TIMEOUT_MS)
+    const started = Date.now()
+    try {
+      const result = await collectText(ctx.llm.stream({
+        provider: route.provider,
+        model: route.model,
+        messages: [{ role: 'user', content: [{ type: 'text', text: 'ping' }] }],
+        maxTokens: 32,
+        signal: abort.signal,
+        sessionId: TEST_SESSION_ID,
+      }))
+      return json(200, {
+        ok: true,
+        provider: route.provider,
+        model: route.model,
+        latencyMs: Date.now() - started,
+        reply: result.text.slice(0, 80),
+      })
+    } catch (error) {
+      if (timedOut) return json(200, { ok: false, error: '连接测试超时(20s 无响应)' })
+      if (!abort.signal.aborted) return json(200, { ok: false, error: error instanceof Error ? error.message : String(error) })
+      return json(200, { ok: false, error: '连接测试已取消' })
+    } finally {
+      clearTimeout(timer)
+      request.signal.removeEventListener('abort', onAbort)
+    }
+  }
+
   return {
     optimize: { path: `/api/${NS}/optimize`, methods: ['POST'], requestBody: 'buffered', fetch: handleOptimize },
+    test: { path: `/api/${NS}/test`, methods: ['POST'], requestBody: 'buffered', fetch: handleTest },
   }
 }

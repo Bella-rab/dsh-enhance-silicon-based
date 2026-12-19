@@ -77,6 +77,46 @@ The full optimized prompt text
 ${MARKERS.end}
 
 Do not output anything outside these markers.`;
+  var CONTEXT_MAX_TURNS = 8;
+  var CONTEXT_MAX_CHARS = 1600;
+  var CONTEXT_TURN_MAX_CHARS = 600;
+  var CONTEXT_USER_BUDGET = 800;
+  function capConversationContext(turns) {
+    const recent = turns.filter((t) => t.text.trim()).slice(-CONTEXT_MAX_TURNS).map((t) => ({
+      role: t.role,
+      text: t.text.trim().length > CONTEXT_TURN_MAX_CHARS ? `${t.text.trim().slice(0, CONTEXT_TURN_MAX_CHARS)}…` : t.text.trim()
+    }));
+    if (recent.length === 0) return [];
+    const indexed = recent.map((turn, index) => ({ turn, index }));
+    const kept = /* @__PURE__ */ new Map();
+    let budget = CONTEXT_MAX_CHARS;
+    const users = indexed.filter((x) => x.turn.role === "user");
+    let userBudget = Math.min(CONTEXT_USER_BUDGET, budget);
+    for (let i = users.length - 1; i >= 0; i--) {
+      const { turn, index } = users[i];
+      const mustKeep = ![...kept.values()].some((t) => t.role === "user");
+      if (turn.text.length <= userBudget) {
+        kept.set(index, turn);
+        userBudget -= turn.text.length;
+        budget -= turn.text.length;
+      } else if (mustKeep) {
+        const slice = userBudget > 16 ? userBudget : Math.min(16, budget);
+        if (slice > 0) {
+          kept.set(index, { role: turn.role, text: `${turn.text.slice(0, slice)}…` });
+          userBudget -= slice;
+          budget -= slice;
+        }
+      }
+    }
+    const assistants = indexed.filter((x) => x.turn.role === "assistant");
+    for (let i = assistants.length - 1; i >= 0; i--) {
+      const { turn, index } = assistants[i];
+      if (turn.text.length > budget) continue;
+      kept.set(index, turn);
+      budget -= turn.text.length;
+    }
+    return [...kept.entries()].sort(([a], [b]) => a - b).map(([, turn]) => turn);
+  }
   var THINK_OPEN = "<think>";
   var THINK_CLOSE = "</think>";
   function stripThinkBlocks(text) {
@@ -165,6 +205,12 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       directionConcise: "更精简",
       directionDetailed: "更详细",
       directionStructured: "结构化",
+      settingsModel: "优化用模型",
+      modelFollow: "跟随当前会话",
+      modelNone: "无",
+      modelCatalogLoading: "正在加载模型目录…",
+      modelCatalogError: "模型目录加载失败:{error}",
+      settingsFallbackModel: "回退模型",
       settingsLanguage: "提示语言",
       languageZh: "中文",
       languageEn: "English",
@@ -173,12 +219,18 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       modeFast: "快速",
       modeFull: "完整",
       settingsModeHint: "快速只输出优化稿;完整额外输出分析诊断",
+      settingsEffort: "推理强度",
+      effortLowest: "最低档",
+      effortSession: "跟随会话",
+      settingsEffortHint: "最低档可显著缩短推理模型的等待",
       settingsMaxTokens: "最大输出 Token",
       settingsTimeout: "超时时间",
       seconds: "{n} 秒",
       settingsTemperature: "采样温度",
       settingsAutoMaxTokens: "输出上限自适应",
       settingsAutoMaxTokensHint: "长草稿自动提高上限,避免截断",
+      settingsIncludeContext: "携带上下文",
+      settingsIncludeContextHint: "参考当前会话的近期对话,优化方向更贴合",
       saveFailed: "未能保存,请重试。",
       buttonOptimize: "优化",
       buttonOptimizing: "优化中…",
@@ -201,18 +253,22 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       copy: "复制",
       copied: "已复制 ✓",
       reoptimize: "重新优化",
-      reoptimizeTitle: "重新运行优化",
+      reoptimizeTitle: "重新运行优化:若草稿相对上一轮有改动,会携带上轮结果续改",
       undo: "撤回",
       applied: "已替换 ✓",
       undone: "已撤回 ✓",
+      fallbackUsed: "已回退",
       duration: "用时",
       truncated: "输出达到 Token 上限被截断。可在「更好的 DSH 配置 → 提示词优化」中调高「最大输出 Token」。",
       notWellFormed: "模型未完全遵守输出格式,以上内容可能混入多余文字,替换前请扫一眼。",
       protectedLost: "模型未完整保留引用或代码块,已自动校正还原,替换前请检查。",
-      errorCommandOnly: "检测到斜杠命令但没有正文:请先输入要优化的内容。",
-      errorTimeout: "请求超时(客户端 {seconds} 秒无响应,Host 可能未运行)。可在「更好的 DSH 配置 → 提示词优化」中调高「超时时间」。",
       directionLabel: "优化方向",
       directionTitle: "切换方向会重新生成优化稿",
+      testConnection: "测试连接",
+      testing: "测试中…",
+      testOk: "连接正常:{provider} / {model}({latencyMs}ms)",
+      errorCommandOnly: "检测到斜杠命令但没有正文:请先输入要优化的内容。",
+      errorTimeout: "请求超时(客户端 {seconds} 秒无响应,Host 可能未运行)。可在「更好的 DSH 配置 → 提示词优化」中调高「超时时间」。",
       shortcutLabel: "优化输入框提示词",
       shortcutEmpty: "输入框里还没有可优化的提示词"
     },
@@ -223,6 +279,12 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       directionConcise: "More concise",
       directionDetailed: "More detailed",
       directionStructured: "Structured",
+      settingsModel: "Optimizer model",
+      modelFollow: "Follow current session",
+      modelNone: "None",
+      modelCatalogLoading: "Loading the model catalog…",
+      modelCatalogError: "Could not load the model catalog: {error}",
+      settingsFallbackModel: "Fallback model",
       settingsLanguage: "Instruction language",
       languageZh: "中文",
       languageEn: "English",
@@ -231,12 +293,18 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       modeFast: "Fast",
       modeFull: "Full",
       settingsModeHint: "Fast returns the rewrite only; Full adds an analysis pass",
+      settingsEffort: "Reasoning effort",
+      effortLowest: "Lowest",
+      effortSession: "Follow session",
+      settingsEffortHint: "The lowest tier shortens the wait on reasoning models",
       settingsMaxTokens: "Max output tokens",
       settingsTimeout: "Timeout",
       seconds: "{n} s",
       settingsTemperature: "Temperature",
       settingsAutoMaxTokens: "Adaptive output cap",
       settingsAutoMaxTokensHint: "Raise the cap for long drafts instead of truncating them",
+      settingsIncludeContext: "Include context",
+      settingsIncludeContextHint: "Read the session’s recent conversation so the rewrite matches your intent",
       saveFailed: "Couldn’t save changes. Try again.",
       buttonOptimize: "Optimize",
       buttonOptimizing: "Optimizing…",
@@ -259,18 +327,22 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       copy: "Copy",
       copied: "Copied ✓",
       reoptimize: "Re-optimize",
-      reoptimizeTitle: "Run the optimization again",
+      reoptimizeTitle: "Run again: carries the previous result when the draft changed since then",
       undo: "Undo",
       applied: "Applied ✓",
       undone: "Undone ✓",
+      fallbackUsed: "fallback",
       duration: "took",
       truncated: "Output hit the token cap and was truncated. Raise “Max output tokens” in Better DSH settings → Prompt optimizer.",
       notWellFormed: "The model did not fully follow the output format; the content above may contain extra text — review before replacing.",
       protectedLost: "The model did not keep every reference or code block; they were restored automatically — review before replacing.",
-      errorCommandOnly: "A slash command without a body was found: type what you want optimized after the command.",
-      errorTimeout: "Request timed out ({seconds}s without a reply from the Host). Raise “Timeout” in Better DSH settings → Prompt optimizer.",
       directionLabel: "Direction",
       directionTitle: "Changing the direction regenerates the optimized prompt",
+      testConnection: "Test connection",
+      testing: "Testing…",
+      testOk: "Connected: {provider} / {model} ({latencyMs}ms)",
+      errorCommandOnly: "A slash command without a body was found: type what you want optimized after the command.",
+      errorTimeout: "Request timed out ({seconds}s without a reply from the Host). Raise “Timeout” in Better DSH settings → Prompt optimizer.",
       shortcutLabel: "Optimize the prompt in the input box",
       shortcutEmpty: "There is no prompt to optimize in the input box"
     }
@@ -361,6 +433,32 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
     if (!input.open || input.status === "loading") return false;
     return input.phase === "sending" || input.phase === "submitting" || !input.draft.trim() || !input.prevRunning && input.running || input.queued > input.prevQueued;
   }
+  function flattenText(content) {
+    if (!Array.isArray(content)) return "";
+    return content.map((block) => block && typeof block === "object" && block.type === "text" ? String(block.text ?? "") : "").filter(Boolean).join("\n").trim();
+  }
+  function sampleContextTurns(turns) {
+    const users = turns.map((turn, index) => ({ turn, index })).filter((x) => x.turn.role === "user").slice(-4);
+    const assistants = turns.map((turn, index) => ({ turn, index })).filter((x) => x.turn.role === "assistant").slice(-4);
+    const merged = [...users, ...assistants].sort((a, b) => a.index - b.index).map((x) => x.turn);
+    return capConversationContext(merged);
+  }
+  function extractContextTurns(entries) {
+    const turns = [];
+    for (const entry of entries ?? []) {
+      const event = entry?.event;
+      if (!event || typeof event !== "object") continue;
+      if (event.type === "user/message") {
+        if (event.data?.source?.kind !== "user") continue;
+        const text = flattenText(event.data.content);
+        if (text) turns.push({ role: "user", text });
+      } else if (event.type === "assistant/message") {
+        const text = flattenText(event.data?.message?.content);
+        if (text) turns.push({ role: "assistant", text });
+      }
+    }
+    return sampleContextTurns(turns);
+  }
   function buildReplacePayload(last, result, currentInput) {
     const optimized = typeof result?.optimized === "string" ? result.optimized : "";
     const fresh = draftSnapshot(currentInput);
@@ -418,21 +516,14 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
           error: t("errorCommandOnly"),
           live: null,
           result: null,
-          last: {
-            input: snapshot,
-            draft: parsed.draft,
-            prefix: parsed.prefix,
-            commandToken: parsed.commandToken,
-            sessionId,
-            body: "",
-            direction,
-            backup: draftSnapshot(input)
-          },
+          last: { input: snapshot, sessionId, direction, body: "", draft: parsed.draft, prefix: parsed.prefix, commandToken: parsed.commandToken, backup: draftSnapshot(input) },
           applied: null,
           direction
         });
         return;
       }
+      const previous = state.result && state.result.wellFormed && state.last?.sessionId === sessionId && state.last.body !== parsed.body && values.includeContext !== false ? state.result.optimized : void 0;
+      const references = captureReferences(input, parsed.bodyOffset, parsed.body.length);
       abort?.abort();
       clearLiveTimer();
       liveRaw = "";
@@ -452,7 +543,6 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         set({ status: "error", live: null, error: t("errorTimeout", { seconds }) });
       };
       const startedAt = Date.now();
-      const references = captureReferences(input, parsed.bodyOffset, parsed.body.length);
       set({
         open: true,
         status: "loading",
@@ -461,30 +551,47 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         live: { analysis: "", optimized: "" },
         last: {
           input: snapshot,
+          sessionId,
+          direction,
+          body: parsed.body,
           draft: parsed.draft,
           prefix: parsed.prefix,
           commandToken: parsed.commandToken,
-          body: parsed.body,
-          sessionId,
-          direction,
           backup: draftSnapshot(input)
         },
         applied: null,
         direction
       });
       try {
-        let selection;
-        try {
-          const directoryState = await ctx.modelDirectories.directoryFor(sessionId).load();
-          const current = directoryState?.current;
-          if (current?.provider && current.model) {
-            selection = { provider: current.provider, model: current.model };
-          } else {
-            console.warn(`[${NS}] 会话没有可用的模型选择,改用 Host 回退:`, directoryState?.error ?? current);
-          }
-        } catch (cause) {
-          console.warn(`[${NS}] 会话模型查询失败,改用 Host 回退:`, cause);
-        }
+        const [selection, context] = await Promise.all([
+          (async () => {
+            if (String(values.model ?? "").trim()) return void 0;
+            try {
+              const directoryState = await ctx.modelDirectories.directoryFor(sessionId).load();
+              const current = directoryState?.current;
+              if (current?.provider && current.model) {
+                return { provider: current.provider, model: current.model, reasoningEffort: current.reasoningEffort };
+              }
+              console.warn(`[${NS}] 会话没有可用的模型选择,改用 Host 回退:`, directoryState?.error ?? current);
+            } catch (cause) {
+              console.warn(`[${NS}] 会话模型查询失败,改用 Host 回退:`, cause);
+            }
+            return void 0;
+          })(),
+          (async () => {
+            if (values.includeContext === false) return void 0;
+            try {
+              const entries = ctx.sessions?.binding?.(sessionId)?.eventSource?.getSnapshot?.()?.entries;
+              if (entries?.length) {
+                const turns = extractContextTurns(entries);
+                if (turns.length) return turns;
+              }
+            } catch (cause) {
+              console.warn(`[${NS}] 读取会话事件窗口失败,按无上下文优化:`, cause);
+            }
+            return void 0;
+          })()
+        ]);
         const resp = await fetch(ROUTE, {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -493,6 +600,9 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
             sessionId,
             provider: selection?.provider,
             model: selection?.model,
+            reasoningEffort: selection?.reasoningEffort,
+            context,
+            previous,
             direction,
             references
           }),
@@ -562,6 +672,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
                   provider: String(event.provider ?? ""),
                   model: String(event.model ?? ""),
                   fallbackUsed: event.fallbackUsed === true,
+                  fallbackReason: typeof event.fallbackReason === "string" && event.fallbackReason ? event.fallbackReason : void 0,
                   durationMs: Date.now() - startedAt,
                   references: Array.isArray(event.references) ? event.references : [],
                   protectedLost: event.protectedLost === true
@@ -636,26 +747,38 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
   var DEFAULTS = {
     direction: "default",
     language: "zh",
+    model: "",
+    fallbackModel: "",
     mode: "fast",
+    reasoningEffort: "lowest",
     maxTokens: 8192,
     timeoutSeconds: 120,
     temperature: 0.2,
-    autoMaxTokens: true
+    autoMaxTokens: true,
+    includeContext: true
   };
   var CHOICE_FIELDS = {
     direction: ["default", "concise", "detailed", "structured"],
     language: ["zh", "en"],
     mode: ["fast", "full"],
+    reasoningEffort: ["lowest", "session"],
     maxTokens: [4096, 8192, 16384, 32768],
     timeoutSeconds: [60, 120, 300, 600],
     temperature: [0, 0.2, 0.5, 1]
   };
-  var BOOLEAN_FIELDS = ["autoMaxTokens"];
+  var MODEL_FIELDS = ["model", "fallbackModel"];
+  var MODEL_FOLLOW = "follow";
+  var MODEL_NONE = "none";
+  var sentinelFor = (field) => field === "model" ? MODEL_FOLLOW : MODEL_NONE;
+  var BOOLEAN_FIELDS = ["autoMaxTokens", "includeContext"];
   function normalizeSettings(raw) {
     const source = raw && typeof raw === "object" ? raw : {};
     const values = { ...DEFAULTS };
     for (const [field, allowed] of Object.entries(CHOICE_FIELDS)) {
       if (allowed.includes(source[field])) values[field] = source[field];
+    }
+    for (const field of MODEL_FIELDS) {
+      if (typeof source[field] === "string") values[field] = source[field];
     }
     for (const field of BOOLEAN_FIELDS) {
       if (typeof source[field] === "boolean") values[field] = source[field];
@@ -667,9 +790,12 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
     const t = ctx.locale.bind(NS);
     const listeners = /* @__PURE__ */ new Set();
     const failures = /* @__PURE__ */ new Set();
+    let catalog = { status: "idle", groups: [], error: null };
+    let catalogVersion = 0;
     let unsubscribeForm = null;
     let cachedMenu = null;
     let menuForm = null;
+    let menuVersion = -1;
     let cachedValues = null;
     let valuesForm = null;
     let valuesRaw = null;
@@ -700,12 +826,16 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
     }
     function menuSnapshot() {
       const raw = formSnapshot();
-      if (raw !== menuForm) {
+      if (raw !== menuForm || catalogVersion !== menuVersion) {
         menuForm = raw;
+        menuVersion = catalogVersion;
         const stored = raw.status === "ready" ? raw.value ?? {} : {};
         const next = {};
         for (const [field, allowed] of Object.entries(CHOICE_FIELDS)) {
           next[field] = allowed.some((option) => String(option) === String(stored[field])) ? String(stored[field]) : String(DEFAULTS[field]);
+        }
+        for (const field of MODEL_FIELDS) {
+          next[field] = typeof stored[field] === "string" && stored[field] ? stored[field] : sentinelFor(field);
         }
         cachedMenu = next;
       }
@@ -720,13 +850,35 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       }
       return cachedValues;
     }
+    function modelOptions(field) {
+      const sentinel = sentinelFor(field);
+      const options = [{ id: sentinel, label: () => t(field === "model" ? "modelFollow" : "modelNone") }];
+      const seen = /* @__PURE__ */ new Set([sentinel]);
+      for (const group of catalog.groups) {
+        for (const model of group.models ?? []) {
+          const id = `${group.id}/${model.id}`;
+          if (seen.has(id)) continue;
+          seen.add(id);
+          const label = `${group.name ?? group.id} · ${model.name ?? model.id}`;
+          options.push({ id, label: () => label });
+        }
+      }
+      const current = menuSnapshot()[field];
+      if (current && !seen.has(current)) options.splice(1, 0, { id: current, label: () => current });
+      return options;
+    }
     async function setField(field, id) {
       const current = form?.getSnapshot?.();
       if (!current || current.status !== "ready" || current.writable === false) return;
-      const allowed = CHOICE_FIELDS[field];
-      if (!allowed) return;
-      const value = allowed.includes(id) ? id : allowed.find((option) => String(option) === id);
-      if (value === void 0) return;
+      let value;
+      if (MODEL_FIELDS.includes(field)) {
+        value = id === sentinelFor(field) ? "" : String(id ?? "");
+      } else {
+        const allowed = CHOICE_FIELDS[field];
+        if (!allowed) return;
+        value = allowed.includes(id) ? id : allowed.find((option) => String(option) === id);
+        if (value === void 0) return;
+      }
       let saved = false;
       try {
         saved = await form.set(field, value);
@@ -740,7 +892,27 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         notify();
       }
     }
+    async function loadCatalog() {
+      if (catalog.status === "loading" || catalog.status === "ready") return;
+      catalog = { status: "loading", groups: catalog.groups, error: null };
+      catalogVersion += 1;
+      notify();
+      try {
+        const remote = ctx.get?.("remote") ?? ctx.remote;
+        const models = remote?.models;
+        if (typeof models?.catalog !== "function") throw new Error("remote.models.catalog is unavailable");
+        const result = await models.catalog();
+        if (result?.ok === false) throw new Error(result.error?.message ?? result.error?.code ?? "model catalog failed");
+        const value = result?.ok === true ? result.value : result;
+        catalog = { status: "ready", groups: Array.isArray(value?.groups) ? value.groups : [], error: null };
+      } catch (error) {
+        catalog = { status: "error", groups: catalog.groups, error: error instanceof Error ? error.message : String(error) };
+      }
+      catalogVersion += 1;
+      notify();
+    }
     const failureHint = (field) => () => failures.has(field) ? t("saveFailed") : "";
+    const modelHint = (field) => () => failures.has(field) ? t("saveFailed") : catalog.status === "error" ? t("modelCatalogError", { error: catalog.error ?? "" }) : catalog.status === "loading" ? t("modelCatalogLoading") : "";
     const literalOptions = (values2) => values2.map((value) => ({ id: String(value), label: () => String(value) }));
     const rows = [
       {
@@ -750,6 +922,24 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         options: CHOICE_FIELDS.direction.map((id) => ({ id, label: () => t(`direction${id[0].toUpperCase()}${id.slice(1)}`) })),
         onChange: (id) => {
           void setField("direction", id);
+        }
+      },
+      {
+        field: "model",
+        label: () => t("settingsModel"),
+        hint: modelHint("model"),
+        options: () => modelOptions("model"),
+        onChange: (id) => {
+          void setField("model", id);
+        }
+      },
+      {
+        field: "fallbackModel",
+        label: () => t("settingsFallbackModel"),
+        hint: modelHint("fallbackModel"),
+        options: () => modelOptions("fallbackModel"),
+        onChange: (id) => {
+          void setField("fallbackModel", id);
         }
       },
       {
@@ -768,6 +958,15 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         options: [{ id: "fast", label: () => t("modeFast") }, { id: "full", label: () => t("modeFull") }],
         onChange: (id) => {
           void setField("mode", id);
+        }
+      },
+      {
+        field: "reasoningEffort",
+        label: () => t("settingsEffort"),
+        hint: () => failures.has("reasoningEffort") ? t("saveFailed") : t("settingsEffortHint"),
+        options: [{ id: "lowest", label: () => t("effortLowest") }, { id: "session", label: () => t("effortSession") }],
+        onChange: (id) => {
+          void setField("reasoningEffort", id);
         }
       },
       {
@@ -798,7 +997,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         }
       }
     ];
-    return { form, subscribe, menuSnapshot, values, rows };
+    return { form, subscribe, menuSnapshot, values, rows, loadCatalog };
   }
   function registerSiliconSettings(ctx, settings) {
     ctx.inject(["siliconSettings"], (child) => {
@@ -809,11 +1008,13 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         title: () => t("title"),
         form: settings.form,
         switches: [
-          { field: "autoMaxTokens", label: () => t("settingsAutoMaxTokens"), hint: () => t("settingsAutoMaxTokensHint") }
+          { field: "autoMaxTokens", label: () => t("settingsAutoMaxTokens"), hint: () => t("settingsAutoMaxTokensHint") },
+          { field: "includeContext", label: () => t("settingsIncludeContext"), hint: () => t("settingsIncludeContextHint") }
         ],
         store: { subscribe: settings.subscribe, getSnapshot: settings.menuSnapshot },
         rows: settings.rows
       }));
+      void settings.loadCatalog();
     });
   }
 
@@ -893,7 +1094,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
   }
 
   // src/prompt.css
-  var prompt_default = ".spo-panel {\n  margin-bottom: 6px;\n  border-radius: 12px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-layer-2, #fff);\n  color: var(--dsw-alias-label-primary, inherit);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 14px rgba(0, 0, 0, 0.05);\n  padding: 8px 10px;\n  font-size: 12.5px;\n  line-height: 1.5;\n  font-family: var(--dsw-font-family, inherit);\n}\n.spo-head {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-bottom: 2px;\n}\n.spo-title {\n  font-weight: 600;\n  flex: 1;\n  white-space: nowrap;\n}\n.spo-badge {\n  font-size: 11px;\n  color: var(--dsw-alias-label-primary-dimmed, rgba(128, 128, 128, 0.9));\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.25));\n  border-radius: 999px;\n  padding: 0 8px;\n  white-space: nowrap;\n  max-width: 40%;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.spo-chip {\n  font-size: 11px;\n  color: var(--dsw-alias-state-success-primary, #2da44e);\n  border: 1px solid currentColor;\n  border-radius: 999px;\n  padding: 0 8px;\n  white-space: nowrap;\n}\n.spo-icon-btn {\n  border: none;\n  background: transparent;\n  color: var(--dsw-alias-label-primary-dimmed, inherit);\n  cursor: pointer;\n  font-size: 14px;\n  padding: 0 4px;\n}\n.spo-select {\n  max-width: 120px;\n  padding: 2px 6px;\n  font: inherit;\n  font-size: 12px;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.35));\n  background: var(--dsw-alias-bg-layer-1, transparent);\n  color: var(--dsw-alias-label-primary, inherit);\n  cursor: pointer;\n}\n.spo-select:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n.spo-icon-btn:focus-visible,\n.spo-select:focus-visible,\n.spo-btn:focus-visible,\n.spo-opt-btn:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-focus-ring, #4f7cf7);\n  outline-offset: 2px;\n  border-radius: 4px;\n}\n.spo-body {\n  padding-right: 4px;\n}\n.spo-analysis-body {\n  max-height: 14vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-optimized-box {\n  background: var(--dsw-alias-bg-layer-3, transparent);\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.2));\n  border-radius: 8px;\n  padding: 5px 8px;\n  max-height: 22vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-section-title {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--dsw-alias-label-primary-dimmed, rgba(128, 128, 128, 0.9));\n  margin: 5px 0 2px;\n}\n.spo-section-toggle {\n  padding: 0;\n  border: none;\n  background: none;\n  font: inherit;\n  cursor: pointer;\n  text-align: left;\n}\n.spo-chevron {\n  font-size: 9px;\n  transition: transform 0.15s ease;\n}\n.spo-pre {\n  margin: 0;\n  white-space: pre-wrap;\n  word-break: break-word;\n  font-family: inherit;\n}\n.spo-actions {\n  display: flex;\n  gap: 8px;\n  margin-top: 6px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n.spo-btn {\n  display: inline-flex;\n  align-items: center;\n  padding: 3px 10px;\n  font-size: 12px;\n  font-family: inherit;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.4));\n  background: transparent;\n  color: var(--dsw-alias-label-primary, inherit);\n  cursor: pointer;\n}\n.spo-btn:hover:not(:disabled) {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12));\n}\n.spo-btn:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n.spo-primary {\n  background: var(--dsw-alias-button-primary-fill, #3b6ef6);\n  border-color: transparent;\n  color: var(--dsw-alias-label-primary-inverted, #fff);\n}\n.spo-error {\n  color: var(--dsw-alias-state-error-primary, #e5534b);\n  white-space: pre-wrap;\n}\n.spo-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin-top: 8px;\n  padding: 6px 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-state-warn-primary, #d4a72c);\n  background: var(--dsw-alias-state-warn-bg, rgba(212, 167, 44, 0.12));\n  color: var(--dsw-alias-state-warn-primary, #d4a72c);\n}\n.spo-cancelled {\n  font-size: 12px;\n  color: var(--dsw-alias-state-warn-primary, #d4a72c);\n  padding: 4px 0 2px;\n}\n.spo-loading {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  color: var(--dsw-alias-label-primary-dimmed, inherit);\n  padding: 8px 0;\n}\n.spo-live {\n  max-height: 34vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-btn-wrap {\n  display: inline-flex;\n}\n.spo-opt-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 4px 12px;\n  font-size: 12px;\n  line-height: 18px;\n  font-family: inherit;\n  border-radius: 999px;\n  border: none;\n  color: var(--dsw-alias-label-primary, inherit);\n  white-space: nowrap;\n  cursor: pointer;\n  background: color-mix(in srgb, var(--dsw-alias-label-primary, #0f1115) 5%, transparent);\n}\n.spo-opt-btn:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary, #0f1115) 9%, transparent);\n}\n.spo-opt-btn:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n.spo-sparkle {\n  flex: none;\n}\n.spo-spin {\n  animation: spo-spin 1.2s linear infinite;\n}\n@keyframes spo-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n";
+  var prompt_default = ".spo-panel {\n  margin-bottom: 6px;\n  border-radius: 12px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.3));\n  background: var(--dsw-alias-bg-layer-2, #fff);\n  color: var(--dsw-alias-label-primary, inherit);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 14px rgba(0, 0, 0, 0.05);\n  padding: 8px 10px;\n  font-size: 12.5px;\n  line-height: 1.5;\n  font-family: var(--dsw-font-family, inherit);\n}\n.spo-head {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-bottom: 2px;\n}\n.spo-title {\n  font-weight: 600;\n  flex: 1;\n  white-space: nowrap;\n}\n.spo-badge {\n  font-size: 11px;\n  color: var(--dsw-alias-label-primary-dimmed, rgba(128, 128, 128, 0.9));\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.25));\n  border-radius: 999px;\n  padding: 0 8px;\n  white-space: nowrap;\n  max-width: 40%;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.spo-chip {\n  font-size: 11px;\n  color: var(--dsw-alias-state-success-primary, #2da44e);\n  border: 1px solid currentColor;\n  border-radius: 999px;\n  padding: 0 8px;\n  white-space: nowrap;\n}\n.spo-select {\n  max-width: 120px;\n  padding: 2px 6px;\n  font: inherit;\n  font-size: 12px;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.35));\n  background: var(--dsw-alias-bg-layer-1, transparent);\n  color: var(--dsw-alias-label-primary, inherit);\n  cursor: pointer;\n}\n.spo-select:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n.spo-icon-btn {\n  border: none;\n  background: transparent;\n  color: var(--dsw-alias-label-primary-dimmed, inherit);\n  cursor: pointer;\n  font-size: 14px;\n  padding: 0 4px;\n}\n.spo-icon-btn:focus-visible,\n.spo-btn:focus-visible,\n.spo-opt-btn:focus-visible,\n.spo-select:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-focus-ring, #4f7cf7);\n  outline-offset: 2px;\n  border-radius: 4px;\n}\n.spo-body {\n  padding-right: 4px;\n}\n.spo-analysis-body {\n  max-height: 14vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-optimized-box {\n  background: var(--dsw-alias-bg-layer-3, transparent);\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.2));\n  border-radius: 8px;\n  padding: 5px 8px;\n  max-height: 22vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-section-title {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--dsw-alias-label-primary-dimmed, rgba(128, 128, 128, 0.9));\n  margin: 5px 0 2px;\n}\n.spo-section-toggle {\n  padding: 0;\n  border: none;\n  background: none;\n  font: inherit;\n  cursor: pointer;\n  text-align: left;\n}\n.spo-chevron {\n  font-size: 9px;\n  transition: transform 0.15s ease;\n}\n.spo-pre {\n  margin: 0;\n  white-space: pre-wrap;\n  word-break: break-word;\n  font-family: inherit;\n}\n.spo-actions {\n  display: flex;\n  gap: 8px;\n  margin-top: 6px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n.spo-btn {\n  display: inline-flex;\n  align-items: center;\n  padding: 3px 10px;\n  font-size: 12px;\n  font-family: inherit;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.4));\n  background: transparent;\n  color: var(--dsw-alias-label-primary, inherit);\n  cursor: pointer;\n}\n.spo-btn:hover:not(:disabled) {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12));\n}\n.spo-btn:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n.spo-primary {\n  background: var(--dsw-alias-button-primary-fill, #3b6ef6);\n  border-color: transparent;\n  color: var(--dsw-alias-label-primary-inverted, #fff);\n}\n.spo-error {\n  color: var(--dsw-alias-state-error-primary, #e5534b);\n  white-space: pre-wrap;\n}\n.spo-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin-top: 8px;\n  padding: 6px 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  border-radius: 6px;\n  border: 1px solid var(--dsw-alias-state-warn-primary, #d4a72c);\n  background: var(--dsw-alias-state-warn-bg, rgba(212, 167, 44, 0.12));\n  color: var(--dsw-alias-state-warn-primary, #d4a72c);\n}\n.spo-cancelled {\n  font-size: 12px;\n  color: var(--dsw-alias-state-warn-primary, #d4a72c);\n  padding: 4px 0 2px;\n}\n.spo-loading {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  color: var(--dsw-alias-label-primary-dimmed, inherit);\n  padding: 8px 0;\n}\n.spo-live {\n  max-height: 34vh;\n  overflow-y: auto;\n  margin-top: 2px;\n}\n.spo-test {\n  font-size: 12px;\n  color: var(--dsw-alias-label-primary-dimmed, inherit);\n  margin-top: 4px;\n  white-space: pre-wrap;\n}\n.spo-test[data-status='fail'] {\n  color: var(--dsw-alias-state-error-primary, #e5534b);\n}\n.spo-btn-wrap {\n  display: inline-flex;\n}\n.spo-opt-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 4px 12px;\n  font-size: 12px;\n  line-height: 18px;\n  font-family: inherit;\n  border-radius: 999px;\n  border: none;\n  color: var(--dsw-alias-label-primary, inherit);\n  white-space: nowrap;\n  cursor: pointer;\n  background: color-mix(in srgb, var(--dsw-alias-label-primary, #0f1115) 5%, transparent);\n}\n.spo-opt-btn:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary, #0f1115) 9%, transparent);\n}\n.spo-opt-btn:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n.spo-sparkle {\n  flex: none;\n}\n.spo-spin {\n  animation: spo-spin 1.2s linear infinite;\n}\n@keyframes spo-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n";
 
   // src/button.js
   var h2 = import_react2.default.createElement;
@@ -955,6 +1156,7 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
       const [analysisOpen, setAnalysisOpen] = import_react3.default.useState(true);
       const [undoneFlash, setUndoneFlash] = import_react3.default.useState(false);
       const [elapsed, setElapsed] = import_react3.default.useState(0);
+      const [test, setTest] = import_react3.default.useState({ status: "idle", message: "" });
       const input = (props.useInput ? props.useInput((snapshot) => snapshot) : props.input) ?? {};
       const session = (props.useSession ? props.useSession((snapshot) => snapshot) : props.session) ?? {};
       const inputActions = props.inputActions;
@@ -998,6 +1200,9 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         const timer = setTimeout(() => setUndoneFlash(false), 2500);
         return () => clearTimeout(timer);
       }, [undoneFlash]);
+      import_react3.default.useEffect(() => {
+        setTest((previous) => previous.status === "idle" ? previous : { status: "idle", message: "" });
+      }, [state.status]);
       const liveBoxRef = import_react3.default.useRef(null);
       const stickRef = import_react3.default.useRef(true);
       import_react3.default.useEffect(() => {
@@ -1048,6 +1253,27 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
         controller.clearApplied();
         setUndoneFlash(true);
       };
+      const runTest = async () => {
+        setTest({ status: "testing", message: "" });
+        try {
+          const response = await fetch(`api/${NS}/test`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: "{}"
+          });
+          const data = await response.json().catch(() => null);
+          if (data?.ok) {
+            setTest({
+              status: "ok",
+              message: t("testOk", { provider: data.provider, model: data.model, latencyMs: data.latencyMs })
+            });
+          } else {
+            setTest({ status: "fail", message: String(data?.error ?? `HTTP ${response.status}`) });
+          }
+        } catch (cause) {
+          setTest({ status: "fail", message: cause instanceof Error ? cause.message : String(cause) });
+        }
+      };
       const closeButton = h3("button", { className: "spo-btn", type: "button", onClick: () => controller.close() }, t("panelClose"));
       return h3(
         "section",
@@ -1068,8 +1294,8 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
           }, directions.map((id) => h3("option", { key: id, value: id }, t(DIRECTION_KEYS[id])))),
           result && h3("span", {
             className: "spo-badge",
-            title: result.fallbackUsed && result.fallbackReason ? `${t("duration")}: ${result.fallbackReason}` : void 0
-          }, `${result.provider} / ${result.model}${typeof result.durationMs === "number" ? ` · ${t("duration")} ${(result.durationMs / 1e3).toFixed(1)}s` : ""}`),
+            title: result.fallbackUsed && result.fallbackReason ? `${t("fallbackUsed")}: ${result.fallbackReason}` : void 0
+          }, `${result.provider} / ${result.model}${result.fallbackUsed ? ` · ${t("fallbackUsed")}` : ""}${typeof result.durationMs === "number" ? ` · ${t("duration")} ${(result.durationMs / 1e3).toFixed(1)}s` : ""}`),
           applied && h3("span", { className: "spo-chip" }, t("applied")),
           !applied && undoneFlash && h3("span", { className: "spo-chip" }, t("undone")),
           h3("button", { className: "spo-icon-btn", type: "button", title: t("panelCloseTitle"), "aria-label": t("panelClose"), onClick: () => controller.close() }, "✕")
@@ -1098,10 +1324,14 @@ ${raw.slice(optimizedMarker.index + optimizedMarker.length)}`, analysis, optimiz
           null,
           h3("div", { className: "spo-section-title" }, t("panelError")),
           h3("div", { className: "spo-error" }, state.error),
+          test.message && h3("div", { className: "spo-test", "data-status": test.status, role: "status" }, test.message),
           h3(
             "div",
             { className: "spo-actions" },
             h3("button", { className: "spo-btn spo-primary", type: "button", title: t("reoptimizeTitle"), onClick: () => controller.retry() }, t("retry")),
+            h3("button", { className: "spo-btn", type: "button", disabled: test.status === "testing", onClick: () => {
+              void runTest();
+            } }, test.status === "testing" ? t("testing") : t("testConnection")),
             closeButton
           )
         ),

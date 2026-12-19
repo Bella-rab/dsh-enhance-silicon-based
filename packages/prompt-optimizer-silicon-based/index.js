@@ -9,4 +9,5 @@ export function apply(ctx, config) {
   registerHostSettings(ctx)
   const routes = createRoutes(ctx, () => readSettings(config))
   ctx.effect(() => ctx.connection.fetch.register(routes.optimize), `${name}: optimize route`)
+  ctx.effect(() => ctx.connection.fetch.register(routes.test), `${name}: connectivity route`)
 }

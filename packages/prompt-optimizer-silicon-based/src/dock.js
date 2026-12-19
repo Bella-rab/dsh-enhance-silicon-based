@@ -1,7 +1,7 @@
 import React from 'react'
 import { SparkleIcon } from './icons.js'
 import { buildReplacePayload, shouldAutoClose } from './controller.js'
-import { DIRECTION_KEYS } from './locale.js'
+import { NS, DIRECTION_KEYS } from './locale.js'
 import css from './prompt.css'
 
 const h = React.createElement
@@ -36,6 +36,7 @@ export function createDock(controller, directions) {
     const [analysisOpen, setAnalysisOpen] = React.useState(true)
     const [undoneFlash, setUndoneFlash] = React.useState(false)
     const [elapsed, setElapsed] = React.useState(0)
+    const [test, setTest] = React.useState({ status: 'idle', message: '' })
 
     const input = (props.useInput ? props.useInput(snapshot => snapshot) : props.input) ?? {}
     const session = (props.useSession ? props.useSession(snapshot => snapshot) : props.session) ?? {}
@@ -85,6 +86,10 @@ export function createDock(controller, directions) {
       return () => clearTimeout(timer)
     }, [undoneFlash])
 
+    React.useEffect(() => {
+      setTest(previous => (previous.status === 'idle' ? previous : { status: 'idle', message: '' }))
+    }, [state.status])
+
     const liveBoxRef = React.useRef(null)
     const stickRef = React.useRef(true)
     React.useEffect(() => {
@@ -131,6 +136,27 @@ export function createDock(controller, directions) {
       controller.clearApplied()
       setUndoneFlash(true)
     }
+    const runTest = async () => {
+      setTest({ status: 'testing', message: '' })
+      try {
+        const response = await fetch(`api/${NS}/test`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: '{}',
+        })
+        const data = await response.json().catch(() => null)
+        if (data?.ok) {
+          setTest({
+            status: 'ok',
+            message: t('testOk', { provider: data.provider, model: data.model, latencyMs: data.latencyMs }),
+          })
+        } else {
+          setTest({ status: 'fail', message: String(data?.error ?? `HTTP ${response.status}`) })
+        }
+      } catch (cause) {
+        setTest({ status: 'fail', message: cause instanceof Error ? cause.message : String(cause) })
+      }
+    }
 
     const closeButton = h('button', { className: 'spo-btn', type: 'button', onClick: () => controller.close() }, t('panelClose'))
 
@@ -149,8 +175,8 @@ export function createDock(controller, directions) {
         }, directions.map(id => h('option', { key: id, value: id }, t(DIRECTION_KEYS[id])))),
         result && h('span', {
           className: 'spo-badge',
-          title: result.fallbackUsed && result.fallbackReason ? `${t('duration')}: ${result.fallbackReason}` : undefined,
-        }, `${result.provider} / ${result.model}${typeof result.durationMs === 'number' ? ` · ${t('duration')} ${(result.durationMs / 1000).toFixed(1)}s` : ''}`),
+          title: result.fallbackUsed && result.fallbackReason ? `${t('fallbackUsed')}: ${result.fallbackReason}` : undefined,
+        }, `${result.provider} / ${result.model}${result.fallbackUsed ? ` · ${t('fallbackUsed')}` : ''}${typeof result.durationMs === 'number' ? ` · ${t('duration')} ${(result.durationMs / 1000).toFixed(1)}s` : ''}`),
         applied && h('span', { className: 'spo-chip' }, t('applied')),
         !applied && undoneFlash && h('span', { className: 'spo-chip' }, t('undone')),
         h('button', { className: 'spo-icon-btn', type: 'button', title: t('panelCloseTitle'), 'aria-label': t('panelClose'), onClick: () => controller.close() }, '✕')),
@@ -170,8 +196,10 @@ export function createDock(controller, directions) {
       state.status === 'error' && h(React.Fragment, null,
         h('div', { className: 'spo-section-title' }, t('panelError')),
         h('div', { className: 'spo-error' }, state.error),
+        test.message && h('div', { className: 'spo-test', 'data-status': test.status, role: 'status' }, test.message),
         h('div', { className: 'spo-actions' },
           h('button', { className: 'spo-btn spo-primary', type: 'button', title: t('reoptimizeTitle'), onClick: () => controller.retry() }, t('retry')),
+          h('button', { className: 'spo-btn', type: 'button', disabled: test.status === 'testing', onClick: () => { void runTest() } }, test.status === 'testing' ? t('testing') : t('testConnection')),
           closeButton)),
 
       state.status === 'done' && result && h(React.Fragment, null,
