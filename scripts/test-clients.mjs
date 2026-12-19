@@ -55,6 +55,11 @@ const cases = [
     slots: ['conversation.input.overlay', 'conversation.input.dock'],
     menus: 0,
   },
+  {
+    dir: 'swarm-silicon-based', name: 'swarm-silicon-based',
+    slots: ['sidebar.right.pane.tab', 'conversation.session.header.actions', 'conversation.composer.dock'],
+    menus: 0,
+  },
 ]
 
 for (const expected of cases) {
@@ -117,6 +122,9 @@ for (const expected of cases) {
       },
     },
     contextMenus: { register(config) { menuIds.push(config.id); return () => {} } },
+    sidebarRight: { openTab() {} },
+    sidebarRightTabs: { register() { return () => {} } },
+    uiWorkspace: { openSession() {} },
     get: () => undefined,
     modelDirectories: { directoryFor() { throw new Error('not called during registration') } },
   }

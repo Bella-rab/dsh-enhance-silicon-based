@@ -60,6 +60,14 @@ const expected = [
     en: '[Silicon-based] Atmosphere',
     forbidden: ['ModelPicker', 'DeleteSession', 'MODEL_NS', 'delete-session-silicon-based', 'model-picker-silicon-based'],
   },
+  {
+    dir: 'swarm-silicon-based',
+    name: 'swarm-silicon-based',
+    zh: '[硅基]蜂群',
+    en: '[Silicon-based] Swarm',
+    forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects', 'SCE_NS', 'MODEL_NS',
+      'delete-session-silicon-based', 'composer-effects-silicon-based', 'model-picker-silicon-based'],
+  },
 ]
 
 const rootManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))

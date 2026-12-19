@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "[Silicon-based] Swarm",
+    "description": "Split a task across named workers in isolated worktrees, coordinated on a shared message board with verifiers and a stall monitor."
+  }
+}

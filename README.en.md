@@ -25,6 +25,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | 🎛️ [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
 | ✨ [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
 | ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
+| 🐝 [Swarm](./packages/swarm-silicon-based/) | A coordinator splits the task across named members in isolated workspaces, coordinated on a shared message board with verifiers and a stall monitor. |
 | ⚙️ [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place. |
 | 🗑️ [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
 
@@ -45,6 +46,17 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 
 </details>
 
+<details>
+<summary>Swarm usage and boundaries</summary>
+
+- Type `/swarm <task>` in the composer to start a swarm: the current conversation becomes the coordinator (it does not edit code itself), splits the task, and creates named members. Use `/swarm status` to inspect and `/swarm stop` to stop.
+- Members are workers, read-only verifiers, or read-only researchers, each a separate subagent conversation. Open the Swarm panel from the conversation header or the status bar above the composer to see the board, members, and @mention graph; from Members you can open a member's conversation, send a private message, switch its model, or remove it.
+- Members coordinate only on the shared board with `@name`, `@group`, and `@all`. Mentioned waiting members wake, and waiting consumes no model turns. `@monitor` nudges the coordinator when every member is idle and the task is unfinished.
+- Adjust the member limit, isolated workspaces, verifier model, and stall delay under **DSH Silicon-based settings → General → Swarm**.
+- Isolated workspaces are local Git clones under the active DSH profile directory. Removing a member fetches its committed branch into the main repository as `swarm/<id>/<name>` for review; uncommitted changes refuse removal by default, and nothing is merged or pushed automatically.
+
+</details>
+
 ## Preview
 
 | Mermaid · Inline diagram |
@@ -58,6 +70,14 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | Ambient effects · Snow & frost |
 | :---: |
 | <img src="./assets/seasonal-atmosphere.png" alt="Pale blue snow falls above the new session composer, with a snowdrift along the top and frost in the upper right and both lower corners" width="900" /> |
+
+| Swarm · Message board |
+| :---: |
+| <img src="./assets/swarm-board.png" alt="Light theme: the Swarm panel's board lists public briefs posted by the coordinator, with a stop button at the bottom" width="420" /> |
+
+| Swarm · Members & model menu | Swarm · Mention graph (dark) |
+| :---: | :---: |
+| <img src="./assets/swarm-members.png" alt="Light theme: the Members tab groups members into active and standing by, with one member's model menu open" width="420" /> | <img src="./assets/swarm-graph.png" alt="Dark theme: the Swarm mention graph connects the coordinator, verifier, and workers with curved arrows, above replay controls and a mention count list" width="420" /> |
 
 ## Compatibility
 
@@ -75,6 +95,7 @@ Each plugin is a standalone package; install the ones you need. The repository r
    - `packages/model-picker-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
    - `packages/composer-effects-silicon-based`
+   - `packages/swarm-silicon-based`
    - `packages/settings-silicon-based`
    - `packages/mermaid-silicon-based`
 2. **Plugins are disabled after installation** and do nothing until you opt in. Enable only what you need on the **Plugins** page; each package has its own switch. Install everything first and turn plugins on one at a time, so a new install never conflicts with your existing plugins.
@@ -92,6 +113,7 @@ When installing directly from Git, point each package at its own subdirectory in
 - The model picker's provider-rail width and icon preference, atmosphere selection, the bottom-left menu choice (DSH Silicon-based menu or the original one) and Mermaid display preferences are stored in browser `localStorage`.
 - The **Turn off the Auto review confirmation dialog** switch in **DSH Silicon-based settings → General → Auto review** is off by default and stored in browser `localStorage`. With it on, switching to Auto review from the access mode menu or `/permission` takes effect directly without the experimental-risk dialog; Full access confirmations are unchanged.
 - Mermaid 13 generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
+- Swarm stores its board and member state under `swarm-silicon-based` in the active DSH profile directory, where its isolated workspaces also live; member conversations are written to local session storage like any conversation, so the board, workspaces, and session logs may contain sensitive text. Non-Git workspaces fall back to a shared workspace. Members inherit the coordinator's agent preset, tools, and permission scope, with approvals pinned to reject so members never hang; read-only verifiers and researchers are denied write tools. Swarm adds no third-party service and uses DSH's existing model channel and quota; preferences live in browser `localStorage`.
 - The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.
 
 ## Project structure
@@ -107,7 +129,8 @@ dsh-enhance-silicon-based/
 │   ├── prompt-optimizer-silicon-based/ [Silicon-based] Prompt optimizer
 │   ├── settings-silicon-based/         DSH Silicon-based settings
 │   ├── mermaid-silicon-based/          [Silicon-based] Mermaid
-│   └── composer-effects-silicon-based/ [Silicon-based] Atmosphere
+│   ├── composer-effects-silicon-based/ [Silicon-based] Atmosphere
+│   └── swarm-silicon-based/            [Silicon-based] Swarm
 └── scripts/              client build and plugin tests
 ```
 
@@ -115,7 +138,7 @@ Each `packages/<name>/` directory is a complete DSH bundle with its own `package
 
 ## Development
 
-Building Mermaid requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation. Use Node.js 24 for Rewind tests with built-in `node:sqlite`. In the DSH desktop environment, run `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/test-rewind-*.mjs` to exercise installed host modules in temporary directories.
+Building Mermaid requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation. Use Node.js 24 for Rewind tests with built-in `node:sqlite`. In the DSH desktop environment, run `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/test-rewind-*.mjs` to exercise installed host modules in temporary directories. With `DSH_INSTALL_DIR` pointing at a DSH `0.3.0-rc.4` installation, run `scripts/test-swarm-runtime.mjs` the same way to exercise real host agent creation, tool sets, and board wake-ups.
 
 ```sh
 npm ci

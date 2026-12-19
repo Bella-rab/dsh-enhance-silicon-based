@@ -1,0 +1,4 @@
+- insert:
+    - id: swarm-silicon-based
+      name: 'swarm-silicon-based'
+      disabled: true
