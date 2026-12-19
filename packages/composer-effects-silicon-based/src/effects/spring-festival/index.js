@@ -1,6 +1,5 @@
 import React from 'react'
 import { particles, range, round, seededRandom } from '../particles.js'
-import { matchesSpringFestival } from './date.js'
 import css from './spring.css'
 
 const h = React.createElement
@@ -70,6 +69,85 @@ function lanterns() {
     lantern('left', 'left', 24, 3.6, 0.4),
     lantern('right', 'right', 30, 4.3, 1.1),
   ]
+}
+
+// A braided string of firecrackers (鞭炮) hung beside the right lantern: six
+// red tubes with gilded bands twist down a gold cord, ending in a tassel and
+// a lit fuse spark.
+function crackers() {
+  const fill = 'sce-cny-cracker-fill'
+  const gold = 'sce-cny-cracker-gold'
+  const tubes = [
+    { y: 16, x: -3.4, tilt: -18, side: -1 },
+    { y: 23.6, x: 3.4, tilt: 18, side: 1 },
+    { y: 31.2, x: -3.4, tilt: -18, side: -1 },
+    { y: 38.8, x: 3.4, tilt: 18, side: 1 },
+    { y: 46.4, x: -3.4, tilt: -18, side: -1 },
+    { y: 54, x: 3.4, tilt: 18, side: 1 },
+  ]
+  const bodies = tubes.map(({ y, x, tilt, side }, i) => h(
+    'g',
+    {
+      key: `c${i}`,
+      className: 'cracker',
+      transform: `translate(${round(12 + x, 1)} ${y}) rotate(${tilt})`,
+    },
+    h('rect', {
+      className: 'cracker-body', x: -7, y: -2.7, width: 14, height: 5.4, rx: 2.2,
+      fill: `url(#${fill})`,
+    }),
+    h('path', {
+      className: 'cracker-fuse',
+      d: `M${round(6.4 * side, 1)} 0.6 q${round(1.8 * side, 1)} 1 ${round(2.2 * side, 1)} 2.8`,
+    }),
+    h('rect', {
+      className: 'cracker-band', x: -4, y: -2.7, width: 1.8, height: 5.4, rx: .6,
+      fill: `url(#${gold})`,
+    }),
+    h('rect', {
+      className: 'cracker-band', x: 2.2, y: -2.7, width: 1.8, height: 5.4, rx: .6,
+      fill: `url(#${gold})`,
+    }),
+  ))
+  return [h(
+    'svg',
+    {
+      key: 'crackers',
+      className: 'sce-cny-crackers',
+      viewBox: '0 0 24 84',
+      'aria-hidden': 'true',
+      style: { '--sce-dur': '4.6s', '--sce-delay': '-0.9s' },
+    },
+    h(
+      'defs',
+      null,
+      h(
+        'radialGradient',
+        { id: fill, cx: '34%', cy: '28%', r: '82%' },
+        h('stop', { offset: '0%', stopColor: '#ff9072' }),
+        h('stop', { offset: '45%', stopColor: '#e23c34' }),
+        h('stop', { offset: '100%', stopColor: '#9c141d' }),
+      ),
+      h(
+        'linearGradient',
+        { id: gold, x1: 0, y1: 0, x2: 0, y2: 1 },
+        h('stop', { offset: '0%', stopColor: '#ffe6a6' }),
+        h('stop', { offset: '55%', stopColor: '#e8b24c' }),
+        h('stop', { offset: '100%', stopColor: '#b97c24' }),
+      ),
+    ),
+    h('line', { className: 'crackers-cord', x1: 12, y1: 0, x2: 12, y2: 12 }),
+    h('line', { className: 'crackers-string', x1: 12, y1: 12, x2: 12, y2: 59 }),
+    h('rect', { className: 'crackers-cap', x: 10.3, y: 10.2, width: 3.4, height: 2.8, rx: 1.1, fill: `url(#${gold})` }),
+    bodies,
+    h('path', { className: 'crackers-knot', d: 'M12 59 L14.2 61 L12 63 L9.8 61 Z' }),
+    h('path', { className: 'crackers-tassel', d: 'M12 63 V68.5 M12 63 L9.4 67.8 M12 63 L14.6 67.8' }),
+    h('line', { className: 'cracker-fuse', x1: 12, y1: 68.5, x2: 12, y2: 71 }),
+    h('path', {
+      className: 'fuse-spark sce-cny-fuse-spark',
+      d: 'M12 69.9 L13.7 73.8 L17.6 75.5 L13.7 77.2 L12 81.1 L10.3 77.2 L6.4 75.5 L10.3 73.8 Z',
+    }),
+  )]
 }
 
 function sparkles() {
@@ -166,7 +244,6 @@ export default {
   id: 'spring-festival',
   label: { en: 'Spring Festival', zh: '春节' },
   holiday: true,
-  matches: matchesSpringFestival,
   createOverlay() {
     const edge = h(
       'svg',
@@ -179,6 +256,7 @@ export default {
     const content = [
       h('div', { key: 'glow', className: 'sce-cny-glow' }),
       lanterns(),
+      crackers(),
       sparkles(),
     ]
     return { css, edge, content }

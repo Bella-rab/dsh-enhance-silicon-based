@@ -93,6 +93,80 @@
   }
 }
 
+/* Firecracker string (鞭炮) hanging between the right lantern and the center. */
+.sce-cny-crackers {
+  position: absolute;
+  top: 0;
+  right: 64px;
+  width: 22px;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: sce-cny-sway var(--sce-dur) ease-in-out var(--sce-delay) infinite alternate;
+  filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--sce-cny-red) 45%, transparent));
+}
+
+.sce-cny-crackers .crackers-cord,
+.sce-cny-crackers .crackers-string {
+  fill: none;
+  stroke: var(--sce-cny-gold);
+  stroke-linecap: round;
+}
+
+.sce-cny-crackers .crackers-cord {
+  stroke-width: 1;
+  opacity: .9;
+}
+
+.sce-cny-crackers .crackers-string {
+  stroke-width: .8;
+  opacity: .55;
+}
+
+.sce-cny-crackers .cracker-body {
+  stroke: rgba(108, 12, 18, .55);
+  stroke-width: .45;
+}
+
+.sce-cny-crackers .cracker-fuse {
+  fill: none;
+  stroke: var(--sce-cny-light);
+  stroke-width: .8;
+  stroke-linecap: round;
+  opacity: .85;
+}
+
+.sce-cny-crackers .crackers-knot {
+  fill: var(--sce-cny-gold);
+}
+
+.sce-cny-crackers .crackers-tassel {
+  fill: none;
+  stroke: var(--sce-cny-gold);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.sce-cny-crackers .fuse-spark {
+  fill: var(--sce-cny-light);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sce-cny-fuse-pulse 1.15s ease-in-out infinite;
+  filter: drop-shadow(0 0 3px var(--sce-cny-gold));
+}
+
+@keyframes sce-cny-fuse-pulse {
+  0%, 100% {
+    opacity: .55;
+    transform: scale(.72) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12) rotate(20deg);
+  }
+}
+
 /* Gilded sparkles twinkling inside the card. */
 .sce-cny-spark {
   position: absolute;

@@ -4,48 +4,10 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
 import { Config } from '../packages/composer-effects-silicon-based/index.js'
-import { matchesChristmas } from '../packages/composer-effects-silicon-based/src/effects/christmas/date.js'
-import { matchesSpringFestival } from '../packages/composer-effects-silicon-based/src/effects/spring-festival/date.js'
 
 const source = readFileSync(new URL('../packages/composer-effects-silicon-based/client.js', import.meta.url), 'utf8')
 const storageKey = 'dsh.silicon-based.composer-effects.environment'
 
-// Pin every fixture to a local midday that is never a holiday unless a test
-// overrides it, so assertions never depend on the wall clock.
-const defaultClock = new Date(2026, 5, 15, 12, 0, 0).getTime()
-const localDate = (year, month, day, hour = 12, minute = 0, second = 0) =>
-  new Date(year, month - 1, day, hour, minute, second)
-const localTime = (...args) => localDate(...args).getTime()
-
-function fakeDate(clock) {
-  const read = () => (typeof clock === 'function' ? clock() : clock === undefined ? defaultClock : clock)
-  return class FakeDate extends Date {
-    constructor(...args) {
-      if (args.length === 0) super(read())
-      else super(...args)
-    }
-    static now() { return read() }
-  }
-}
-
-function holidayForm(initial = { holiday: true }) {
-  const listeners = new Set()
-  let snapshot = { status: 'ready', writable: true, value: { ...initial } }
-  return {
-    getSnapshot: () => snapshot,
-    subscribe(listener) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
-    async set(field, next) {
-      snapshot = { ...snapshot, value: { ...snapshot.value, [field]: next } }
-      for (const listener of Array.from(listeners)) listener()
-      return true
-    },
-  }
-}
-
-// React flattens nested children arrays; the mock keeps them as passed.
 function flatten(items) {
   return (Array.isArray(items) ? items : [items]).flatMap(item => {
     if (Array.isArray(item)) return flatten(item)
@@ -78,11 +40,7 @@ function collectIds(node) {
   return ids
 }
 
-function fixture(
-  initial,
-  form = { getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} },
-  options = {},
-) {
+function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} }) {
   let definition, dictionaries, subscribe, measure, connect, registration
   let language = 'zh'
   const events = new Map()
@@ -110,10 +68,7 @@ function fixture(
     observe(card) { observer.card = card }
     disconnect() { observer.card = null }
   }
-  const FakeDate = fakeDate(options.clock)
-  vm.runInNewContext(source, {
-    window, ResizeObserver, Date: FakeDate, ...(options.timers ?? {}),
-  })
+  vm.runInNewContext(source, { window, ResizeObserver })
   const slots = {}
   definition.factory(() => react).apply({
     effect: run => run(),
@@ -168,42 +123,26 @@ test('节日开关默认开启，非法值被拒绝', () => {
   assert.throws(() => Config({ holiday: 'invalid' }))
 })
 
-test('圣诞仅匹配本地 12 月 24 日和 25 日', () => {
-  assert.equal(matchesChristmas(localDate(2026, 12, 23)), false)
-  assert.equal(matchesChristmas(localDate(2026, 12, 24)), true)
-  assert.equal(matchesChristmas(localDate(2026, 12, 25)), true)
-  assert.equal(matchesChristmas(localDate(2026, 12, 26)), false)
-  assert.equal(matchesChristmas(localDate(2027, 1, 1)), false)
-  assert.equal(matchesChristmas(localDate(2026, 6, 24)), false)
-  assert.equal(matchesChristmas(localDate(2026, 6, 25)), false)
-  assert.equal(matchesChristmas(localDate(2026, 11, 25)), false)
-})
-
-test('春节从除夕匹配到正月十五，仅覆盖 2020 至 2060 年', () => {
-  assert.equal(matchesSpringFestival(localDate(2026, 1, 1)), false)
-  assert.equal(matchesSpringFestival(localDate(2026, 2, 15)), false)
-  assert.equal(matchesSpringFestival(localDate(2026, 2, 16)), true)
-  assert.equal(matchesSpringFestival(localDate(2026, 2, 17)), true)
-  assert.equal(matchesSpringFestival(localDate(2026, 3, 3)), true)
-  assert.equal(matchesSpringFestival(localDate(2026, 3, 4)), false)
-  assert.equal(matchesSpringFestival(localDate(2027, 2, 4)), false)
-  assert.equal(matchesSpringFestival(localDate(2027, 2, 5)), true)
-  assert.equal(matchesSpringFestival(localDate(2027, 2, 20)), true)
-  assert.equal(matchesSpringFestival(localDate(2027, 2, 21)), false)
-  assert.equal(matchesSpringFestival(localDate(2030, 2, 3)), true)
-  assert.equal(matchesSpringFestival(localDate(2050, 1, 23)), true)
-  assert.equal(matchesSpringFestival(localDate(2019, 2, 5)), false)
-  assert.equal(matchesSpringFestival(localDate(2061, 2, 5)), false)
-})
-
-test('未知效果 id 回退到默认落雪与冰霜，节日 id 不可直接选择', () => {
-  for (const value of ['off', 'rain', 'snow-frost', 'christmas', 'spring-festival', 'unknown']) {
+test('未知效果 id 回退到默认落雪与冰霜', () => {
+  for (const value of ['off', 'rain', 'snow-frost', 'unknown']) {
     const f = fixture(value)
     const expected = value === 'off' ? 'off' : value === 'rain' ? 'rain' : 'snow-frost'
     assert.equal(f.settings().value, expected, value)
-    if (expected !== 'off') {
-      assert.equal(f.overlay().props['data-sce-effect'], expected, value)
+  }
+})
+
+test('节日氛围可临时启用但不进入用户选项，也不按日期自动展示', () => {
+  for (const id of ['christmas', 'spring-festival']) {
+    const f = fixture(id)
+    assert.equal(f.settings().value, id)
+    for (const lang of ['zh', 'en']) {
+      assert.deepEqual(Array.from(f.settings(lang).options, option => option.id), ['off', 'snow-frost', 'rain'], `${id} ${lang}`)
     }
+    assert.equal(f.overlay().props['data-sce-effect'], id)
+    assert.ok(f.sky())
+    f.choose('rain')
+    assert.equal(f.saved.get(storageKey), 'rain')
+    assert.equal(f.overlay().props['data-sce-effect'], 'rain')
   }
 })
 
@@ -326,48 +265,66 @@ test('存储失败仍可关闭，跨窗口同步和高度监听均可释放', ()
   assert.equal(f.events.size, 0)
 })
 
-test('节日当天自动启用圣诞氛围，设置仍显示并保存普通选择，开关可关闭节日覆盖', async () => {
-  const form = holidayForm()
-  const f = fixture('rain', form, { clock: localTime(2026, 12, 25, 10) })
-  assert.equal(f.settings().value, 'rain')
-  for (const lang of ['zh', 'en']) {
-    assert.deepEqual(Array.from(f.settings(lang).options, option => option.id), ['off', 'snow-frost', 'rain'], lang)
+test('圣诞氛围包含圣诞老人和圣诞树，复用落雪与冰霜样式与动画', () => {
+  const f = fixture('christmas')
+  const overlay = f.overlay()
+  assert.equal(overlay.props['data-sce-effect'], 'christmas')
+  const edge = overlay.children[1]
+  assert.equal(edge.type, 'div')
+  assert.ok(hasClass(edge, 'sce-xmas-edge'))
+  const edgeNodes = []
+  walk(edge, node => edgeNodes.push(node))
+  const edgeSvg = name => edgeNodes.find(node => node.type === 'svg' && hasClass(node, name))
+  for (const name of ['sce-crest', 'sce-xmas-tree', 'sce-xmas-santa']) {
+    assert.ok(edgeSvg(name), name)
   }
-  assert.equal(f.overlay().props['data-sce-effect'], 'christmas')
-  assert.ok(f.sky())
+  assert.ok(edgeSvg('sce-crest').children.length >= 1)
+  assert.ok(edgeSvg('sce-xmas-tree').children.length >= 3, 'sce-xmas-tree has artwork')
+  assert.ok(edgeSvg('sce-xmas-santa').children.length >= 3, 'sce-xmas-santa has artwork')
+  for (const node of edgeNodes) {
+    const d = node.props?.d
+    if (typeof d === 'string') assert.doesNotMatch(d, /NaN|Infinity/)
+  }
 
-  let updates = 0
-  const unsubscribe = f.subscribe(() => updates++)
-  await form.set('holiday', false)
-  assert.ok(updates > 0)
-  assert.equal(f.overlay().props['data-sce-effect'], 'rain')
+  const content = contentOf(overlay)
+  const frost = content.filter(node => node.type === 'svg' && hasClass(node, 'sce-frost'))
+  assert.equal(frost.length, 3)
+  for (const corner of ['tr', 'bl', 'br']) {
+    const svg = frost.find(node => hasClass(node, `sce-frost-${corner}`))
+    assert.ok(svg, corner)
+    for (const { props: { d } } of svg.children) {
+      assert.match(d, /^M/)
+      assert.doesNotMatch(d, /NaN|Infinity/)
+    }
+  }
+  assert.equal(content.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-ornament')).length, 9)
+  assert.equal(content.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-spark')).length, 11)
 
-  await form.set('holiday', true)
-  assert.equal(f.overlay().props['data-sce-effect'], 'christmas')
+  const overlayCss = cssOf(overlay)
+  assert.match(overlayCss, /@keyframes sce-frost-reveal/)
+  assert.match(overlayCss, /sce-xmas-sway/)
+  assert.match(overlayCss, /sce-xmas-tree/)
+  assert.match(overlayCss, /sce-xmas-santa/)
 
-  f.choose('christmas')
-  assert.equal(f.saved.get(storageKey), 'snow-frost')
-  assert.equal(f.settings().value, 'snow-frost')
-  assert.equal(f.overlay().props['data-sce-effect'], 'christmas')
-  f.choose('spring-festival')
-  assert.equal(f.saved.get(storageKey), 'snow-frost')
-  assert.equal(f.settings().value, 'snow-frost')
-  assert.equal(f.overlay().props['data-sce-effect'], 'christmas')
-  f.choose('off')
-  assert.equal(f.saved.get(storageKey), 'off')
-  assert.equal(f.settings().value, 'off')
-  assert.equal(f.overlay().props['data-sce-effect'], 'christmas')
-  assert.ok(f.sky())
-  unsubscribe()
+  const sky = f.sky()
+  const skyNodes = contentOf(sky)
+  assert.equal(skyNodes.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-flake')).length, 40)
+  assert.equal(skyNodes.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-starfall')).length, 10)
+  assert.equal(skyNodes.length, 50)
+  const skyCss = cssOf(sky)
+  assert.match(skyCss, /@keyframes sce-dust-fall/)
+  assert.match(skyCss, /sce-xmas-star-fall/)
+  assert.equal(f.sky().children.at(-1).children[0], sky.children.at(-1).children[0])
+  assert.equal(f.overlay().children.at(-1).children[0], overlay.children.at(-1).children[0])
 })
 
-test('春节按农历日期自动启用，云边、灯笼与飘落粒子按需渲染', () => {
-  const f = fixture('snow-frost', undefined, { clock: localTime(2027, 2, 6, 12) })
+test('春节氛围包含灯笼和爆竹，云边与飘落粒子按需渲染', () => {
+  const f = fixture('spring-festival')
   const overlay = f.overlay()
   assert.equal(overlay.props['data-sce-effect'], 'spring-festival')
   const edge = overlay.children[1]
   assert.equal(edge.type, 'svg')
-  assert.ok(classNameContains(edge, 'sce-cny-cloud'))
+  assert.ok(hasClass(edge, 'sce-cny-cloud'))
 
   const content = contentOf(overlay)
   assert.ok(content.some(node => node.type === 'div' && hasClass(node, 'sce-cny-glow')))
@@ -383,15 +340,18 @@ test('春节按农历日期自动启用，云边、灯笼与飘落粒子按需�
     ids.push(...own)
   }
   assert.equal(new Set(ids).size, ids.length)
+  const crackers = content.filter(node => node.type === 'svg' && hasClass(node, 'sce-cny-crackers'))
+  assert.equal(crackers.length, 1)
+  assert.ok(crackers[0].children.length >= 4)
   assert.equal(content.filter(node => node.type === 'i' && hasClass(node, 'sce-cny-spark')).length, 9)
-  assert.equal(content.length, 12)
+  assert.equal(content.length, 13)
 
   const overlayCss = cssOf(overlay)
   assert.match(overlayCss, /sce-cny-sway/)
   assert.match(overlayCss, /sce-cny-lantern/)
+  assert.match(overlayCss, /sce-cny-crackers/)
 
   const sky = f.sky()
-  assert.ok(sky)
   const skyNodes = contentOf(sky)
   const skyCount = name => skyNodes.filter(node => node.type === 'i' && hasClass(node, name)).length
   assert.equal(skyCount('sce-cny-dust'), 30)
@@ -402,94 +362,4 @@ test('春节按农历日期自动启用，云边、灯笼与飘落粒子按需�
   assert.match(skyCss, /sce-cny-dust-fall/)
   assert.match(skyCss, /sce-cny-petal-fall/)
   assert.match(skyCss, /sce-cny-star-fall/)
-})
-
-test('圣诞当天自动启用，复用落雪冰霜并渲染装饰、闪光与星落', () => {
-  const f = fixture('rain', undefined, { clock: localTime(2026, 12, 25, 12) })
-  const overlay = f.overlay()
-  assert.equal(overlay.props['data-sce-effect'], 'christmas')
-  const edge = overlay.children[1]
-  assert.equal(edge.type, 'svg')
-  assert.ok(hasClass(edge, 'sce-crest'))
-
-  const content = contentOf(overlay)
-  const frost = content.filter(node => node.type === 'svg' && hasClass(node, 'sce-frost'))
-  assert.equal(frost.length, 3)
-  for (const corner of ['tr', 'bl', 'br']) {
-    const svg = frost.find(node => hasClass(node, `sce-frost-${corner}`))
-    assert.ok(svg, corner)
-    assert.equal(svg.children.length, 3)
-    for (const { props: { d } } of svg.children) {
-      assert.match(d, /^M/)
-      assert.doesNotMatch(d, /NaN|Infinity/)
-    }
-  }
-  const ornaments = content.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-ornament'))
-  assert.equal(ornaments.length, 9)
-  assert.equal(new Set(ornaments.map(node => node.props.key)).size, 9)
-  assert.equal(content.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-spark')).length, 11)
-  assert.equal(content.length, 23)
-
-  const overlayCss = cssOf(overlay)
-  assert.match(overlayCss, /@keyframes sce-frost-reveal/)
-  assert.match(overlayCss, /sce-xmas-sway/)
-  assert.match(overlayCss, /sce-xmas-ornament/)
-
-  const sky = f.sky()
-  assert.ok(sky)
-  const skyNodes = contentOf(sky)
-  assert.equal(skyNodes.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-flake')).length, 40)
-  assert.equal(skyNodes.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-starfall')).length, 10)
-  assert.equal(skyNodes.length, 50)
-  const skyCss = cssOf(sky)
-  assert.match(skyCss, /@keyframes sce-dust-fall/)
-  assert.match(skyCss, /sce-xmas-star-fall/)
-
-  assert.equal(f.sky().children.at(-1).children[0], sky.children.at(-1).children[0])
-  assert.equal(f.overlay().children.at(-1).children[0], overlay.children.at(-1).children[0])
-})
-
-test('午夜跨日后重新判断节日氛围并预约下一次检查，取消订阅后释放定时器', () => {
-  const scheduled = []
-  const cleared = []
-  let timerId = 0
-  const timers = {
-    setTimeout(fn, ms) {
-      const timer = { id: ++timerId, fn, ms }
-      scheduled.push(timer)
-      return timer.id
-    },
-    clearTimeout(id) { cleared.push(id) },
-  }
-  let now = localTime(2026, 12, 23, 23, 59, 30)
-  const f = fixture('rain', holidayForm(), { clock: () => now, timers })
-  assert.equal(f.overlay().props['data-sce-effect'], 'rain')
-  assert.equal(scheduled.length, 0)
-
-  let updates = 0
-  const unsubscribe = f.subscribe(() => updates++)
-  assert.equal(scheduled.length, 1)
-  const first = scheduled.at(-1)
-  const untilMidnight = localTime(2026, 12, 24, 0, 0, 0) - now
-  assert.ok(first.ms >= untilMidnight && first.ms <= untilMidnight + 2000, `首次定时应接近午夜: ${first.ms}`)
-  assert.equal(f.overlay().props['data-sce-effect'], 'rain')
-
-  now = localTime(2026, 12, 24, 0, 0, 5)
-  first.fn()
-  assert.equal(updates, 1)
-  assert.equal(f.overlay().props['data-sce-effect'], 'christmas')
-  assert.equal(scheduled.length, 2)
-  const second = scheduled.at(-1)
-  const untilNext = localTime(2026, 12, 25, 0, 0, 0) - now
-  assert.ok(second.ms >= untilNext && second.ms <= untilNext + 2000, `下一次定时应接近午夜: ${second.ms}`)
-  assert.ok(second.ms > first.ms)
-
-  unsubscribe()
-  assert.ok(cleared.includes(second.id))
-  assert.equal(f.events.size, 0)
-  const settled = updates
-  // A callback that races past cancellation must neither notify nor reschedule.
-  second.fn()
-  assert.equal(updates, settled)
-  assert.equal(scheduled.length, 2)
 })

@@ -216,11 +216,6 @@ var client = (() => {
   // src/effects/christmas/index.js
   var import_react5 = __toESM(__require("react"), 1);
 
-  // src/effects/christmas/date.js
-  function matchesChristmas(date) {
-    return date.getMonth() === 11 && (date.getDate() === 24 || date.getDate() === 25);
-  }
-
   // src/effects/christmas/christmas.css
   var christmas_default = `/* Christmas: warm gold, red and green over the snow-frost card. */
 .sce-root[data-sce-effect="christmas"],
@@ -253,6 +248,78 @@ var client = (() => {
   fill-opacity: .5;
   stroke: color-mix(in srgb, var(--sce-xmas-gold) 62%, var(--sce-xmas-snow));
   stroke-opacity: .85;
+}
+
+/* Edge scene: a fir tree and Santa stand on the snow crest above the card. */
+.sce-xmas-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+.sce-xmas-tree,
+.sce-xmas-santa {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1.5px 2.5px rgba(16, 24, 40, .26));
+}
+
+.sce-xmas-tree {
+  right: 172px;
+  height: 54px;
+  width: auto;
+}
+
+.sce-xmas-santa {
+  right: 118px;
+  height: 38px;
+  width: 40px;
+  animation: sce-xmas-santa-bob 3.6s ease-in-out infinite alternate;
+}
+
+/* Baubles twinkle softly through a staggered phase set per circle. */
+.sce-xmas-bauble {
+  animation: sce-xmas-bauble-twinkle 2.4s ease-in-out var(--sce-delay, 0s) infinite alternate;
+}
+
+@keyframes sce-xmas-bauble-twinkle {
+  from {
+    opacity: .68;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.sce-xmas-tree-star {
+  animation: sce-xmas-star-pulse 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes sce-xmas-star-pulse {
+  from {
+    opacity: .82;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sce-xmas-santa-bob {
+  from {
+    transform: translateY(1px);
+  }
+
+  to {
+    transform: translateY(-1px);
+  }
 }
 
 /* Ornaments: a gold thread with a cap and a glossy bauble hanging from it. */
@@ -404,6 +471,17 @@ var client = (() => {
     "var(--sce-xmas-green)",
     "var(--sce-xmas-cream)"
   ];
+  var TREE_BAUBLES = [
+    { x: 15.5, y: 58, r: 2.9, fill: "#e04a4f", delay: "0s" },
+    { x: 23, y: 62, r: 2.7, fill: "#6fd39a", delay: ".8s" },
+    { x: 32, y: 61, r: 3, fill: "#f4c452", delay: "1.4s" },
+    { x: 39.5, y: 57.5, r: 2.9, fill: "#fbeed2", delay: ".4s" },
+    { x: 20, y: 44, r: 2.8, fill: "#f4c452", delay: "1.7s" },
+    { x: 28.5, y: 46, r: 2.9, fill: "#e04a4f", delay: "1s" },
+    { x: 36.5, y: 43, r: 2.7, fill: "#fbeed2", delay: "2s" },
+    { x: 24.5, y: 29, r: 2.6, fill: "#e04a4f", delay: ".2s" },
+    { x: 31.5, y: 26, r: 2.5, fill: "#f4c452", delay: "1.2s" }
+  ];
   function crestPath2() {
     const rnd = seededRandom(12648430);
     let d = "M0 14";
@@ -415,6 +493,231 @@ var client = (() => {
       y = next;
     }
     return `${d}L1000 14`;
+  }
+  function tree() {
+    return h5(
+      "svg",
+      {
+        key: "sce-xmas-tree",
+        className: "sce-xmas-tree",
+        viewBox: "0 0 56 76",
+        "aria-hidden": "true"
+      },
+      h5(
+        "defs",
+        null,
+        h5(
+          "linearGradient",
+          { id: "sce-xmas-tree-fill", x1: 0, y1: 0, x2: 1, y2: 0.3 },
+          h5("stop", { offset: "0%", stopColor: "#74cc94" }),
+          h5("stop", { offset: "48%", stopColor: "#3fa06b" }),
+          h5("stop", { offset: "100%", stopColor: "#22744c" })
+        ),
+        h5(
+          "linearGradient",
+          { id: "sce-xmas-tree-light", x1: 0, y1: 0, x2: 0, y2: 1 },
+          h5("stop", { offset: "0%", stopColor: "#b6efc4" }),
+          h5("stop", { offset: "100%", stopColor: "#6cc78e" })
+        ),
+        h5(
+          "linearGradient",
+          { id: "sce-xmas-tree-trunk", x1: 0, y1: 0, x2: 1, y2: 0 },
+          h5("stop", { offset: "0%", stopColor: "#8b5a2f" }),
+          h5("stop", { offset: "100%", stopColor: "#5d3a1c" })
+        ),
+        h5(
+          "radialGradient",
+          { id: "sce-xmas-tree-star", cx: "50%", cy: "42%", r: "62%" },
+          h5("stop", { offset: "0%", stopColor: "#fff4b8" }),
+          h5("stop", { offset: "55%", stopColor: "#f6c84f" }),
+          h5("stop", { offset: "100%", stopColor: "#d99a28" })
+        )
+      ),
+      h5("rect", {
+        key: "trunk",
+        x: 23.5,
+        y: 61,
+        width: 9,
+        height: 15,
+        rx: 1.6,
+        fill: "url(#sce-xmas-tree-trunk)"
+      }),
+      h5("path", {
+        key: "tier-bottom",
+        d: "M28 37 L50.5 66 Q40 60.5 34.5 67 Q31 62.5 28 67.5 Q25 62.5 21.5 67 Q16 60.5 5.5 66 Z",
+        fill: "url(#sce-xmas-tree-fill)"
+      }),
+      h5("path", {
+        key: "tier-bottom-light",
+        d: "M27.5 44 L10.5 62.5 L18.5 61 Z",
+        fill: "url(#sce-xmas-tree-light)",
+        opacity: 0.55
+      }),
+      h5("path", {
+        key: "tier-middle",
+        d: "M28 22.5 L45 52 Q36.5 47.5 32 53 Q30 49 28 53.5 Q26 49 24 53 Q19.5 47.5 11 52 Z",
+        fill: "url(#sce-xmas-tree-fill)"
+      }),
+      h5("path", {
+        key: "tier-middle-light",
+        d: "M27.5 29 L15.5 48.5 L22.5 47.5 Z",
+        fill: "url(#sce-xmas-tree-light)",
+        opacity: 0.55
+      }),
+      h5("path", {
+        key: "tier-top",
+        d: "M28 9 L39 36.5 Q33.5 33 30.5 37.5 Q29 34 28 37.5 Q27 34 25.5 37.5 Q22.5 33 17 36.5 Z",
+        fill: "url(#sce-xmas-tree-fill)"
+      }),
+      h5("path", {
+        key: "tier-top-light",
+        d: "M27.5 14 L20.5 34 L25.5 33.5 Z",
+        fill: "url(#sce-xmas-tree-light)",
+        opacity: 0.55
+      }),
+      h5("rect", { key: "gift-left", x: 4, y: 65.5, width: 13.5, height: 10.5, rx: 1.6, fill: "#d9414a" }),
+      h5("rect", { key: "gift-left-v", x: 9.85, y: 65.5, width: 1.8, height: 10.5, fill: "#f4c452" }),
+      h5("rect", { key: "gift-left-h", x: 4, y: 69.4, width: 13.5, height: 1.8, fill: "#f4c452" }),
+      h5("circle", { key: "gift-left-bow-a", cx: 9.2, cy: 65.4, r: 1.6, fill: "#f4c452" }),
+      h5("circle", { key: "gift-left-bow-b", cx: 12.4, cy: 65.4, r: 1.6, fill: "#f4c452" }),
+      h5("rect", { key: "gift-right", x: 38, y: 68, width: 13.5, height: 8, rx: 1.6, fill: "#f0dfb8" }),
+      h5("rect", { key: "gift-right-v", x: 43.85, y: 68, width: 1.9, height: 8, fill: "#d9414a" }),
+      h5("rect", { key: "gift-right-h", x: 38, y: 71.2, width: 13.5, height: 1.7, fill: "#d9414a" }),
+      ...TREE_BAUBLES.map((b, i) => h5("circle", {
+        key: `bauble${i}`,
+        className: "sce-xmas-bauble",
+        cx: b.x,
+        cy: b.y,
+        r: b.r,
+        fill: b.fill,
+        style: { "--sce-delay": b.delay }
+      })),
+      h5("polygon", {
+        key: "star",
+        className: "sce-xmas-tree-star",
+        points: "28 0 29.65 4.23 34.18 4.49 30.66 7.37 31.82 11.76 28 9.3 24.18 11.76 25.34 7.37 21.82 4.49 26.35 4.23",
+        fill: "url(#sce-xmas-tree-star)"
+      })
+    );
+  }
+  function santa() {
+    return h5(
+      "svg",
+      {
+        key: "sce-xmas-santa",
+        className: "sce-xmas-santa",
+        viewBox: "0 0 44 58",
+        "aria-hidden": "true"
+      },
+      h5(
+        "defs",
+        null,
+        h5(
+          "linearGradient",
+          { id: "sce-xmas-santa-red", x1: 0, y1: 0, x2: 0, y2: 1 },
+          h5("stop", { offset: "0%", stopColor: "#f25a5e" }),
+          h5("stop", { offset: "100%", stopColor: "#c62d36" })
+        ),
+        h5(
+          "linearGradient",
+          { id: "sce-xmas-santa-fur", x1: 0, y1: 0, x2: 0, y2: 1 },
+          h5("stop", { offset: "0%", stopColor: "#ffffff" }),
+          h5("stop", { offset: "100%", stopColor: "#e3e7ee" })
+        ),
+        h5(
+          "linearGradient",
+          { id: "sce-xmas-santa-skin", x1: 0, y1: 0, x2: 0, y2: 1 },
+          h5("stop", { offset: "0%", stopColor: "#ffd9b8" }),
+          h5("stop", { offset: "100%", stopColor: "#f2b88d" })
+        ),
+        h5(
+          "radialGradient",
+          { id: "sce-xmas-santa-nose", cx: "38%", cy: "32%", r: "70%" },
+          h5("stop", { offset: "0%", stopColor: "#ffad96" }),
+          h5("stop", { offset: "100%", stopColor: "#e56350" })
+        ),
+        h5(
+          "linearGradient",
+          { id: "sce-xmas-santa-gold", x1: 0, y1: 0, x2: 0, y2: 1 },
+          h5("stop", { offset: "0%", stopColor: "#ffe08a" }),
+          h5("stop", { offset: "100%", stopColor: "#dca43a" })
+        )
+      ),
+      h5("rect", { key: "boot-left", x: 11.5, y: 51.5, width: 9.5, height: 6.5, rx: 2.4, fill: "#26211e" }),
+      h5("rect", { key: "boot-right", x: 23, y: 51.5, width: 9.5, height: 6.5, rx: 2.4, fill: "#26211e" }),
+      h5("path", {
+        key: "arm-left",
+        d: "M13 38.5 L7 45",
+        stroke: "url(#sce-xmas-santa-red)",
+        strokeWidth: 5.6,
+        strokeLinecap: "round",
+        fill: "none"
+      }),
+      h5("path", {
+        key: "arm-right",
+        d: "M31 38.5 L37 45",
+        stroke: "url(#sce-xmas-santa-red)",
+        strokeWidth: 5.6,
+        strokeLinecap: "round",
+        fill: "none"
+      }),
+      h5("circle", { key: "cuff-left", cx: 7.2, cy: 44.9, r: 3.2, fill: "url(#sce-xmas-santa-fur)" }),
+      h5("circle", { key: "cuff-right", cx: 36.8, cy: 44.9, r: 3.2, fill: "url(#sce-xmas-santa-fur)" }),
+      h5("circle", { key: "mitten-left", cx: 4.8, cy: 46.8, r: 2.7, fill: "#b92b34" }),
+      h5("circle", { key: "mitten-right", cx: 39.2, cy: 46.8, r: 2.7, fill: "#b92b34" }),
+      h5("path", {
+        key: "coat",
+        d: "M14 34 L30 34 C33.8 38.5 35 45 35 53.5 L9 53.5 C9 45 10.2 38.5 14 34 Z",
+        fill: "url(#sce-xmas-santa-red)"
+      }),
+      h5("rect", { key: "belt", x: 9.2, y: 45, width: 25.6, height: 4.6, fill: "#2b2523" }),
+      h5("rect", { key: "buckle", x: 18.8, y: 44.2, width: 6.4, height: 5.2, rx: 1.4, fill: "url(#sce-xmas-santa-gold)" }),
+      h5("rect", { key: "buckle-hole", x: 20.75, y: 45.9, width: 2.5, height: 2.2, rx: 0.6, fill: "#2b2523" }),
+      h5("rect", { key: "hem", x: 8, y: 49.8, width: 28, height: 4.6, rx: 2.3, fill: "url(#sce-xmas-santa-fur)" }),
+      h5("ellipse", { key: "face", cx: 22, cy: 27, rx: 10, ry: 8.6, fill: "url(#sce-xmas-santa-skin)" }),
+      h5("circle", { key: "cheek-left", cx: 15.2, cy: 28.8, r: 1.8, fill: "#f08d7e", opacity: 0.6 }),
+      h5("circle", { key: "cheek-right", cx: 28.8, cy: 28.8, r: 1.8, fill: "#f08d7e", opacity: 0.6 }),
+      h5("circle", { key: "eye-left", cx: 17.6, cy: 26.4, r: 1.45, fill: "#2a211d" }),
+      h5("circle", { key: "eye-right", cx: 26.4, cy: 26.4, r: 1.45, fill: "#2a211d" }),
+      h5("path", {
+        key: "brow-left",
+        d: "M15.5 24.1 Q17.6 23 19.7 24",
+        stroke: "#f7f4ee",
+        strokeWidth: 1.3,
+        strokeLinecap: "round",
+        fill: "none"
+      }),
+      h5("path", {
+        key: "brow-right",
+        d: "M24.3 24 Q26.4 23 28.5 24.1",
+        stroke: "#f7f4ee",
+        strokeWidth: 1.3,
+        strokeLinecap: "round",
+        fill: "none"
+      }),
+      h5("path", {
+        key: "beard",
+        d: "M11.6 25.2 C8.4 29.8 8.6 35.2 11.8 39.2 C14.6 42.2 18.3 43.4 22 43.4 C25.7 43.4 29.4 42.2 32.2 39.2 C35.4 35.2 35.6 29.8 32.4 25.2 C31.4 29.4 27.5 32.4 22 32.4 C16.5 32.4 12.6 29.4 11.6 25.2 Z",
+        fill: "url(#sce-xmas-santa-fur)"
+      }),
+      h5("path", {
+        key: "moustache",
+        d: "M22 32.2 C19.4 30.6 15.8 30.9 13.2 33.1 C15.3 35.3 18.5 35.3 22 33.9 C25.5 35.3 28.7 35.3 30.8 33.1 C28.2 30.9 24.6 30.6 22 32.2 Z",
+        fill: "#fffdf7",
+        stroke: "#cdd6e4",
+        strokeWidth: 0.6,
+        strokeLinejoin: "round"
+      }),
+      h5("circle", { key: "nose", cx: 22, cy: 29.6, r: 2.35, fill: "url(#sce-xmas-santa-nose)" }),
+      h5("circle", { key: "nose-shine", cx: 21.2, cy: 28.8, r: 0.75, fill: "#ffffff", opacity: 0.6 }),
+      h5("path", {
+        key: "hat",
+        d: "M8.5 20 C10.5 11.5 17 4.5 26.5 4.5 C30.5 4.5 33 5.5 35 8 C32.5 8.5 30.5 10.5 29.5 13.5 C28.5 16.5 31.5 19 35.5 20 Z",
+        fill: "url(#sce-xmas-santa-red)"
+      }),
+      h5("rect", { key: "brim", x: 7.5, y: 16.5, width: 29, height: 6.4, rx: 3.2, fill: "url(#sce-xmas-santa-fur)" }),
+      h5("circle", { key: "pompom", cx: 35.4, cy: 7.6, r: 4.5, fill: "url(#sce-xmas-santa-fur)" })
+    );
   }
   function ornaments() {
     const rnd = seededRandom(49317);
@@ -485,18 +788,23 @@ var client = (() => {
     id: "christmas",
     label: { en: "Christmas", zh: "圣诞节" },
     holiday: true,
-    matches: matchesChristmas,
     createOverlay() {
       const edge = h5(
-        "svg",
-        {
-          key: "sce-crest",
-          className: "sce-crest",
-          viewBox: "0 0 1000 14",
-          preserveAspectRatio: "none",
-          "aria-hidden": "true"
-        },
-        h5("path", { d: crestPath2() })
+        "div",
+        { key: "sce-xmas-edge", className: "sce-xmas-edge", "aria-hidden": "true" },
+        h5(
+          "svg",
+          {
+            key: "sce-crest",
+            className: "sce-crest",
+            viewBox: "0 0 1000 14",
+            preserveAspectRatio: "none",
+            "aria-hidden": "true"
+          },
+          h5("path", { d: crestPath2() })
+        ),
+        tree(),
+        santa()
       );
       return { css: snow_default + christmas_default, edge, content: [createFrost(), ornaments(), sparkles()] };
     },
@@ -507,62 +815,6 @@ var client = (() => {
 
   // src/effects/spring-festival/index.js
   var import_react6 = __toESM(__require("react"), 1);
-
-  // src/effects/spring-festival/date.js
-  var LUNAR_NEW_YEAR = [
-    "01-25",
-    "02-12",
-    "02-01",
-    "01-22",
-    "02-10",
-    "01-29",
-    "02-17",
-    "02-06",
-    "01-26",
-    "02-13",
-    "02-03",
-    "01-23",
-    "02-11",
-    "01-31",
-    "02-19",
-    "02-08",
-    "01-28",
-    "02-15",
-    "02-04",
-    "01-24",
-    "02-12",
-    "02-01",
-    "01-22",
-    "02-10",
-    "01-30",
-    "02-17",
-    "02-06",
-    "01-26",
-    "02-14",
-    "02-02",
-    "01-23",
-    "02-11",
-    "02-01",
-    "02-19",
-    "02-08",
-    "01-28",
-    "02-15",
-    "02-04",
-    "01-24",
-    "02-12",
-    "02-02"
-  ];
-  var FIRST_YEAR = 2020;
-  var DAY = 864e5;
-  function matchesSpringFestival(date) {
-    const year = date.getFullYear();
-    const newYear = LUNAR_NEW_YEAR[year - FIRST_YEAR];
-    if (!newYear) return false;
-    const [month, day] = newYear.split("-").map(Number);
-    const first = Date.UTC(year, month - 1, day);
-    const today = Date.UTC(year, date.getMonth(), date.getDate());
-    return today >= first - DAY && today <= first + 14 * DAY;
-  }
 
   // src/effects/spring-festival/spring.css
   var spring_default = `.sce-root[data-sce-effect="spring-festival"],
@@ -657,6 +909,80 @@ var client = (() => {
 
   to {
     transform: rotate(2.8deg);
+  }
+}
+
+/* Firecracker string (鞭炮) hanging between the right lantern and the center. */
+.sce-cny-crackers {
+  position: absolute;
+  top: 0;
+  right: 64px;
+  width: 22px;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: sce-cny-sway var(--sce-dur) ease-in-out var(--sce-delay) infinite alternate;
+  filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--sce-cny-red) 45%, transparent));
+}
+
+.sce-cny-crackers .crackers-cord,
+.sce-cny-crackers .crackers-string {
+  fill: none;
+  stroke: var(--sce-cny-gold);
+  stroke-linecap: round;
+}
+
+.sce-cny-crackers .crackers-cord {
+  stroke-width: 1;
+  opacity: .9;
+}
+
+.sce-cny-crackers .crackers-string {
+  stroke-width: .8;
+  opacity: .55;
+}
+
+.sce-cny-crackers .cracker-body {
+  stroke: rgba(108, 12, 18, .55);
+  stroke-width: .45;
+}
+
+.sce-cny-crackers .cracker-fuse {
+  fill: none;
+  stroke: var(--sce-cny-light);
+  stroke-width: .8;
+  stroke-linecap: round;
+  opacity: .85;
+}
+
+.sce-cny-crackers .crackers-knot {
+  fill: var(--sce-cny-gold);
+}
+
+.sce-cny-crackers .crackers-tassel {
+  fill: none;
+  stroke: var(--sce-cny-gold);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.sce-cny-crackers .fuse-spark {
+  fill: var(--sce-cny-light);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sce-cny-fuse-pulse 1.15s ease-in-out infinite;
+  filter: drop-shadow(0 0 3px var(--sce-cny-gold));
+}
+
+@keyframes sce-cny-fuse-pulse {
+  0%, 100% {
+    opacity: .55;
+    transform: scale(.72) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12) rotate(20deg);
   }
 }
 
@@ -855,6 +1181,96 @@ var client = (() => {
       lantern("right", "right", 30, 4.3, 1.1)
     ];
   }
+  function crackers() {
+    const fill = "sce-cny-cracker-fill";
+    const gold = "sce-cny-cracker-gold";
+    const tubes = [
+      { y: 16, x: -3.4, tilt: -18, side: -1 },
+      { y: 23.6, x: 3.4, tilt: 18, side: 1 },
+      { y: 31.2, x: -3.4, tilt: -18, side: -1 },
+      { y: 38.8, x: 3.4, tilt: 18, side: 1 },
+      { y: 46.4, x: -3.4, tilt: -18, side: -1 },
+      { y: 54, x: 3.4, tilt: 18, side: 1 }
+    ];
+    const bodies = tubes.map(({ y, x, tilt, side }, i) => h6(
+      "g",
+      {
+        key: `c${i}`,
+        className: "cracker",
+        transform: `translate(${round(12 + x, 1)} ${y}) rotate(${tilt})`
+      },
+      h6("rect", {
+        className: "cracker-body",
+        x: -7,
+        y: -2.7,
+        width: 14,
+        height: 5.4,
+        rx: 2.2,
+        fill: `url(#${fill})`
+      }),
+      h6("path", {
+        className: "cracker-fuse",
+        d: `M${round(6.4 * side, 1)} 0.6 q${round(1.8 * side, 1)} 1 ${round(2.2 * side, 1)} 2.8`
+      }),
+      h6("rect", {
+        className: "cracker-band",
+        x: -4,
+        y: -2.7,
+        width: 1.8,
+        height: 5.4,
+        rx: 0.6,
+        fill: `url(#${gold})`
+      }),
+      h6("rect", {
+        className: "cracker-band",
+        x: 2.2,
+        y: -2.7,
+        width: 1.8,
+        height: 5.4,
+        rx: 0.6,
+        fill: `url(#${gold})`
+      })
+    ));
+    return [h6(
+      "svg",
+      {
+        key: "crackers",
+        className: "sce-cny-crackers",
+        viewBox: "0 0 24 84",
+        "aria-hidden": "true",
+        style: { "--sce-dur": "4.6s", "--sce-delay": "-0.9s" }
+      },
+      h6(
+        "defs",
+        null,
+        h6(
+          "radialGradient",
+          { id: fill, cx: "34%", cy: "28%", r: "82%" },
+          h6("stop", { offset: "0%", stopColor: "#ff9072" }),
+          h6("stop", { offset: "45%", stopColor: "#e23c34" }),
+          h6("stop", { offset: "100%", stopColor: "#9c141d" })
+        ),
+        h6(
+          "linearGradient",
+          { id: gold, x1: 0, y1: 0, x2: 0, y2: 1 },
+          h6("stop", { offset: "0%", stopColor: "#ffe6a6" }),
+          h6("stop", { offset: "55%", stopColor: "#e8b24c" }),
+          h6("stop", { offset: "100%", stopColor: "#b97c24" })
+        )
+      ),
+      h6("line", { className: "crackers-cord", x1: 12, y1: 0, x2: 12, y2: 12 }),
+      h6("line", { className: "crackers-string", x1: 12, y1: 12, x2: 12, y2: 59 }),
+      h6("rect", { className: "crackers-cap", x: 10.3, y: 10.2, width: 3.4, height: 2.8, rx: 1.1, fill: `url(#${gold})` }),
+      bodies,
+      h6("path", { className: "crackers-knot", d: "M12 59 L14.2 61 L12 63 L9.8 61 Z" }),
+      h6("path", { className: "crackers-tassel", d: "M12 63 V68.5 M12 63 L9.4 67.8 M12 63 L14.6 67.8" }),
+      h6("line", { className: "cracker-fuse", x1: 12, y1: 68.5, x2: 12, y2: 71 }),
+      h6("path", {
+        className: "fuse-spark sce-cny-fuse-spark",
+        d: "M12 69.9 L13.7 73.8 L17.6 75.5 L13.7 77.2 L12 81.1 L10.3 77.2 L6.4 75.5 L10.3 73.8 Z"
+      })
+    )];
+  }
   function sparkles2() {
     return particles("sce-cny-spark", 9, 1595824033, (rnd) => {
       const x = range(rnd, 3, 97, 1);
@@ -943,7 +1359,6 @@ var client = (() => {
     id: "spring-festival",
     label: { en: "Spring Festival", zh: "春节" },
     holiday: true,
-    matches: matchesSpringFestival,
     createOverlay() {
       const edge = h6(
         "svg",
@@ -959,6 +1374,7 @@ var client = (() => {
       const content = [
         h6("div", { key: "glow", className: "sce-cny-glow" }),
         lanterns(),
+        crackers(),
         sparkles2()
       ];
       return { css: spring_default, edge, content };
@@ -983,37 +1399,22 @@ var client = (() => {
   }
   var registry = /* @__PURE__ */ new Map();
   var selectable = /* @__PURE__ */ new Map();
-  var holidays = [];
-  for (const { id, label, createOverlay, createSky, holiday, matches } of definitions) {
+  for (const { id, label, holiday, createOverlay, createSky } of definitions) {
     if (registry.has(id)) throw new Error(`Duplicate composer effect: ${id}`);
     const effect = { id, label, overlay: lazyLayer(createOverlay), sky: lazyLayer(createSky) };
     registry.set(id, effect);
-    if (holiday) {
-      if (typeof matches !== "function") throw new Error(`Missing holiday matcher: ${id}`);
-      holidays.push({ effect, matches });
-    } else {
-      selectable.set(id, effect);
-    }
+    if (!holiday) selectable.set(id, effect);
   }
   var effects = Array.from(selectable.values());
+  var allEffects = Array.from(registry.values());
   function resolveEffect(id) {
-    return selectable.get(id) ?? selectable.get(snow_frost_default.id);
-  }
-  function holidayEffectFor(date) {
-    for (const { effect, matches } of holidays) {
-      if (matches(date)) return effect;
-    }
-    return null;
+    return registry.get(id) ?? registry.get(snow_frost_default.id);
   }
 
   // src/preference.js
   var storageKey = "dsh.silicon-based.composer-effects.environment";
   var listeners = /* @__PURE__ */ new Set();
   var sessionEffect;
-  var configForm;
-  var formListening = false;
-  var formUnsubscribe;
-  var midnightTimer;
   function readComposerEffect() {
     if (sessionEffect !== void 0) return sessionEffect;
     try {
@@ -1022,52 +1423,11 @@ var client = (() => {
       return resolveEffect();
     }
   }
-  function holidayEnabled() {
-    const snapshot = configForm?.getSnapshot?.();
-    return !(snapshot?.status === "ready" && snapshot.value?.holiday === false);
-  }
-  function readActiveEffect() {
-    if (holidayEnabled()) {
-      const holiday = holidayEffectFor(/* @__PURE__ */ new Date());
-      if (holiday) return holiday;
-    }
-    return readComposerEffect();
-  }
   function notify() {
     for (const listener of Array.from(listeners)) listener();
   }
-  function syncFormSubscription() {
-    const active = listeners.size > 0 && typeof configForm?.subscribe === "function";
-    if (active === formListening) return;
-    formListening = active;
-    if (active) {
-      formUnsubscribe = configForm.subscribe(notify);
-    } else {
-      if (typeof formUnsubscribe === "function") formUnsubscribe();
-      formUnsubscribe = void 0;
-    }
-  }
-  function connectHolidayConfig(form) {
-    configForm = form;
-    syncFormSubscription();
-    notify();
-    return () => {
-      if (configForm !== form) return;
-      configForm = void 0;
-      syncFormSubscription();
-      notify();
-    };
-  }
-  function scheduleMidnight() {
-    if (typeof setTimeout !== "function") return;
-    if (typeof clearTimeout === "function") clearTimeout(midnightTimer);
-    const now = /* @__PURE__ */ new Date();
-    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    midnightTimer = setTimeout(() => {
-      midnightTimer = void 0;
-      notify();
-      if (listeners.size > 0) scheduleMidnight();
-    }, Math.max(1e3, next.getTime() - now.getTime() + 1e3));
+  function readActiveEffect() {
+    return readComposerEffect();
   }
   function onStorage(event) {
     if (event.key !== null && event.key !== storageKey) return;
@@ -1078,16 +1438,11 @@ var client = (() => {
     listeners.add(listener);
     if (listeners.size === 1) {
       window.addEventListener("storage", onStorage);
-      syncFormSubscription();
-      scheduleMidnight();
     }
     return () => {
       listeners.delete(listener);
       if (listeners.size === 0) {
         window.removeEventListener("storage", onStorage);
-        syncFormSubscription();
-        if (typeof clearTimeout === "function") clearTimeout(midnightTimer);
-        midnightTimer = void 0;
       }
     };
   }
@@ -1180,7 +1535,7 @@ var client = (() => {
 
   // src/setting.js
   function environmentSettings(t) {
-    const snapshots = new Map(effects.map(({ id }) => [id, { environment: id }]));
+    const snapshots = new Map(allEffects.map(({ id }) => [id, { environment: id }]));
     return {
       store: { subscribe: subscribeComposerEffect, getSnapshot: () => snapshots.get(readComposerEffect().id) },
       rows: [{
@@ -1199,12 +1554,11 @@ var client = (() => {
     name,
     inject: ["slots", "locale", "configForms"],
     apply(ctx) {
-      const form = ctx.configForms.get(name);
       ctx.effect(() => ctx.locale.register(name, dictionaries), `${name}: dictionaries`);
-      ctx.effect(() => connectHolidayConfig(form), `${name}: holiday config`);
       ctx.inject(["siliconSettings"], (child) => {
         const t = ctx.locale.bind(name);
         const { registerGeneralSection } = child.siliconSettings;
+        const form = ctx.configForms.get(name);
         child.effect(() => registerGeneralSection({
           id: name,
           order: 10,
