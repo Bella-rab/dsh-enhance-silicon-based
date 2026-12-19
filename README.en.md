@@ -5,7 +5,7 @@
 
 # Better DSH
 
-**Interface enhancements for DeepSeek Harness**
+**Interface and feature enhancements for DeepSeek Harness**
 
 **English** · [简体中文](./README.md)
 

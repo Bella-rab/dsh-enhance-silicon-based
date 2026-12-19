@@ -5,7 +5,7 @@
 
 # 更好的 DSH - 硅基
 
-**DeepSeek Harness 界面增强插件集**
+**DeepSeek Harness 界面和功能增强插件集**
 
 **简体中文** · [English](./README.en.md)
 
