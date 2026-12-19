@@ -46,7 +46,7 @@ var client = (() => {
   // src/layers.js
   var import_react5 = __toESM(__require("react"), 1);
 
-  // src/effects/snow/index.js
+  // src/effects/snow-frost/index.js
   var import_react3 = __toESM(__require("react"), 1);
 
   // src/effects/particles.js
@@ -69,7 +69,7 @@ var client = (() => {
     return Array.from({ length: count }, (_, key) => h("i", { key, className, style: style(rnd) }));
   }
 
-  // src/effects/snow/frost.js
+  // src/effects/snow-frost/frost.js
   var import_react2 = __toESM(__require("react"), 1);
   var h2 = import_react2.default.createElement;
   function makeFrost(corner, seed, width, height) {
@@ -121,13 +121,13 @@ var client = (() => {
     ];
   }
 
-  // src/effects/snow/snow.css
-  var snow_default = '.sce-root[data-sce-effect="snow"] {\n  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));\n  --sce-snow: light-dark(\n    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),\n    color-mix(in srgb, var(--sce-blue) 18%, white)\n  );\n}\n\n.sce-root[data-sce-effect="snow"]::before {\n  content: "";\n  position: absolute;\n  left: 0;\n  bottom: 0;\n  width: 100%;\n  height: 20px;\n  background: linear-gradient(transparent, var(--dsw-alias-bg-base));\n}\n\n.sce-crest {\n  position: absolute;\n  bottom: 0;\n  left: 30px;\n  width: calc(100% - 60px);\n  height: 14px;\n  display: block;\n  fill: var(--sce-snow);\n  fill-opacity: .36;\n  stroke: var(--sce-snow);\n  stroke-opacity: .7;\n  stroke-width: .8;\n}\n\n.sce-frost {\n  position: absolute;\n  display: block;\n  fill: light-dark(\n    color-mix(in srgb, var(--sce-blue) 50%, var(--dsw-alias-label-secondary)),\n    color-mix(in srgb, var(--sce-blue) 45%, white)\n  );\n  --sce-rime: color-mix(in srgb, var(--sce-snow) 18%, transparent);\n  background:\n    radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),\n    linear-gradient(var(--sce-rime), transparent 15px),\n    linear-gradient(90deg, var(--sce-rime), transparent 12px);\n  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);\n  animation: sce-frost-reveal .9s ease-out;\n}\n\n@keyframes sce-frost-reveal {\n  from {\n    opacity: 0;\n  }\n}\n\n.sce-frost-br {\n  right: 0;\n  bottom: 0;\n  transform: scale(-1);\n  opacity: .36;\n}\n\n.sce-frost-bl {\n  left: 0;\n  bottom: 0;\n  transform: scaleY(-1);\n  opacity: .6;\n}\n\n.sce-frost-tr {\n  right: 0;\n  top: 0;\n  transform: scaleX(-1);\n  opacity: .72;\n}\n';
+  // src/effects/snow-frost/snow.css
+  var snow_default = '.sce-root[data-sce-effect="snow-frost"] {\n  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));\n  --sce-snow: light-dark(\n    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),\n    color-mix(in srgb, var(--sce-blue) 18%, white)\n  );\n}\n\n.sce-root[data-sce-effect="snow-frost"]::before {\n  content: "";\n  position: absolute;\n  left: 0;\n  bottom: 0;\n  width: 100%;\n  height: 20px;\n  background: linear-gradient(transparent, var(--dsw-alias-bg-base));\n}\n\n.sce-crest {\n  position: absolute;\n  bottom: 0;\n  left: 30px;\n  width: calc(100% - 60px);\n  height: 14px;\n  display: block;\n  fill: var(--sce-snow);\n  fill-opacity: .36;\n  stroke: var(--sce-snow);\n  stroke-opacity: .7;\n  stroke-width: .8;\n}\n\n.sce-frost {\n  position: absolute;\n  display: block;\n  fill: light-dark(\n    color-mix(in srgb, var(--sce-blue) 50%, var(--dsw-alias-label-secondary)),\n    color-mix(in srgb, var(--sce-blue) 45%, white)\n  );\n  --sce-rime: color-mix(in srgb, var(--sce-snow) 18%, transparent);\n  background:\n    radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),\n    linear-gradient(var(--sce-rime), transparent 15px),\n    linear-gradient(90deg, var(--sce-rime), transparent 12px);\n  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);\n  animation: sce-frost-reveal .9s ease-out;\n}\n\n@keyframes sce-frost-reveal {\n  from {\n    opacity: 0;\n  }\n}\n\n.sce-frost-br {\n  right: 0;\n  bottom: 0;\n  transform: scale(-1);\n  opacity: .36;\n}\n\n.sce-frost-bl {\n  left: 0;\n  bottom: 0;\n  transform: scaleY(-1);\n  opacity: .6;\n}\n\n.sce-frost-tr {\n  right: 0;\n  top: 0;\n  transform: scaleX(-1);\n  opacity: .72;\n}\n';
 
-  // src/effects/snow/flakes.css
+  // src/effects/snow-frost/flakes.css
   var flakes_default = ".sce-sky {\n  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));\n  --sce-snow: light-dark(\n    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),\n    color-mix(in srgb, var(--sce-blue) 18%, white)\n  );\n}\n\n.sce-flake {\n  position: absolute;\n  top: 0;\n  left: var(--sce-x);\n  width: var(--sce-size);\n  height: var(--sce-size);\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--sce-snow);\n  opacity: 0;\n  animation: sce-dust-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n@keyframes sce-dust-fall {\n  0% {\n    transform: translate3d(0, -10px, 0);\n    opacity: 0;\n  }\n\n  6% {\n    opacity: var(--sce-o);\n  }\n\n  88% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);\n    opacity: 0;\n  }\n}\n";
 
-  // src/effects/snow/index.js
+  // src/effects/snow-frost/index.js
   var h3 = import_react3.default.createElement;
   function crestPath() {
     const rnd = seededRandom(12648430);
@@ -141,8 +141,8 @@ var client = (() => {
     }
     return `${d}L1000 14`;
   }
-  var snow_default2 = {
-    id: "snow",
+  var snow_frost_default = {
+    id: "snow-frost",
     label: { en: "Snow & frost", zh: "落雪与冰霜" },
     createOverlay() {
       const edge = h3(
@@ -174,13 +174,13 @@ var client = (() => {
     }
   };
 
-  // src/effects/rain.js
+  // src/effects/rain/index.js
   var import_react4 = __toESM(__require("react"), 1);
 
-  // src/effects/rain.css
+  // src/effects/rain/rain.css
   var rain_default = ".sce-rain, .sce-wet-edge {\n  --water: color-mix(in srgb, var(--dsw-alias-state-business-primary) 65%, var(--dsw-alias-label-primary));\n  --glint: color-mix(in srgb, var(--water) 38%, var(--dsw-alias-bg-base));\n  position: absolute;\n  pointer-events: none;\n}\n\n.sce-wet-edge {\n  inset: 0 0 auto;\n  height: 16px;\n  background: linear-gradient(transparent, color-mix(in srgb, var(--water) 9%, transparent) 1px, transparent),\n    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--glint) 70%, transparent), transparent 70%) top / 100% 3px no-repeat;\n}\n\n.sce-rain {\n  left: var(--sce-x);\n  bottom: 3px;\n  opacity: var(--sce-o);\n  color: var(--water);\n}\n\n.sce-rain::before, .sce-near::after, .sce-splash::before, .sce-splash::after {\n  content: '';\n  position: absolute;\n  animation: sce-rain-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n.sce-rain::before {\n  left: -.5px;\n  bottom: 0;\n  width: 1px;\n  height: var(--sce-len);\n  border-radius: 100%;\n  transform-origin: 50% 100%;\n  background: linear-gradient(transparent, currentColor 83%, var(--glint));\n}\n.sce-near::before { width: 1.5px; left: -.75px; }\n\n/* Rotate the local fall axis so the tip always meets the ripple at t=42%. */\n@keyframes sce-rain-fall {\n  0% { transform: rotate(var(--sce-angle)) translateY(calc(-1 * var(--sce-sky-h))); opacity: 0; }\n  13%, 40% { opacity: 1; }\n  42% { transform: rotate(var(--sce-angle)) translateY(0); opacity: 1; }\n  43%, 100% { transform: rotate(var(--sce-angle)) scaleY(0); opacity: 0; }\n}\n\n.sce-near::after {\n  left: -12px;\n  top: -2px;\n  width: 24px;\n  height: 4px;\n  border: 1px solid currentColor;\n  border-radius: 50%;\n  box-sizing: border-box;\n  animation-name: sce-ripple;\n}\n@keyframes sce-ripple {\n  0%, 41% { opacity: 0; transform: scale(.08); }\n  43% { opacity: .85; transform: scale(.22, .4); }\n  57% { opacity: .4; transform: scale(.72, .85); }\n  82%, 100% { opacity: 0; transform: scale(1.25, 1); }\n}\n\n.sce-splash::before, .sce-splash::after {\n  --arc: 7px;\n  left: -1px;\n  bottom: 0;\n  height: 2px;\n  width: 2px;\n  border-radius: 50%;\n  background: currentColor;\n  animation-name: sce-spray;\n}\n.sce-splash::after { --arc: -5px; height: 1.5px; width: 1.5px; }\n@keyframes sce-spray {\n  0%, 42% { transform: translate(0, 0); opacity: 0; }\n  44% { opacity: .92; }\n  48% { transform: translate(calc(var(--arc) * .25), -5px); }\n  54% { transform: translate(calc(var(--arc) * .5), -6.5px); opacity: .68; }\n  60% { transform: translate(calc(var(--arc) * .75), -5px); }\n  66%, 100% { transform: translate(var(--arc), 0); opacity: 0; }\n}\n";
 
-  // src/effects/rain.js
+  // src/effects/rain/index.js
   var h4 = import_react4.default.createElement;
   function shower() {
     const rnd = seededRandom(31258);
@@ -205,18 +205,18 @@ var client = (() => {
   var rain_default2 = {
     id: "rain",
     label: { en: "Rain", zh: "下雨" },
-    createSky() {
-      return { css: rain_default, content: shower() };
-    },
     createOverlay() {
       return { css: "", content: h4("div", { className: "sce-wet-edge" }) };
+    },
+    createSky() {
+      return { css: rain_default, content: shower() };
     }
   };
 
   // src/effects/registry.js
   var definitions = [
     { id: "off", label: { en: "Off", zh: "关闭" } },
-    snow_default2,
+    snow_frost_default,
     rain_default2
   ];
   function lazyLayer(create) {
@@ -231,23 +231,17 @@ var client = (() => {
   }
   var effects = Array.from(registry.values());
   function resolveEffect(id) {
-    if (id === "stars" || id === "bubbles") return registry.get("off");
-    return registry.get(id) ?? registry.get(snow_default2.id);
+    return registry.get(id) ?? registry.get(snow_frost_default.id);
   }
 
   // src/preference.js
   var storageKey = "dsh.silicon-based.composer-effects.environment";
-  var legacyKey = "dsh.silicon-based.composer-effects.effect";
   var listeners = /* @__PURE__ */ new Set();
   var sessionEffect;
   function readComposerEffect() {
     if (sessionEffect !== void 0) return sessionEffect;
     try {
-      const selected = window.localStorage?.getItem(storageKey);
-      if (selected != null) return resolveEffect(selected);
-      const snapshot = settings?.getSnapshot();
-      if (snapshot?.status === "ready" && snapshot.value.seasonal === false) return resolveEffect("off");
-      return resolveEffect(window.localStorage?.getItem(legacyKey));
+      return resolveEffect(window.localStorage?.getItem(storageKey));
     } catch {
       return resolveEffect();
     }
@@ -255,23 +249,11 @@ var client = (() => {
   function notify() {
     for (const listener of Array.from(listeners)) listener();
   }
-  var settings;
-  function connectSettings(form) {
-    settings = form;
-    const unsubscribe = form.subscribe(notify);
-    notify();
-    return () => {
-      unsubscribe();
-      settings = void 0;
-      notify();
-    };
-  }
   function readActiveEffect() {
-    if (settings?.getSnapshot().status === "loading") return resolveEffect("off");
     return readComposerEffect();
   }
   function onStorage(event) {
-    if (event.key !== null && event.key !== storageKey && event.key !== legacyKey) return;
+    if (event.key !== null && event.key !== storageKey) return;
     sessionEffect = void 0;
     notify();
   }
@@ -393,12 +375,13 @@ var client = (() => {
   var name = "composer-effects-silicon-based";
   var main_default = {
     name,
-    inject: ["slots", "locale"],
+    inject: ["slots", "locale", "configForms"],
     apply(ctx) {
       ctx.effect(() => ctx.locale.register(name, dictionaries), `${name}: dictionaries`);
       ctx.inject(["siliconSettings"], (child) => {
         const t = ctx.locale.bind(name);
-        const { form, registerGeneralSection } = child.siliconSettings;
+        const { registerGeneralSection } = child.siliconSettings;
+        const form = ctx.configForms.get(name);
         child.effect(() => registerGeneralSection({
           id: name,
           order: 10,
@@ -407,7 +390,6 @@ var client = (() => {
           switches: [{ field: "holiday", label: () => t("holiday") }],
           ...environmentSettings(t)
         }));
-        child.effect(() => connectSettings(form));
       });
       ctx.slots.inject("conversation.input.overlay", () => ctx.slots.register({
         name: "conversation.input.overlay",
