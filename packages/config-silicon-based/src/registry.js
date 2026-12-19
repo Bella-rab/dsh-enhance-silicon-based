@@ -13,12 +13,14 @@ function rejectExtra(extra) {
 function fields(rows, local) {
   if (!Array.isArray(rows)) throw new TypeError('Expected settings rows')
   const seen = new Set()
-  return Array.from(rows, ({ field, label, hint, options, onChange, ...extra }) => {
+  return Array.from(rows, ({ field, label, hint, options, onChange, control, ...extra }) => {
     rejectExtra(extra)
     if (typeof field !== 'string' || !field.trim() || seen.has(field)) throw new Error('Invalid or duplicate settings field')
     seen.add(field)
+    if (control !== undefined && (!local || control !== 'model')) throw new TypeError(`Invalid control: ${field}`)
     if (!local) return { field, label, hint }
     if (typeof onChange !== 'function') throw new TypeError(`Missing settings writer: ${field}`)
+    if (control === 'model' && options !== undefined) throw new TypeError(`Invalid options: ${field}`)
     if (options !== undefined && (!Array.isArray(options) || !options.length)) throw new TypeError(`Invalid options: ${field}`)
     const ids = new Set()
     const choices = options && Array.from(options, ({ id, label, ...extra }) => {
@@ -27,7 +29,7 @@ function fields(rows, local) {
       ids.add(id)
       return { id, label }
     })
-    return { field, label, hint, options: choices, onChange }
+    return { field, label, hint, options: choices, onChange, ...(control === 'model' ? { control } : {}) }
   })
 }
 

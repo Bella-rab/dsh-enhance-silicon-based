@@ -257,6 +257,7 @@ var client = (() => {
     activeIndex,
     highlight,
     highlightedRef,
+    unsetLabel,
     anchorName,
     rowsBusy,
     chooseModel,
@@ -268,35 +269,38 @@ var client = (() => {
     const { showModelIcons } = import_react3.default.useSyncExternalStore(pickerPreferences.subscribe, pickerPreferences.getSnapshot);
     const rows = [];
     let rowIndex = 0;
+    function option(label, group, model) {
+      const index = rowIndex++;
+      const selected = index === selectedIndex;
+      return h3(
+        "button",
+        {
+          key: model ? JSON.stringify([group.id, model.id]) : "unset",
+          id: `${anchorName}-row-${index}`,
+          ref: index === activeIndex ? highlightedRef : null,
+          type: "button",
+          role: "option",
+          tabIndex: -1,
+          "aria-selected": selected,
+          "aria-label": label,
+          disabled: rowsBusy,
+          title: model && model.id !== model.name ? `${label} · ${model.id}` : label,
+          className: "lmp-row",
+          "data-sel": selected ? "" : void 0,
+          "data-highlight": index === activeIndex && (highlight !== null || !selected) ? "" : void 0,
+          onMouseDown: (event) => event.preventDefault(),
+          onClick: () => chooseModel(index)
+        },
+        showModelIcons && model && h3(ModelLogo, { key: "logo", model, group }),
+        h3("span", { className: "lmp-name" }, model ? model.name : label),
+        selected ? h3("span", { className: "lmp-check" }, h3(PickerCheckIcon)) : null
+      );
+    }
+    if (unsetLabel) rows.push(option(unsetLabel));
     for (const group of visibleGroups) {
       if (showHeadings) rows.push(h3("div", { key: `g:${group.id}`, role: "presentation", className: "lmp-group" }, group.displayName));
       for (const model of group.models) {
-        const index = rowIndex++;
-        const selected = index === selectedIndex;
-        const label = `${group.displayName} · ${model.name}`;
-        rows.push(h3(
-          "button",
-          {
-            key: JSON.stringify([group.id, model.id]),
-            id: `${anchorName}-row-${index}`,
-            ref: index === activeIndex ? highlightedRef : null,
-            type: "button",
-            role: "option",
-            tabIndex: -1,
-            "aria-selected": selected,
-            "aria-label": label,
-            disabled: rowsBusy,
-            title: model.id === model.name ? label : `${label} · ${model.id}`,
-            className: "lmp-row",
-            "data-sel": selected ? "" : void 0,
-            "data-highlight": index === activeIndex && (highlight !== null || !selected) ? "" : void 0,
-            onMouseDown: (event) => event.preventDefault(),
-            onClick: () => chooseModel(index)
-          },
-          showModelIcons && h3(ModelLogo, { key: "logo", model, group }),
-          h3("span", { className: "lmp-name" }, model.name),
-          selected ? h3("span", { className: "lmp-check" }, h3(PickerCheckIcon)) : null
-        ));
+        rows.push(option(`${group.displayName} · ${model.name}`, group, model));
       }
     }
     return h3(
@@ -345,21 +349,39 @@ var client = (() => {
     locked,
     open,
     busy,
-    setPanel
+    setPanel,
+    placeholder,
+    variant = "composer",
+    labelText,
+    hintId
   }) {
-    const triggerModel = currentModel ? currentModel.name : loading ? t("loading") : t("select");
+    const triggerModel = currentModel ? currentModel.name : placeholder ?? (loading ? t("loading") : t("select"));
     const triggerTitle = [currentModel && currentGroup.displayName, triggerModel, effortName].filter(Boolean).join(" · ");
+    const setting = variant === "setting";
     return h4(
       "button",
       {
         type: "button",
         ref: triggerRef,
-        style: { ...mpTrigger, "--lmp-anchor": anchorName },
-        className: "lmp-trigger",
+        style: {
+          ...mpTrigger,
+          "--lmp-anchor": anchorName,
+          ...setting ? {
+            height: "36px",
+            padding: "0 14px",
+            gap: "12px",
+            maxWidth: "100%",
+            borderRadius: "var(--dsw-radius-md)",
+            background: "var(--dsw-alias-bg-module-platform)",
+            color: "var(--dsw-alias-label-primary)"
+          } : {}
+        },
+        className: setting ? "lmp-trigger lmp-trigger-setting" : "lmp-trigger",
         disabled: locked,
         "aria-haspopup": "dialog",
         "aria-expanded": open,
-        "aria-label": triggerTitle,
+        "aria-label": labelText ? `${labelText} ${triggerTitle}` : triggerTitle,
+        "aria-describedby": hintId,
         "aria-busy": busy,
         title: triggerTitle,
         onClick: () => setPanel(!open)
@@ -619,6 +641,10 @@ var client = (() => {
     const current = state.current;
     const busy = isSaving(state);
     const fail = (reason) => {
+      if (!reason) {
+        setError(t("failed"));
+        return;
+      }
       if (reason && reason.code === "session/writer-held") {
         setError(t("inUse"));
         return;
@@ -627,13 +653,22 @@ var client = (() => {
       setError(`${t("failed")}: ${message}`);
     };
     const submit = async (provider, model, effort) => {
-      if (locked || isSaving(directory.getSnapshot())) return;
+      if (locked || isSaving(directory.getSnapshot())) return false;
       setError(null);
       try {
-        const result = await select({ provider, model, ...effort === void 0 ? {} : { reasoningEffort: effort } });
-        if (result?.ok === false) fail(result.error);
+        const result = await select(provider === null ? null : {
+          provider,
+          model,
+          ...effort === void 0 ? {} : { reasoningEffort: effort }
+        });
+        if (result?.ok === false) {
+          fail(result.error);
+          return false;
+        }
+        return true;
       } catch (reason) {
         fail(reason);
+        return false;
       }
     };
     return { state, current, busy, error, submit, clearError: () => setError(null) };
@@ -909,7 +944,21 @@ var client = (() => {
   // src/ModelPicker.js
   var h8 = import_react10.default.createElement;
   var MP_CSS = picker_default + "\n" + effort_default;
-  function ModelPicker({ locked, directory, load, select, t, useDocumentPortal, useDocumentViewport, useMobile, useMediaQuery }) {
+  function ModelPicker({
+    locked,
+    directory,
+    load,
+    select,
+    t,
+    useDocumentPortal,
+    useDocumentViewport,
+    useMobile,
+    useMediaQuery,
+    unsetLabel,
+    variant = "composer",
+    labelText,
+    hintId
+  }) {
     const Portal = useDocumentPortal();
     const viewport = useDocumentViewport();
     const mobile = useMobile();
@@ -945,8 +994,13 @@ var client = (() => {
       if (!query.trim()) return scoped;
       return scoped.map((group) => ({ ...group, models: rankModels(group.models, query) })).filter((group) => group.models.length > 0);
     }, [groups, query, activeRail]);
-    const choices = import_react10.default.useMemo(() => visibleGroups.flatMap((group) => group.models.map((model) => ({ group, model }))), [visibleGroups]);
-    const selectedIndex = choices.findIndex(({ group, model }) => sameModel(current, group.id, model.id));
+    const showUnset = Boolean(unsetLabel) && !query.trim() && activeRail === null;
+    const choices = import_react10.default.useMemo(() => {
+      const rows = visibleGroups.flatMap((group) => group.models.map((model) => ({ group, model })));
+      if (showUnset) rows.unshift(null);
+      return rows;
+    }, [visibleGroups, showUnset]);
+    const selectedIndex = choices.findIndex((row) => row === null ? current === null : sameModel(current, row.group.id, row.model.id));
     const activeIndex = Math.min(highlight ?? Math.max(0, selectedIndex), choices.length - 1);
     const showHeadings = activeRail === null && groups.length > 1;
     const initialLoading = state.status === "loading" && groups.length === 0;
@@ -1018,15 +1072,21 @@ var client = (() => {
     };
     const chooseModel = (index) => {
       if (rowsBusy || isSaving(directory.getSnapshot())) return;
-      const { group, model } = choices[index];
-      if (sameModel(current, group.id, model.id)) {
+      const row = choices[index];
+      if (index === selectedIndex) {
         setPanel(false);
         triggerRef.current?.focus();
         return;
       }
       if (!mobile) searchRef.current?.focus();
       setHighlight(index);
-      void submit(group.id, model.id, model.reasoning?.defaultEffort);
+      const save = row === null ? submit(null) : submit(row.group.id, row.model.id, row.model.reasoning?.defaultEffort);
+      void save.then((saved) => {
+        if (saved && variant === "setting") {
+          setPanel(false);
+          triggerRef.current?.focus();
+        }
+      });
     };
     const onSearchKey = (event) => {
       if (isComposing(event)) {
@@ -1061,7 +1121,11 @@ var client = (() => {
       locked,
       open,
       busy,
-      setPanel
+      setPanel,
+      variant,
+      labelText,
+      hintId,
+      placeholder: current === null ? unsetLabel : variant === "setting" ? `${current.provider} · ${current.model}` : void 0
     });
     const root = { ref: rootRef, style: { position: "relative", minWidth: 0 } };
     if (!open && !leaving) return h8("div", root, trigger);
@@ -1121,6 +1185,7 @@ var client = (() => {
         { className: "lmp-body" },
         h8(ProviderRail, { sizing, anchorName, groups, activeRail, chooseRail, t }),
         h8(ModelList, {
+          unsetLabel: showUnset ? unsetLabel : void 0,
           visibleGroups,
           showHeadings,
           selectedIndex,

@@ -21,9 +21,9 @@ var client = (() => {
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
-      for (let key of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key) && key !== except)
-          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+      for (let key2 of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key2) && key2 !== except)
+          __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
     }
     return to;
   };
@@ -42,16 +42,16 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react4 = __toESM(__require("react"), 1);
+  var import_react15 = __toESM(__require("react"), 1);
 
   // icon.svg
   var icon_default = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="189" viewBox="0 0 256 189">%0A  <title>Better DSH</title>%0A  <defs>%0A%0A    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="228" y2="189">%0A      <stop offset="0" stop-color="%23f8fcff"/>%0A      <stop offset=".12" stop-color="%23ccdbea"/>%0A      <stop offset=".27" stop-color="%237f95ad"/>%0A      <stop offset=".43" stop-color="%23eaf3fb"/>%0A      <stop offset=".54" stop-color="%238ea4bc"/>%0A      <stop offset=".67" stop-color="%23536b85"/>%0A      <stop offset=".79" stop-color="%23c5d6e7"/>%0A      <stop offset=".91" stop-color="%236c849e"/>%0A      <stop offset="1" stop-color="%2334495f"/>%0A    </linearGradient>%0A    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="256" y2="140">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".12" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".2" stop-color="%23ffffff" stop-opacity=".92"/>%0A      <stop offset=".245" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".31" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".44" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".485" stop-color="%23ffffff" stop-opacity=".6"/>%0A      <stop offset=".515" stop-color="%23ffffff" stop-opacity=".1"/>%0A      <stop offset=".55" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".66" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".715" stop-color="%23b7e4ff" stop-opacity=".38"/>%0A      <stop offset=".76" stop-color="%236fb9fa" stop-opacity=".12"/>%0A      <stop offset=".85" stop-color="%236fb9fa" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </linearGradient>%0A    <linearGradient id="horizon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="189">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".26"/>%0A      <stop offset=".32" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".53" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset=".63" stop-color="%230a1b2d" stop-opacity=".34"/>%0A      <stop offset=".69" stop-color="%230a1b2d" stop-opacity=".06"/>%0A      <stop offset=".78" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%2306111d" stop-opacity=".42"/>%0A    </linearGradient>%0A    <radialGradient id="hot" gradientUnits="userSpaceOnUse" cx="77" cy="48" r="92">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".38" stop-color="%23ffffff" stop-opacity=".12"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </radialGradient>%0A    <radialGradient id="bounce" gradientUnits="userSpaceOnUse" cx="190" cy="162" r="88">%0A      <stop offset="0" stop-color="%23b7e4ff" stop-opacity=".28"/>%0A      <stop offset=".52" stop-color="%2376bdf2" stop-opacity=".1"/>%0A      <stop offset="1" stop-color="%2376bdf2" stop-opacity="0"/>%0A    </radialGradient>%0A    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="36" y1="8" x2="216" y2="180">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".9"/>%0A      <stop offset=".36" stop-color="%23d9e7f4" stop-opacity=".55"/>%0A      <stop offset=".6" stop-color="%233e566f" stop-opacity=".5"/>%0A      <stop offset="1" stop-color="%23091725" stop-opacity=".72"/>%0A    </linearGradient>%0A  </defs>%0A<path fill="url(%23base)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23horizon)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23sheen)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23hot)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23bounce)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="none" stroke="url(%23edge)" stroke-width="1.4" stroke-linejoin="round" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A</svg>%0A';
 
   // src/page.js
-  var import_react2 = __toESM(__require("react"), 1);
+  var import_react13 = __toESM(__require("react"), 1);
 
   // src/page.css
-  var page_default = ".sbc-page {\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-page h2 {\n  margin: 0 0 24px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n.sbc-plugins {\n  display: inline-grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 1fr;\n  box-sizing: border-box;\n  max-width: 100%;\n  overflow-x: auto;\n  margin-bottom: 28px;\n  padding: 4px;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.sbc-plugins button {\n  height: 34px;\n  white-space: nowrap;\n  padding: 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-plugins button:hover { color: var(--dsw-alias-label-primary); }\n.sbc-plugins button[aria-selected='true'] {\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3);\n  font-weight: 500;\n}\n\n.sbc-section + .sbc-section { margin-top: 28px; }\n.sbc-section h3 {\n  margin: 0 0 10px;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1 1 120px; padding-inline-end: 48px; }\n@media (max-width: 767px) {\n  .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-switch {\n  display: flex;\n  justify-content: flex-start;\n  align-items: center;\n  flex: none;\n  box-sizing: border-box;\n  width: 36px;\n  height: 20px;\n  padding: 2px;\n  border: 0;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-border-l3);\n  cursor: pointer;\n}\n\n.sbc-switch::before {\n  content: '';\n  display: block;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--dsw-alias-switch-thumb);\n}\n\n.sbc-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }\n.sbc-switch[aria-checked='true']::before {\n  background: var(--dsw-alias-label-primary-foreground);\n  transform: translateX(16px);\n}\n.sbc-switch:disabled { opacity: 0.5; cursor: default; }\n.sbc-page :is(.sbc-switch, .sbc-select, [role='tab']):focus-visible,\n.sbc-page [role='tabpanel']:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n.sbc-page .sbc-plugins button:focus-visible { outline-offset: -2px; }\n@media (prefers-reduced-motion: no-preference) {\n  .sbc-switch::before { transition: transform 120ms ease; }\n}\n";
+  var page_default = ".sbc-page {\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-page h2 {\n  margin: 0 0 24px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n.sbc-plugins {\n  display: inline-grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 1fr;\n  box-sizing: border-box;\n  max-width: 100%;\n  overflow-x: auto;\n  margin-bottom: 28px;\n  padding: 4px;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.sbc-plugins button {\n  height: 34px;\n  white-space: nowrap;\n  padding: 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-plugins button:hover { color: var(--dsw-alias-label-primary); }\n.sbc-plugins button[aria-selected='true'] {\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3);\n  font-weight: 500;\n}\n\n.sbc-section + .sbc-section { margin-top: 28px; }\n.sbc-section h3 {\n  margin: 0 0 10px;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1 1 120px; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n@media (max-width: 767px) {\n  .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-switch {\n  display: flex;\n  justify-content: flex-start;\n  align-items: center;\n  flex: none;\n  box-sizing: border-box;\n  width: 36px;\n  height: 20px;\n  padding: 2px;\n  border: 0;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-border-l3);\n  cursor: pointer;\n}\n\n.sbc-switch::before {\n  content: '';\n  display: block;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--dsw-alias-switch-thumb);\n}\n\n.sbc-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }\n.sbc-switch[aria-checked='true']::before {\n  background: var(--dsw-alias-label-primary-foreground);\n  transform: translateX(16px);\n}\n.sbc-switch:disabled { opacity: 0.5; cursor: default; }\n.sbc-page :is(.sbc-switch, .sbc-select, [role='tab']):focus-visible,\n.sbc-page [role='tabpanel']:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n.sbc-page .sbc-plugins button:focus-visible { outline-offset: -2px; }\n@media (prefers-reduced-motion: no-preference) {\n  .sbc-switch::before { transition: transform 120ms ease; }\n}\n";
 
   // src/menu.css
   var menu_default = ".sbc-control {\n  position: relative;\n  anchor-scope: --sbc-anchor;\n  max-width: 100%;\n  margin-inline-start: auto;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n\n.sbc-select {\n  anchor-name: --sbc-anchor;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-control svg { flex: none; }\n\n.sbc-menu {\n  position: absolute;\n  inset: calc(100% + 4px) 0 auto auto;\n  z-index: 100;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(144px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  margin: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-menu[popover] {\n  position: fixed;\n  position-anchor: --sbc-anchor;\n  --sbc-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  inset: max(var(--sbc-window-top), anchor(bottom) + 4px) max(12px, anchor(right)) 12px 12px;\n  justify-self: end;\n  align-self: start;\n  height: fit-content;\n  position-try-fallbacks: --sbc-above, --sbc-window;\n}\n\n@position-try --sbc-above {\n  top: var(--sbc-window-top);\n  bottom: max(12px, anchor(top) + 4px);\n  align-self: end;\n}\n@position-try --sbc-window {\n  inset: var(--sbc-window-top) 12px 12px;\n  align-self: center;\n}\n\n.sbc-menu button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  text-align: start;\n  overflow-wrap: anywhere;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-menu button:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover, .sbc-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
@@ -109,21 +109,21 @@ var client = (() => {
     }
     function onKeyDown(event) {
       if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
-      const { key } = event;
-      if (key === "Escape" || key === "Tab") {
+      const { key: key2 } = event;
+      if (key2 === "Escape" || key2 === "Tab") {
         event.preventDefault();
         event.stopPropagation();
-        if (key === "Tab" && !event.shiftKey) event.target.click();
+        if (key2 === "Tab" && !event.shiftKey) event.target.click();
         else close();
         return;
       }
-      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key2)) return;
       event.preventDefault();
       event.stopPropagation();
       const rows = Array.from(event.currentTarget.children);
-      const offset = key === "ArrowDown" ? 1 : -1;
+      const offset = key2 === "ArrowDown" ? 1 : -1;
       const index = (rows.indexOf(event.target) + offset + rows.length) % rows.length;
-      rows[key === "Home" ? 0 : key === "End" ? rows.length - 1 : index].focus();
+      rows[key2 === "Home" ? 0 : key2 === "End" ? rows.length - 1 : index].focus();
     }
     return h(
       "div",
@@ -167,6 +167,1351 @@ var client = (() => {
     );
   }
 
+  // src/model-choice.js
+  var import_react12 = __toESM(__require("react"), 1);
+
+  // ../model-picker-silicon-based/src/ModelPicker.js
+  var import_react11 = __toESM(__require("react"), 1);
+
+  // ../model-picker-silicon-based/src/icons.js
+  var import_react2 = __toESM(__require("react"), 1);
+  var h2 = import_react2.default.createElement;
+  function PickerCheckIcon() {
+    return h2(
+      "svg",
+      { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true },
+      h2("path", {
+        d: "M3 8.5l3.2 3.2L13 4.8",
+        stroke: "currentColor",
+        strokeWidth: 1.5,
+        strokeLinecap: "round",
+        strokeLinejoin: "round"
+      })
+    );
+  }
+  function PickerSearchIcon() {
+    return h2(
+      "svg",
+      { width: 18, height: 18, viewBox: "0 0 18 18", fill: "none", "aria-hidden": true },
+      h2("circle", { cx: 8, cy: 8, r: 5, stroke: "currentColor", strokeWidth: 1.4 }),
+      h2("path", { d: "M11.6 11.6L15.5 15.5", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" })
+    );
+  }
+
+  // ../model-picker-silicon-based/src/keyboard.js
+  var isComposing = (event) => event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229;
+  function stepEffort(event, nearestIndex, effortMax, commitEffort) {
+    const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"];
+    if (!keys.includes(event.key) || isComposing(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    let next = nearestIndex;
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown" || event.key === "PageDown") next -= 1;
+    else if (event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "PageUp") next += 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = effortMax;
+    commitEffort(Math.max(0, Math.min(effortMax, next)));
+  }
+
+  // ../model-picker-silicon-based/src/ModelList.js
+  var import_react4 = __toESM(__require("react"), 1);
+
+  // ../model-picker-silicon-based/src/ModelLogo.js
+  var import_react3 = __toESM(__require("react"), 1);
+
+  // ../model-picker-silicon-based/src/logos.js
+  var MODEL_LOGOS = {
+    // Only the circular mark from assets/stepfun-model-icon.svg, without the wordmark.
+    stepfun: { viewBox: "0 0 36 36", color: null, paths: ["M18 0C8.05758 0 0 8.05758 0 18C0 27.9424 8.05758 36 18 36C27.9424 36 36 27.9424 36 18C36 8.05758 27.9424 0 18 0ZM13.1431 29.4208H6.56393V22.8417H13.1431V29.4208ZM21.2769 29.4208H14.6977V22.8417H21.2769V29.4208ZM21.2769 21.2921H14.6977V14.713H21.2769V21.2921ZM21.2769 13.1634H14.6977V6.58425H21.2769V13.1634ZM29.4107 13.1583H22.8315V6.57917H29.4107V13.1583Z"] },
+    openai: { viewBox: "0 0 256 260", color: null, paths: ["M239.184 106.203a64.72 64.72 0 0 0-5.576-53.103C219.452 28.459 191 15.784 163.213 21.74A65.586 65.586 0 0 0 52.096 45.22a64.72 64.72 0 0 0-43.23 31.36c-14.31 24.602-11.061 55.634 8.033 76.74a64.67 64.67 0 0 0 5.525 53.102c14.174 24.65 42.644 37.324 70.446 31.36a64.72 64.72 0 0 0 48.754 21.744c28.481.025 53.714-18.361 62.414-45.481a64.77 64.77 0 0 0 43.229-31.36c14.137-24.558 10.875-55.423-8.083-76.483m-97.56 136.338a48.4 48.4 0 0 1-31.105-11.255l1.535-.87l51.67-29.825a8.6 8.6 0 0 0 4.247-7.367v-72.85l21.845 12.636c.218.111.37.32.409.563v60.367c-.056 26.818-21.783 48.545-48.601 48.601M37.158 197.93a48.35 48.35 0 0 1-5.781-32.589l1.534.921l51.722 29.826a8.34 8.34 0 0 0 8.441 0l63.181-36.425v25.221a.87.87 0 0 1-.358.665l-52.335 30.184c-23.257 13.398-52.97 5.431-66.404-17.803M23.549 85.38a48.5 48.5 0 0 1 25.58-21.333v61.39a8.29 8.29 0 0 0 4.195 7.316l62.874 36.272l-21.845 12.636a.82.82 0 0 1-.767 0L41.353 151.53c-23.211-13.454-31.171-43.144-17.804-66.405zm179.466 41.695l-63.08-36.63L161.73 77.86a.82.82 0 0 1 .768 0l52.233 30.184a48.6 48.6 0 0 1-7.316 87.635v-61.391a8.54 8.54 0 0 0-4.4-7.213m21.742-32.69l-1.535-.922l-51.619-30.081a8.39 8.39 0 0 0-8.492 0L99.98 99.808V74.587a.72.72 0 0 1 .307-.665l52.233-30.133a48.652 48.652 0 0 1 72.236 50.391zM88.061 139.097l-21.845-12.585a.87.87 0 0 1-.41-.614V65.685a48.652 48.652 0 0 1 79.757-37.346l-1.535.87l-51.67 29.825a8.6 8.6 0 0 0-4.246 7.367zm11.868-25.58L128.067 97.3l28.188 16.218v32.434l-28.086 16.218l-28.188-16.218z"] },
+    claude: { viewBox: "0 0 24 24", color: "#D97757", paths: ["m4.714 15.956l4.718-2.648l.079-.23l-.08-.128h-.23l-.79-.048l-2.695-.073l-2.337-.097l-2.265-.122l-.57-.121l-.535-.704l.055-.353l.48-.321l.685.06l1.518.104l2.277.157l1.651.098l2.447.255h.389l.054-.158l-.133-.097l-.103-.098l-2.356-1.596l-2.55-1.688l-1.336-.972l-.722-.491L2 6.223l-.158-1.008l.656-.722l.88.06l.224.061l.893.686l1.906 1.476l2.49 1.833l.364.304l.146-.104l.018-.072l-.164-.274l-1.354-2.446l-1.445-2.49l-.644-1.032l-.17-.619a3 3 0 0 1-.103-.729L6.287.133L6.7 0l.995.134l.42.364l.619 1.415L9.735 4.14l1.555 3.03l.455.898l.243.832l.09.255h.159V9.01l.127-1.706l.237-2.095l.23-2.695l.08-.76l.376-.91l.747-.492l.583.28l.48.685l-.067.444l-.286 1.851l-.558 2.903l-.365 1.942h.213l.243-.242l.983-1.306l1.652-2.064l.728-.82l.85-.904l.547-.431h1.032l.759 1.129l-.34 1.166l-1.063 1.347l-.88 1.142l-1.263 1.7l-.79 1.36l.074.11l.188-.02l2.853-.606l1.542-.28l1.84-.315l.832.388l.09.395l-.327.807l-1.967.486l-2.307.462l-3.436.813l-.043.03l.049.061l1.548.146l.662.036h1.62l3.018.225l.79.522l.473.638l-.08.485l-1.213.62l-1.64-.389l-3.825-.91l-1.31-.329h-.183v.11l1.093 1.068l2.003 1.81l2.508 2.33l.127.578l-.321.455l-.34-.049l-2.204-1.657l-.85-.747l-1.925-1.62h-.127v.17l.443.649l2.343 3.521l.122 1.08l-.17.353l-.607.213l-.668-.122l-1.372-1.924l-1.415-2.168l-1.141-1.943l-.14.08l-.674 7.254l-.316.37l-.728.28l-.607-.461l-.322-.747l.322-1.476l.388-1.924l.316-1.53l.285-1.9l.17-.632l-.012-.042l-.14.018l-1.432 1.967l-2.18 2.945l-1.724 1.845l-.413.164l-.716-.37l.066-.662l.401-.589l2.386-3.036l1.439-1.882l.929-1.086l-.006-.158h-.055L4.138 18.56l-1.13.146l-.485-.456l.06-.746l.231-.243l1.907-1.312Z"] },
+    anthropic: { viewBox: "0 0 24 24", color: "#D97757", paths: ["M17.304 3.541h-3.672l6.696 16.918H24Zm-10.608 0L0 20.459h3.744l1.37-3.553h7.005l1.369 3.553h3.744L10.536 3.541Zm-.371 10.223L8.616 7.82l2.291 5.945Z"] },
+    gemini: { viewBox: "0 0 24 24", color: "#4285F4", paths: ["M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68q.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58a12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68q-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96q2.19.93 3.81 2.55t2.55 3.81"] },
+    deepseek: { viewBox: "0 0 24 24", color: "#4D6BFE", paths: ["M23.748 4.651c-.254-.124-.364.113-.512.233c-.051.04-.094.09-.137.137c-.372.397-.806.657-1.373.626c-.829-.046-1.537.214-2.163.848c-.133-.782-.575-1.248-1.247-1.548c-.352-.155-.708-.311-.955-.65c-.172-.24-.219-.509-.305-.774c-.055-.16-.11-.323-.293-.35c-.2-.031-.278.136-.356.276c-.313.572-.434 1.202-.422 1.84c.027 1.436.633 2.58 1.838 3.393c.137.094.172.187.129.323c-.082.28-.18.553-.266.833c-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836c.27-.098.094-.433-.778-.428c-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136a9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653c1.857 1.533 3.997 2.284 6.438 2.14c1.482-.085 3.132-.284 4.994-1.86c.47.234.962.328 1.78.398c.629.058 1.235-.031 1.705-.129c.735-.155.684-.836.418-.961c-2.155-1.004-1.682-.595-2.112-.926c1.095-1.295 2.768-3.598 3.284-6.733c.05-.346.115-.834.108-1.114c-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517c.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16c-.39.024-.32.472-.234.763c.09.288.207.487.371.74c.114.167.192.416-.113.603c-.673.416-1.842-.14-1.897-.168c-1.361-.801-2.5-1.86-3.301-3.306c-.775-1.393-1.225-2.888-1.299-4.482c-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774c.868.86 1.525 1.887 2.202 2.89c.72 1.066 1.494 2.082 2.48 2.915c.348.291.626.513.892.677c-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287a.3.3 0 0 1 .113.074a.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727c-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078a.253.253 0 0 1-.114-.358a1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016c.352.144.618.408 1.001.782c.392.451.462.576.685.915c.176.264.336.536.446.848c.066.194-.02.353-.25.45"] },
+    minimax: { viewBox: "0 0 24 24", color: "#E5484D", paths: ["M11.43 3.92a.86.86 0 1 0-1.718 0v14.236a1.999 1.999 0 0 1-3.997 0V9.022a.86.86 0 1 0-1.718 0v3.87a1.999 1.999 0 0 1-3.997 0V11.49a.57.57 0 0 1 1.139 0v1.404a.86.86 0 0 0 1.719 0V9.022a1.999 1.999 0 0 1 3.997 0v9.134a.86.86 0 0 0 1.719 0V3.92a1.998 1.998 0 1 1 3.996 0v11.788a.57.57 0 1 1-1.139 0zm10.572 3.105a2 2 0 0 0-1.999 1.997v7.63a.86.86 0 0 1-1.718 0V3.923a1.999 1.999 0 0 0-3.997 0v16.16a.86.86 0 0 1-1.719 0V18.08a.57.57 0 1 0-1.138 0v2a1.998 1.998 0 0 0 3.996 0V3.92a.86.86 0 0 1 1.719 0v12.73a1.999 1.999 0 0 0 3.996 0V9.023a.86.86 0 1 1 1.72 0v6.686a.57.57 0 0 0 1.138 0V9.022a2 2 0 0 0-1.998-1.997"] },
+    kimi: { viewBox: "0 0 24 24", color: null, paths: ["M21.765.351C22.998.351 24 1.353 24 2.586S22.998 4.82 21.765 4.82h-1.974c-.15 0-.26-.12-.26-.26V2.586A2.237 2.237 0 0 1 21.765.35M9.41 13.388l8.447-8.377c.16-.16.07-.471-.14-.471h-4.55s-.1.02-.14.06l-9.099 9.029c-.14.14-.35.02-.35-.21V4.81c0-.15-.1-.27-.221-.27H.22c-.12 0-.22.12-.22.27v18.57c0 .15.1.27.22.27h3.137c.12 0 .22-.12.22-.27v-3.79c0-.08.03-.16.08-.21l2.826-2.796c.07-.07.16-.08.241-.03l7.546 5.551a8.9 8.9 0 0 0 4.018 1.493c.12.01.23-.11.23-.27V19.76c0-.14-.08-.25-.19-.26a5.8 5.8 0 0 1-2.355-.942l-6.533-4.73c-.14-.09-.15-.32-.03-.441"] },
+    moonshot: { viewBox: "0 0 24 24", color: null, paths: ["m1.053 16.91l9.538 2.55a21 20.981 0 0 0 .06 2.031l5.956 1.592a12 11.99 0 0 1-15.554-6.172m-1.02-5.79l11.352 3.035a21 20.981 0 0 0-.469 2.01l10.817 2.89a12 11.99 0 0 1-1.845 2.004L.658 15.918a12 11.99 0 0 1-.625-4.796m1.593-5.146L13.573 9.17a21 20.981 0 0 0-1.01 1.874l11.297 3.02a21 20.981 0 0 1-.67 2.362l-11.55-3.087L.125 10.26a12 11.99 0 0 1 1.499-4.285ZM6.067 1.58l11.285 3.016a21 20.981 0 0 0-1.688 1.719l7.824 2.091a21 20.981 0 0 1 .513 2.664L2.107 5.218a12 11.99 0 0 1 3.96-3.638M21.68 4.866L7.222 1.003A12 11.99 0 0 1 21.68 4.866"] },
+    qwen: { viewBox: "0 0 24 24", color: "#615CED", paths: ["M23.919 14.545L20.817 9.17l1.47-2.544a.56.56 0 0 0 0-.566l-1.633-2.83a.57.57 0 0 0-.49-.283h-6.207L12.487.402a.57.57 0 0 0-.49-.284H8.732a.56.56 0 0 0-.49.284L5.139 5.775h-2.94a.56.56 0 0 0-.49.284L.077 8.887a.56.56 0 0 0 0 .567L3.18 14.83l-1.47 2.545a.56.56 0 0 0 0 .566l1.634 2.83a.57.57 0 0 0 .49.283h6.205l1.47 2.545a.57.57 0 0 0 .49.284h3.266a.57.57 0 0 0 .49-.284l3.104-5.375h2.94a.57.57 0 0 0 .49-.283l1.634-2.828a.55.55 0 0 0-.004-.568M8.733.686l1.634 2.828l-1.634 2.828H21.8L20.164 9.17H7.425L5.63 6.06Zm1.306 19.801l-6.205-.002l1.634-2.83h3.265L2.201 6.344h3.267q3.182 5.517 6.367 11.032zm10.124-5.66L18.53 12l-6.532 11.315l-1.634-2.83c2.129-3.673 4.25-7.351 6.373-11.028h3.592l3.102 5.374z"] },
+    mistral: { viewBox: "0 0 24 24", color: "#FA520F", paths: ["M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z"] },
+    grok: { viewBox: "0 0 256 246", color: null, paths: ["M63.83 56.843c27.469-27.48 67.635-34.865 101.712-21.87l2.314.917c7.645 2.844 14.309 6.89 19.507 10.651l-28.857 13.342c-26.869-11.286-57.649-3.609-76.435 15.2c-25.405 25.414-30.539 69.484-.764 97.96L0 245.764c4.296-5.923 9.457-11.573 14.75-17.178l5.815-6.13l2.608-2.774c15.53-16.655 28.81-33.77 20.496-56.709l-.766-1.98c-14.592-35.497-6.094-77.096 20.928-104.15m156.956-21.587L256 0l-10.128 14.069c-21.094 29.716-30.456 48.424-21.11 88.659l-.065-.065c7.23 30.728-.503 64.803-25.472 89.802c-31.478 31.538-81.852 38.558-123.336 10.17l28.923-13.407c26.476 10.41 55.442 5.839 76.26-15.003c20.818-20.844 25.493-51.2 15.03-76.462c-1.989-4.79-7.952-5.992-12.125-2.909L98.87 157.755L220.786 35.147z"] },
+    meta: { viewBox: "0 0 256 171", color: "#0081FB", paths: ["M27.651 112.136c0 9.775 2.146 17.28 4.95 21.82c3.677 5.947 9.16 8.466 14.751 8.466c7.211 0 13.808-1.79 26.52-19.372c10.185-14.092 22.186-33.874 30.26-46.275l13.675-21.01c9.499-14.591 20.493-30.811 33.1-41.806C161.196 4.985 172.298 0 183.47 0c18.758 0 36.625 10.87 50.3 31.257C248.735 53.584 256 81.707 256 110.729c0 17.253-3.4 29.93-9.187 39.946c-5.591 9.686-16.488 19.363-34.818 19.363v-27.616c15.695 0 19.612-14.422 19.612-30.927c0-23.52-5.484-49.623-17.564-68.273c-8.574-13.23-19.684-21.313-31.907-21.313c-13.22 0-23.859 9.97-35.815 27.75c-6.356 9.445-12.882 20.956-20.208 33.944l-8.066 14.289c-16.203 28.728-20.307 35.271-28.408 46.07c-14.2 18.91-26.324 26.076-42.287 26.076c-18.935 0-30.91-8.2-38.325-20.556C2.973 139.413 0 126.202 0 111.148z", "M21.802 33.206C34.48 13.666 52.774 0 73.757 0C85.91 0 97.99 3.597 110.605 13.897c13.798 11.261 28.505 29.805 46.853 60.368l6.58 10.967c15.881 26.459 24.917 40.07 30.205 46.49c6.802 8.243 11.565 10.7 17.752 10.7c15.695 0 19.612-14.422 19.612-30.927l24.393-.766c0 17.253-3.4 29.93-9.187 39.946c-5.591 9.686-16.488 19.363-34.818 19.363c-11.395 0-21.49-2.475-32.654-13.007c-8.582-8.083-18.615-22.443-26.334-35.352l-22.96-38.352C118.528 64.08 107.96 49.73 101.845 43.23c-6.578-6.988-15.036-15.428-28.532-15.428c-10.923 0-20.2 7.666-27.963 19.39z", "M73.312 27.802c-10.923 0-20.2 7.666-27.963 19.39c-10.976 16.568-17.698 41.245-17.698 64.944c0 9.775 2.146 17.28 4.95 21.82L9.027 149.482C2.973 139.413 0 126.202 0 111.148C0 83.772 7.514 55.24 21.802 33.206C34.48 13.666 52.774 0 73.757 0z"] },
+    llama: { viewBox: "0 0 24 24", color: "#0866FF", paths: ["M10.73.032c-1.333 0-2.032 1.016-2.032 2.285c0 2.223 2.127 4.953 4.318 4.953c1.301 0 2-.953 2-2.254c0-2.254-2.095-4.984-4.286-4.984m8.413 2.984c-1.968 0-3.397 2.73-3.397 4.825c0 1.556.794 3.016 2.254 3.016c2 0 3.365-2.762 3.365-4.794c0-1.523-.762-3.047-2.222-3.047M4.857 4.159c-1.968 0-3.778 1.016-3.778 2.54c0 1.65 2.16 2.793 4.254 2.793c1.873 0 3.778-.92 3.778-2.508c0-1.682-2.159-2.825-4.254-2.825m-.222 6.476C2.413 10.635 0 13.175 0 15.397c0 1.301.825 2.159 2.095 2.159c2.19 0 4.603-2.508 4.603-4.794c0-1.27-.761-2.127-2.063-2.127m16.667.698c-2.223 0-5.016 1.62-5.016 3.651c0 1.238 1.047 2.19 2.698 2.19c2.159 0 5.016-1.587 5.016-3.682c0-1.302-1.08-2.159-2.698-2.159M7.619 16c-1.524 0-2.38 1.746-2.38 3.429c0 2.063 1.269 4.54 3.047 4.54c1.524 0 2.38-1.81 2.38-3.461C10.667 18.57 9.46 16 7.62 16m6.571 1.016c-1.333 0-2.476.667-2.476 2.032c0 2.095 2.667 4.063 4.92 4.063c1.366 0 2.54-.73 2.54-2.063c0-2.032-2.698-4.032-4.984-4.032"] },
+    cohere: { viewBox: "0 0 256 263", color: "#4E8B72", paths: ["M82.937 156.277c6.89 0 20.596-.389 39.541-8.385c22.077-9.32 66.001-26.238 97.685-43.615c22.16-12.154 31.874-28.23 31.874-49.877c0-30.044-23.754-54.4-53.056-54.4H76.209C34.119 0 0 34.984 0 78.138s31.946 78.139 82.937 78.139", "M103.707 210.119c0-21.154 12.42-40.227 31.476-48.336l38.664-16.451C212.955 128.69 256 158.157 256 201.572c0 33.636-26.599 60.9-59.405 60.891l-41.86-.011c-28.184-.007-51.028-23.435-51.028-52.333", "M43.932 166.556C19.669 166.556 0 186.723 0 211.6v5.835c0 24.877 19.669 45.043 43.932 45.043s43.932-20.166 43.932-45.043V211.6c0-24.877-19.669-45.044-43.932-45.044"] },
+    perplexity: { viewBox: "0 0 24 24", color: "#20808D", paths: ["M22.398 7.09h-2.31V.068l-7.51 6.354V.158h-1.156v6.196L4.49 0v7.09H1.602v10.397H4.49V24l6.933-6.36v6.201h1.155v-6.047l6.932 6.181v-6.488h2.888zm-3.466-4.531v4.53h-5.355zm-13.286.067l4.869 4.464h-4.87zM2.758 16.332V8.245h7.847L4.49 14.36v1.972zm2.888 5.04v-6.534l5.776-5.776v7.011zm12.708.025l-5.776-5.15V9.061l5.776 5.776zm2.889-5.065H19.51V14.36l-6.115-6.115h7.848z"] },
+    zhipu: { viewBox: "0 0 256 256", color: null, paths: ["M214.022 54.842L110.74 201.158H41.885L145.167 54.842zm-4.35 124.753v21.563h-86.068l12.124-17.213c1.85-2.684 4.997-4.35 8.329-4.35zM46.235 76.313V54.749l.443.012c6.641.08 85.625.08 85.625.08l-12.03 17.122c-1.852 2.684-4.998 4.35-8.33 4.35z"] },
+    hunyuan: { viewBox: "0 0 24 24", color: "#0052D9", paths: ["M12 0a1 1 0 0 1 0 24a1 1 0 0 1 0-24m1.65 1.12c.533.097 1.023.233 1.41.404c6.086 2.686 7.398 9.217 1.603 14.341a3.782 3.782 0 0 1-6.126-1.75a3.66 3.66 0 0 1-.095-1.622c-1.934.6-3.295 2.305-3.524 4.45c-.204 1.912.324 4.044 2.056 5.634A11 11 0 1 0 13.65 1.12M2.748 6.21A11 11 0 0 0 8.9 22.55c-5.377-4.022-6.06-8.4-2.43-13.87a2.234 2.234 0 1 0-3.722-2.47m10.157-5.172c4.408 1.33 3.61 5.41 2.447 6.924c-.86 1.117-2.922 1.46-3.708 2.238a4.18 4.18 0 0 0-1.212 2.292A5.3 5.3 0 0 1 12 12.258a5.672 5.672 0 0 0 1.404-11.169a11 11 0 0 0-.5-.052"] },
+    doubao: { viewBox: "0 0 24 24", color: "#4E6EF2", paths: ["M19.877 1.469L24 2.532v18.942l-4.123 1.056zM6.53 10.897l4.115 1.064v8.978L6.53 22.003zM0 2.572l4.115 1.064v16.736L0 21.428zm17.455 5.62V19.3l-4.122-1.065V9.257z"] },
+    ernie: { viewBox: "0 0 24 24", color: "#2932E1", paths: ["M9.154 0C7.71 0 6.54 1.658 6.54 3.707c0 2.051 1.171 3.71 2.615 3.71c1.446 0 2.614-1.659 2.614-3.71C11.768 1.658 10.6 0 9.154 0m7.025.594C14.86.58 13.347 2.589 13.2 3.927c-.187 1.745.25 3.487 2.179 3.735c1.933.25 3.175-1.806 3.422-3.364c.252-1.555-.995-3.364-2.362-3.674a1.2 1.2 0 0 0-.261-.03zM3.582 5.535a3 3 0 0 0-.156.008c-2.118.19-2.428 3.24-2.428 3.24c-.287 1.41.686 4.425 3.297 3.864c2.617-.561 2.262-3.68 2.183-4.362c-.125-1.018-1.292-2.773-2.896-2.75m16.534 1.753c-2.308 0-2.617 2.119-2.617 3.616c0 1.43.121 3.425 2.988 3.362s2.553-3.238 2.553-3.988c0-.745-.62-2.99-2.924-2.99m-8.264 2.478c-1.424.014-2.708.925-3.323 1.947c-1.118 1.868-2.863 3.05-3.112 3.363c-.25.309-3.61 2.116-2.864 5.42c.746 3.301 3.365 3.237 3.365 3.237s1.93.19 4.171-.31c2.24-.495 4.17.123 4.17.123s5.233 1.748 6.665-1.616c1.43-3.364-.808-5.109-.808-5.109s-2.99-2.306-4.736-4.798c-1.072-1.665-2.348-2.268-3.528-2.257m-2.234 3.84l1.542.024v8.197H7.758c-1.47-.291-2.055-1.292-2.13-1.462c-.072-.173-.488-.976-.268-2.343c.635-2.049 2.447-2.196 2.447-2.196h1.81zm3.964 2.39v3.881c.096.413.612.488.612.488h1.614v-4.343h1.689v5.782h-3.915c-1.517-.39-1.59-1.465-1.59-1.465v-4.317zm-5.458 1.147c-.66.197-.978.708-1.05.928c-.076.22-.247.78-.1 1.269c.294 1.095 1.248 1.144 1.248 1.144h1.37v-3.34z"] },
+    nvidia: { viewBox: "0 0 24 24", color: "#76B900", paths: ["M8.948 8.798v-1.43a7 7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851a3.7 3.7 0 0 1-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6 6 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964a6.5 6.5 0 0 1-1.095-.097v1.325c.3.035.61.062.91.062c3.957 0 6.82-2.023 9.593-4.408c.459.371 2.34 1.263 2.73 1.652c-2.633 2.208-8.772 3.984-12.253 3.984c-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936"] },
+    ollama: { viewBox: "0 0 24 24", color: null, paths: ["M16.361 10.26a.9.9 0 0 0-.558.47l-.072.148l.001.207c0 .193.004.217.059.353c.076.193.152.312.291.448c.24.238.51.3.872.205a.86.86 0 0 0 .517-.436a.75.75 0 0 0 .08-.498c-.064-.453-.33-.782-.724-.897a1.1 1.1 0 0 0-.466 0m-9.203.005c-.305.096-.533.32-.65.639a1.2 1.2 0 0 0-.06.52c.057.309.31.59.598.667c.362.095.632.033.872-.205c.14-.136.215-.255.291-.448c.055-.136.059-.16.059-.353l.001-.207l-.072-.148a.9.9 0 0 0-.565-.472a1 1 0 0 0-.474.007m4.184 2c-.131.071-.223.25-.195.383c.031.143.157.288.353.407c.105.063.112.072.117.136c.004.038-.01.146-.029.243c-.02.094-.036.194-.036.222c.002.074.07.195.143.253c.064.052.076.054.255.059c.164.005.198.001.264-.03c.169-.082.212-.234.15-.525c-.052-.243-.042-.28.087-.355c.137-.08.281-.219.324-.314a.365.365 0 0 0-.175-.48a.4.4 0 0 0-.181-.033c-.126 0-.207.03-.355.124l-.085.053l-.053-.032c-.219-.13-.259-.145-.391-.143a.4.4 0 0 0-.193.032m.39-2.195c-.373.036-.475.05-.654.086a4.5 4.5 0 0 0-.951.328c-.94.46-1.589 1.226-1.787 2.114c-.04.176-.045.234-.045.53c0 .294.005.357.043.524c.264 1.16 1.332 2.017 2.714 2.173c.3.033 1.596.033 1.896 0c1.11-.125 2.064-.727 2.493-1.571c.114-.226.169-.372.22-.602c.039-.167.044-.23.044-.523c0-.297-.005-.355-.045-.531c-.288-1.29-1.539-2.304-3.072-2.497a7 7 0 0 0-.855-.031zm.645.937a3.3 3.3 0 0 1 1.44.514c.223.148.537.458.671.662c.166.251.26.508.303.82c.02.143.01.251-.043.482c-.08.345-.332.705-.672.957a3 3 0 0 1-.689.348c-.382.122-.632.144-1.525.138c-.582-.006-.686-.01-.853-.042q-.856-.16-1.35-.68c-.264-.28-.385-.535-.45-.946c-.03-.192.025-.509.137-.776c.136-.326.488-.73.836-.963c.403-.269.934-.46 1.422-.512c.187-.02.586-.02.773-.002m-5.503-11a1.65 1.65 0 0 0-.683.298C5.617.74 5.173 1.666 4.985 2.819c-.07.436-.119 1.04-.119 1.503c0 .544.064 1.24.155 1.721c.02.107.031.202.023.208l-.187.152a5.3 5.3 0 0 0-.949 1.02a5.5 5.5 0 0 0-.94 2.339a6.6 6.6 0 0 0-.023 1.357c.091.78.325 1.438.727 2.04l.13.195l-.037.064c-.269.452-.498 1.105-.605 1.732c-.084.496-.095.629-.095 1.294c0 .67.009.803.088 1.266c.095.555.288 1.143.503 1.534c.071.128.243.393.264.407c.007.003-.014.067-.046.141a7.4 7.4 0 0 0-.548 1.873a5 5 0 0 0-.071.991c0 .56.031.832.148 1.279L3.42 24h1.478l-.05-.091c-.297-.552-.325-1.575-.068-2.597c.117-.472.25-.819.498-1.296l.148-.29v-.177c0-.165-.003-.184-.057-.293a.9.9 0 0 0-.194-.25a1.7 1.7 0 0 1-.385-.543c-.424-.92-.506-2.286-.208-3.451c.124-.486.329-.918.544-1.154a.8.8 0 0 0 .223-.531c0-.195-.07-.355-.224-.522a3.14 3.14 0 0 1-.817-1.729c-.14-.96.114-2.005.69-2.834c.563-.814 1.353-1.336 2.237-1.475c.199-.033.57-.028.776.01c.226.04.367.028.512-.041c.179-.085.268-.19.374-.431c.093-.215.165-.333.36-.576c.234-.29.46-.489.822-.729c.413-.27.884-.467 1.352-.561c.17-.035.25-.04.569-.04s.398.005.569.04a4.07 4.07 0 0 1 1.914.997c.117.109.398.457.488.602c.034.057.095.177.132.267c.105.241.195.346.374.43c.14.068.286.082.503.045c.343-.058.607-.053.943.016c1.144.23 2.14 1.173 2.581 2.437c.385 1.108.276 2.267-.296 3.153c-.097.15-.193.27-.333.419c-.301.322-.301.722-.001 1.053c.493.539.801 1.866.708 3.036c-.062.772-.26 1.463-.533 1.854a2 2 0 0 1-.224.258a.9.9 0 0 0-.194.25c-.054.109-.057.128-.057.293v.178l.148.29c.248.476.38.823.498 1.295c.253 1.008.231 2.01-.059 2.581a1 1 0 0 0-.044.098c0 .006.329.009.732.009h.73l.02-.074l.036-.134c.019-.076.057-.3.088-.516a9 9 0 0 0 0-1.258c-.11-.875-.295-1.57-.597-2.226c-.032-.074-.053-.138-.046-.141a1.4 1.4 0 0 0 .108-.152c.376-.569.607-1.284.724-2.228c.031-.26.031-1.378 0-1.628c-.083-.645-.182-1.082-.348-1.525a6 6 0 0 0-.329-.7l-.038-.064l.131-.194c.402-.604.636-1.262.727-2.04a6.6 6.6 0 0 0-.024-1.358a5.5 5.5 0 0 0-.939-2.339a5.3 5.3 0 0 0-.95-1.02l-.186-.152a.7.7 0 0 1 .023-.208c.208-1.087.201-2.443-.017-3.503c-.19-.924-.535-1.658-.98-2.082c-.354-.338-.716-.482-1.15-.455c-.996.059-1.8 1.205-2.116 3.01a7 7 0 0 0-.097.726c0 .036-.007.066-.015.066a1 1 0 0 1-.149-.078A4.86 4.86 0 0 0 12 3.03c-.832 0-1.687.243-2.456.698a1 1 0 0 1-.148.078c-.008 0-.015-.03-.015-.066a7 7 0 0 0-.097-.725C8.997 1.392 8.337.319 7.46.048a2 2 0 0 0-.585-.041Zm.293 1.402c.248.197.523.759.682 1.388c.03.113.06.244.069.292c.007.047.026.152.041.233c.067.365.098.76.102 1.24l.002.475l-.12.175l-.118.178h-.278c-.324 0-.646.041-.954.124l-.238.06c-.033.007-.038-.003-.057-.144a8.4 8.4 0 0 1 .016-2.323c.124-.788.413-1.501.696-1.711c.067-.05.079-.049.157.013m9.825-.012c.17.126.358.46.498.888c.28.854.36 2.028.212 3.145c-.019.14-.024.151-.057.144l-.238-.06a3.7 3.7 0 0 0-.954-.124h-.278l-.119-.178l-.119-.175l.002-.474c.004-.669.066-1.19.214-1.772c.157-.623.434-1.185.68-1.382c.078-.062.09-.063.159-.012"] },
+    huggingface: { viewBox: "0 0 24 24", color: null, paths: ["M12.025 1.13c-5.77 0-10.449 4.647-10.449 10.378 0 1.112.178 2.181.503 3.185.064-.222.203-.444.416-.577a.96.96 0 0 1 .524-.15c.293 0 .584.124.84.284.278.173.48.408.71.694.226.282.458.611.684.951v-.014c.017-.324.106-.622.264-.874s.403-.487.762-.543c.3-.047.596.06.787.203s.31.313.4.467c.15.257.212.468.233.542.01.026.653 1.552 1.657 2.54.616.605 1.01 1.223 1.082 1.912.055.537-.096 1.059-.38 1.572.637.121 1.294.187 1.967.187.657 0 1.298-.063 1.921-.178-.287-.517-.44-1.041-.384-1.581.07-.69.465-1.307 1.081-1.913 1.004-.987 1.647-2.513 1.657-2.539.021-.074.083-.285.233-.542.09-.154.208-.323.4-.467a1.08 1.08 0 0 1 .787-.203c.359.056.604.29.762.543s.247.55.265.874v.015c.225-.34.457-.67.683-.952.23-.286.432-.52.71-.694.257-.16.547-.284.84-.285a.97.97 0 0 1 .524.151c.228.143.373.388.43.625l.006.04a10.3 10.3 0 0 0 .534-3.273c0-5.731-4.678-10.378-10.449-10.378M8.327 6.583a1.5 1.5 0 0 1 .713.174 1.487 1.487 0 0 1 .617 2.013c-.183.343-.762-.214-1.102-.094-.38.134-.532.914-.917.71a1.487 1.487 0 0 1 .69-2.803m7.486 0a1.487 1.487 0 0 1 .689 2.803c-.385.204-.536-.576-.916-.71-.34-.12-.92.437-1.103.094a1.487 1.487 0 0 1 .617-2.013 1.5 1.5 0 0 1 .713-.174m-10.68 1.55a.96.96 0 1 1 0 1.921.96.96 0 0 1 0-1.92m13.838 0a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92M8.489 11.458c.588.01 1.965 1.157 3.572 1.164 1.607-.007 2.984-1.155 3.572-1.164.196-.003.305.12.305.454 0 .886-.424 2.328-1.563 3.202-.22-.756-1.396-1.366-1.63-1.32q-.011.001-.02.006l-.044.026-.01.008-.03.024q-.018.017-.035.036l-.032.04a1 1 0 0 0-.058.09l-.014.025q-.049.088-.11.19a1 1 0 0 1-.083.116 1.2 1.2 0 0 1-.173.18q-.035.029-.075.058a1.3 1.3 0 0 1-.251-.243 1 1 0 0 1-.076-.107c-.124-.193-.177-.363-.337-.444-.034-.016-.104-.008-.2.022q-.094.03-.216.087-.06.028-.125.063l-.13.074q-.067.04-.136.086a3 3 0 0 0-.135.096 3 3 0 0 0-.26.219 2 2 0 0 0-.12.121 2 2 0 0 0-.106.128l-.002.002a2 2 0 0 0-.09.132l-.001.001a1.2 1.2 0 0 0-.105.212q-.013.036-.024.073c-1.139-.875-1.563-2.317-1.563-3.203 0-.334.109-.457.305-.454m.836 10.354c.824-1.19.766-2.082-.365-3.194-1.13-1.112-1.789-2.738-1.789-2.738s-.246-.945-.806-.858-.97 1.499.202 2.362c1.173.864-.233 1.45-.685.64-.45-.812-1.683-2.896-2.322-3.295s-1.089-.175-.938.647 2.822 2.813 2.562 3.244-1.176-.506-1.176-.506-2.866-2.567-3.49-1.898.473 1.23 2.037 2.16c1.564.932 1.686 1.178 1.464 1.53s-3.675-2.511-4-1.297c-.323 1.214 3.524 1.567 3.287 2.405-.238.839-2.71-1.587-3.216-.642-.506.946 3.49 2.056 3.522 2.064 1.29.33 4.568 1.028 5.713-.624m5.349 0c-.824-1.19-.766-2.082.365-3.194 1.13-1.112 1.789-2.738 1.789-2.738s.246-.945.806-.858.97 1.499-.202 2.362c-1.173.864.233 1.45.685.64.451-.812 1.683-2.896 2.322-3.295s1.089-.175.938.647-2.822 2.813-2.562 3.244 1.176-.506 1.176-.506 2.866-2.567 3.49-1.898-.473 1.23-2.037 2.16c-1.564.932-1.686 1.178-1.464 1.53s3.675-2.511 4-1.297c.323 1.214-3.524 1.567-3.287 2.405.238.839 2.71-1.587 3.216-.642.506.946-3.49 2.056-3.522 2.064-1.29.33-4.568 1.028-5.713-.624"] },
+    trae: { viewBox: "0 0 24 24", color: null, paths: ["M24 20.5H3.5V17H0V3.5h24ZM3.5 17h17V7h-17Zm8.5-5-2.5 2.5L7 12l2.5-2.5Zm7 0-2.5 2.5L14 12l2.5-2.5z"] },
+    xiaohuanxiong: { viewBox: "0.0725729 0.78125 54 32", color: null, paths: ["M30.68 20.2585C30.8802 20.0822 31.0221 19.8489 31.0868 19.5896C31.1515 19.3303 31.1359 19.0574 31.042 18.8072C30.9482 18.557 30.7806 18.3415 30.5615 18.1894C30.3425 18.0374 30.0824 17.9559 29.8161 17.9559H24.3293C24.063 17.9559 23.8029 18.0374 23.5839 18.1894C23.3648 18.3415 23.1972 18.557 23.1034 18.8072C23.0095 19.0574 22.9939 19.3303 23.0586 19.5896C23.1233 19.8489 23.2652 20.0822 23.4654 20.2585L25.3604 21.9241C25.8339 22.3414 26.4425 22.5716 27.0727 22.5716C27.7029 22.5716 28.3115 22.3414 28.785 21.9241L30.68 20.2585Z", "M46.0628 7.80094L46.8431 2.0243C46.8658 1.86997 46.8551 1.71253 46.8116 1.56274C46.7682 1.41295 46.693 1.27433 46.5913 1.15634C46.4896 1.03835 46.3638 0.94377 46.2223 0.879054C46.0809 0.814337 45.9272 0.781008 45.7717 0.781342H41.6907C41.4742 0.778513 41.2618 0.841021 41.0812 0.960764C40.9005 1.08051 40.7598 1.25196 40.6774 1.4529C40.5949 1.65383 40.5746 1.87499 40.6189 2.08769C40.6632 2.30038 40.7702 2.49482 40.9259 2.64578L46.0628 7.80094Z", "M8.06417 7.80094L13.2011 2.64578C13.3568 2.49482 13.4638 2.30038 13.5081 2.08769C13.5524 1.87499 13.532 1.65383 13.4496 1.4529C13.3672 1.25196 13.2265 1.08051 13.0458 0.960764C12.8651 0.841021 12.6528 0.778513 12.4363 0.781342H8.35523C8.19994 0.781525 8.0465 0.815199 7.9053 0.880084C7.76411 0.944969 7.63846 1.03955 7.53686 1.15742C7.43527 1.27529 7.3601 1.41369 7.31645 1.56325C7.27281 1.71282 7.2617 1.87005 7.28388 2.0243L8.06417 7.80094Z", "M53.3205 19.5966L40.1888 6.44301C39.7594 6.01227 39.2496 5.67064 38.6885 5.43764C38.1275 5.20465 37.5262 5.08485 36.919 5.08508H31.5778C30.666 5.08531 29.7803 5.39036 29.0604 5.95205L27.7631 6.96506C27.5657 7.11927 27.3227 7.203 27.0726 7.203C26.8224 7.203 26.5795 7.11927 26.3821 6.96506L25.0847 5.95205C24.3649 5.39036 23.4791 5.08531 22.5673 5.08508H17.2261C16.6189 5.08485 16.0177 5.20465 15.4566 5.43764C14.8956 5.67064 14.3858 6.01227 13.9563 6.44301L0.824607 19.5966C0.343017 20.0812 0.0725729 20.7377 0.0725729 21.4222C0.0725729 22.1066 0.343017 22.7631 0.824607 23.2478L9.73288 32.1784C9.92305 32.3696 10.1489 32.5212 10.3976 32.6247C10.6463 32.7281 10.9128 32.7813 11.182 32.7813H18.3408L13.1884 27.6106C12.9948 27.4164 12.8412 27.1858 12.7364 26.932C12.6317 26.6782 12.5777 26.4062 12.5777 26.1314C12.5777 25.8567 12.6317 25.5847 12.7364 25.3309C12.8412 25.0771 12.9948 24.8465 13.1884 24.6523L25.4036 12.3999C25.8466 11.9562 26.4468 11.7071 27.0726 11.7071C27.6984 11.7071 28.2986 11.9562 28.7415 12.3999L38.4889 22.1788L27.921 32.7813H32.4572L40.7555 24.4534L40.9567 24.6523C41.1503 24.8465 41.3039 25.0771 41.4087 25.3309C41.5135 25.5847 41.5674 25.8567 41.5674 26.1314C41.5674 26.4062 41.5135 26.6782 41.4087 26.932C41.3039 27.1858 41.1503 27.4164 40.9567 27.6106L35.8044 32.7813H42.9694C43.2385 32.7813 43.5051 32.7281 43.7537 32.6247C44.0024 32.5212 44.2283 32.3696 44.4185 32.1784L53.3205 23.2478C53.8021 22.7631 54.0726 22.1066 54.0726 21.4222C54.0726 20.7377 53.8021 20.0812 53.3205 19.5966ZM17.2756 14.8765C16.94 14.8765 16.612 14.7766 16.3329 14.5895C16.0539 14.4024 15.8364 14.1364 15.708 13.8253C15.5796 13.5141 15.546 13.1717 15.6114 12.8414C15.6769 12.5111 15.8385 12.2077 16.0758 11.9695C16.3131 11.7314 16.6155 11.5692 16.9446 11.5035C17.2738 11.4378 17.6149 11.4715 17.925 11.6004C18.235 11.7293 18.5 11.9475 18.6865 12.2276C18.8729 12.5076 18.9725 12.8368 18.9725 13.1736C18.9716 13.625 18.7926 14.0576 18.4746 14.3768C18.1565 14.696 17.7254 14.8757 17.2756 14.8765ZM36.8695 14.8765C36.5339 14.8765 36.2058 14.7766 35.9268 14.5895C35.6478 14.4024 35.4303 14.1364 35.3018 13.8253C35.1734 13.5141 35.1398 13.1717 35.2053 12.8414C35.2708 12.5111 35.4324 12.2077 35.6697 11.9695C35.907 11.7314 36.2093 11.5692 36.5385 11.5035C36.8676 11.4378 37.2088 11.4715 37.5188 11.6004C37.8289 11.7293 38.0939 11.9475 38.2804 12.2276C38.4668 12.5076 38.5663 12.8368 38.5663 13.1736C38.5663 13.6252 38.3875 14.0584 38.0693 14.3777C37.7511 14.6971 37.3195 14.8765 36.8695 14.8765Z"] }
+  };
+
+  // ../model-picker-silicon-based/src/ModelLogo.js
+  var h3 = import_react3.default.createElement;
+  var STEP_BRAND = /^(?:step(?:[-_ ]?fun(?:[-_ ]?ai)?)?|阶跃星辰)$/i;
+  var MODEL_LOGO_RULES = [
+    // 商汤小浣熊 models carry the platform suffix in their name (e.g.
+    // "MiniMax-M4 · 商汤小浣熊"); prefer the raccoon mark the user supplied.
+    ["xiaohuanxiong", /小浣熊|xiaohuanxiong|\braccoon\b/i],
+    ["deepseek", /\bdeepseek\b|\bds\b/i],
+    ["claude", /claude|anthropic/i],
+    // Match explicit Step models ahead of OpenAI-compatible routes. Requiring
+    // a model or route boundary excludes phrases such as "multi-step-3"; the
+    // separator or leading digit covers every "step-<family>" model, including
+    // ones without a version such as "step-canvas-internal", and a repeated
+    // "step" keeps ordinary phrases such as "Step-by-step" generic.
+    ["stepfun", STEP_BRAND],
+    ["stepfun", /(?:^|[/:])step(?!.*\bstep\b)(?:[-_ ][a-z0-9]|\d)/i],
+    ["openai", /openai|chatgpt|\bgpt-|\bo[134](?:[\s-]|$)/i],
+    ["gemini", /gemini|bard/i],
+    ["minimax", /minimax|\babab\b/i],
+    ["kimi", /\bkimi\b|moonshot/i],
+    ["qwen", /qwen|tongyi|通义|千问/i],
+    ["mistral", /mistral|codestral|devstral/i],
+    ["grok", /\bgrok\b|\bxai\b/i],
+    ["llama", /\bllama\b/i],
+    ["cohere", /\bcohere\b|\bcommand[-\s]?r\b/i],
+    ["perplexity", /perplexity|\bsonar\b/i],
+    ["zhipu", /\bglm\b|zhipu|chatglm|智谱/i],
+    ["hunyuan", /\bhy\d|hunyuan|混元/i],
+    ["doubao", /doubao|豆包|bytedance|volcengine/i],
+    ["ernie", /\bernie\b|wenxin|文心/i],
+    ["stepfun", /(?:^|[^a-z0-9])step[-_ ]?fun(?:ai)?(?![a-z])|阶跃星辰/i],
+    ["nvidia", /nvidia|nemotron/i],
+    ["ollama", /\bollama\b/i],
+    ["huggingface", /hugging\s?face|\bhf\b/i],
+    ["trae", /\btrae\b/i]
+  ];
+  function matchModelLogo(name2, id, group) {
+    const label = name2?.trim() ?? "";
+    const modelId = id?.trim() ?? "";
+    for (const [slug, pattern] of MODEL_LOGO_RULES) {
+      if (!pattern.test(label) && !pattern.test(modelId)) continue;
+      const logo = MODEL_LOGOS[slug];
+      if (logo !== void 0) return logo;
+    }
+    return STEP_BRAND.test(group?.id?.trim()) || STEP_BRAND.test(group?.displayName?.trim()) ? MODEL_LOGOS.stepfun : null;
+  }
+  function PlaceholderLogo() {
+    return h3(
+      "svg",
+      { viewBox: "0 0 16 16", fill: "none", "aria-hidden": true },
+      h3("rect", {
+        x: 2.2,
+        y: 2.2,
+        width: 11.6,
+        height: 11.6,
+        rx: 3.4,
+        stroke: "currentColor",
+        strokeWidth: 1.2,
+        opacity: 0.5
+      }),
+      h3("circle", { cx: 8, cy: 8, r: 2.1, fill: "currentColor", opacity: 0.5 })
+    );
+  }
+  function ModelLogo({ model, group }) {
+    const logo = matchModelLogo(model.name, model.id, group);
+    if (logo === null) return h3("span", { className: "lmp-logo", "data-generic": "" }, h3(PlaceholderLogo));
+    return h3(
+      "span",
+      { className: "lmp-logo", style: logo.color === null ? void 0 : { color: logo.color } },
+      h3(
+        "svg",
+        { viewBox: logo.viewBox, fill: "currentColor", "aria-hidden": true },
+        logo.paths.map((d, index) => h3("path", { key: index, d }))
+      )
+    );
+  }
+
+  // ../model-picker-silicon-based/src/preferences.js
+  var key = "dsh.silicon-based.model-picker.show-icons";
+  var listeners = /* @__PURE__ */ new Set();
+  var snapshot = { showModelIcons: true };
+  var memoryOnly = false;
+  function restore() {
+    try {
+      const showModelIcons = window.localStorage.getItem(key) !== "false";
+      if (showModelIcons !== snapshot.showModelIcons) snapshot = { showModelIcons };
+      memoryOnly = false;
+    } catch {
+    }
+  }
+  function onStorage(event) {
+    if (event.key !== key && event.key !== null) return;
+    const previous = snapshot;
+    restore();
+    if (snapshot !== previous) for (const notify of listeners) notify();
+  }
+  var pickerPreferences = {
+    getSnapshot() {
+      if (!listeners.size && !memoryOnly) restore();
+      return snapshot;
+    },
+    subscribe(notify) {
+      if (!listeners.size) {
+        window.addEventListener("storage", onStorage);
+        if (!memoryOnly) restore();
+      }
+      listeners.add(notify);
+      return () => {
+        listeners.delete(notify);
+        if (!listeners.size) window.removeEventListener("storage", onStorage);
+      };
+    }
+  };
+
+  // ../model-picker-silicon-based/src/ModelList.js
+  var h4 = import_react4.default.createElement;
+  function ModelList({
+    visibleGroups,
+    showHeadings,
+    selectedIndex,
+    activeIndex,
+    highlight,
+    highlightedRef,
+    unsetLabel,
+    anchorName,
+    rowsBusy,
+    chooseModel,
+    initialLoading,
+    showEmpty,
+    hasProviders,
+    t
+  }) {
+    const { showModelIcons } = import_react4.default.useSyncExternalStore(pickerPreferences.subscribe, pickerPreferences.getSnapshot);
+    const rows = [];
+    let rowIndex = 0;
+    function option(label, group, model) {
+      const index = rowIndex++;
+      const selected = index === selectedIndex;
+      return h4(
+        "button",
+        {
+          key: model ? JSON.stringify([group.id, model.id]) : "unset",
+          id: `${anchorName}-row-${index}`,
+          ref: index === activeIndex ? highlightedRef : null,
+          type: "button",
+          role: "option",
+          tabIndex: -1,
+          "aria-selected": selected,
+          "aria-label": label,
+          disabled: rowsBusy,
+          title: model && model.id !== model.name ? `${label} · ${model.id}` : label,
+          className: "lmp-row",
+          "data-sel": selected ? "" : void 0,
+          "data-highlight": index === activeIndex && (highlight !== null || !selected) ? "" : void 0,
+          onMouseDown: (event) => event.preventDefault(),
+          onClick: () => chooseModel(index)
+        },
+        showModelIcons && model && h4(ModelLogo, { key: "logo", model, group }),
+        h4("span", { className: "lmp-name" }, model ? model.name : label),
+        selected ? h4("span", { className: "lmp-check" }, h4(PickerCheckIcon)) : null
+      );
+    }
+    if (unsetLabel) rows.push(option(unsetLabel));
+    for (const group of visibleGroups) {
+      if (showHeadings) rows.push(h4("div", { key: `g:${group.id}`, role: "presentation", className: "lmp-group" }, group.displayName));
+      for (const model of group.models) {
+        rows.push(option(`${group.displayName} · ${model.name}`, group, model));
+      }
+    }
+    return h4(
+      "div",
+      { className: "lmp-list", id: `${anchorName}-models`, role: "listbox", "aria-label": t("title") },
+      initialLoading ? h4("div", { className: "lmp-status", role: "status" }, t("loading")) : null,
+      showEmpty ? h4("div", { className: "lmp-status", role: "status" }, t(hasProviders ? "noResults" : "empty")) : null,
+      ...rows
+    );
+  }
+
+  // ../model-picker-silicon-based/src/ModelTrigger.js
+  var import_react5 = __toESM(__require("react"), 1);
+  var h5 = import_react5.default.createElement;
+  var mpTrigger = {
+    display: "flex",
+    alignItems: "center",
+    gap: "4px",
+    minWidth: 0,
+    maxWidth: "360px",
+    height: "28px",
+    padding: "0 6px 0 8px",
+    border: "none",
+    borderRadius: "var(--dsw-radius-sm)",
+    background: "transparent",
+    color: "var(--dsw-alias-label-secondary)",
+    fontSize: "13px",
+    lineHeight: "20px",
+    fontWeight: 400,
+    cursor: "pointer"
+  };
+  var mpTriggerLabel = { display: "var(--dsh-composer-model-text-display, block)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+  var mpTriggerEffort = {
+    ...mpTriggerLabel,
+    flexShrink: 1e3,
+    color: "var(--dsw-alias-label-caption)"
+  };
+  function ModelTrigger({
+    currentModel,
+    currentGroup,
+    effortName,
+    loading,
+    t,
+    triggerRef,
+    anchorName,
+    locked,
+    open,
+    busy,
+    setPanel,
+    placeholder,
+    variant = "composer",
+    labelText,
+    hintId
+  }) {
+    const triggerModel = currentModel ? currentModel.name : placeholder ?? (loading ? t("loading") : t("select"));
+    const triggerTitle = [currentModel && currentGroup.displayName, triggerModel, effortName].filter(Boolean).join(" · ");
+    const setting = variant === "setting";
+    return h5(
+      "button",
+      {
+        type: "button",
+        ref: triggerRef,
+        style: {
+          ...mpTrigger,
+          "--lmp-anchor": anchorName,
+          ...setting ? {
+            height: "36px",
+            padding: "0 14px",
+            gap: "12px",
+            maxWidth: "100%",
+            borderRadius: "var(--dsw-radius-md)",
+            background: "var(--dsw-alias-bg-module-platform)",
+            color: "var(--dsw-alias-label-primary)"
+          } : {}
+        },
+        className: setting ? "lmp-trigger lmp-trigger-setting" : "lmp-trigger",
+        disabled: locked,
+        "aria-haspopup": "dialog",
+        "aria-expanded": open,
+        "aria-label": labelText ? `${labelText} ${triggerTitle}` : triggerTitle,
+        "aria-describedby": hintId,
+        "aria-busy": busy,
+        title: triggerTitle,
+        onClick: () => setPanel(!open)
+      },
+      h5("span", { style: { display: "var(--dsh-composer-model-icon-display, none)", width: 16, height: 16 } }, h5(PlaceholderLogo)),
+      h5("span", { style: mpTriggerLabel }, triggerModel),
+      effortName ? h5("span", { style: mpTriggerEffort }, `· ${effortName}`) : null,
+      h5(
+        "svg",
+        { width: 12, height: 12, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true, style: { flex: "0 0 auto", color: "var(--dsw-alias-label-caption)" } },
+        h5("path", { d: "M4 6l4 4 4-4", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round" })
+      )
+    );
+  }
+
+  // ../model-picker-silicon-based/src/ProviderRail.js
+  var import_react6 = __toESM(__require("react"), 1);
+  var h6 = import_react6.default.createElement;
+  var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
+  var RAIL_WIDTH_DEFAULT = 176;
+  var RAIL_WIDTH_MIN = 110;
+  var RAIL_WIDTH_MAX = 360;
+  var clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value));
+  var readRailWidth = () => {
+    try {
+      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY);
+      const value = raw === null || raw === void 0 ? Number.NaN : Number(raw);
+      return Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT;
+    } catch {
+      return RAIL_WIDTH_DEFAULT;
+    }
+  };
+  var writeRailWidth = (value) => {
+    try {
+      window.localStorage?.setItem(RAIL_WIDTH_KEY, String(clampRailWidth(value)));
+    } catch {
+    }
+  };
+  function useRailWidth(viewportWidth) {
+    const [railW, setRailW] = import_react6.default.useState(readRailWidth);
+    const resize = import_react6.default.useRef(null);
+    import_react6.default.useEffect(() => {
+      const onStorage2 = (event) => {
+        if (event.key !== RAIL_WIDTH_KEY) return;
+        const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
+        if (Number.isFinite(next)) setRailW(clampRailWidth(next));
+      };
+      window.addEventListener("storage", onStorage2);
+      return () => window.removeEventListener("storage", onStorage2);
+    }, []);
+    const panelWidth = Math.max(0, Math.min(520, viewportWidth - 24));
+    const railMax = Math.round(Math.max(panelWidth * 0.35, panelWidth - 160));
+    const railMin = Math.min(RAIL_WIDTH_MIN, railMax);
+    const railWidth = Math.min(railW, railMax);
+    const canResize = railMin < railMax;
+    const boundWidth = (width) => Math.max(railMin, Math.min(railMax, width));
+    return { railWidth, railMin, railMax, canResize, setRailW, resize, boundWidth };
+  }
+  function ProviderRail({ sizing, anchorName, groups, activeRail, chooseRail, t }) {
+    const { railWidth, railMin, railMax, canResize, setRailW, resize, boundWidth } = sizing;
+    const providerButton = (id, label) => h6("button", {
+      key: JSON.stringify(id),
+      type: "button",
+      className: "lmp-pnav",
+      title: label,
+      "aria-pressed": activeRail === id,
+      "data-active": activeRail === id ? "" : void 0,
+      onClick: () => chooseRail(id)
+    }, label);
+    return h6(
+      import_react6.default.Fragment,
+      null,
+      h6(
+        "div",
+        { className: "lmp-rail", id: `${anchorName}-rail`, role: "group", "aria-label": t("all"), style: { flex: `0 0 ${railWidth}px` } },
+        providerButton(null, t("all")),
+        groups.map((group) => providerButton(group.id, group.displayName))
+      ),
+      h6("div", {
+        className: "lmp-resizer",
+        role: "separator",
+        "aria-orientation": "vertical",
+        "aria-label": t("resize"),
+        title: t("resize"),
+        tabIndex: canResize ? 0 : -1,
+        "aria-controls": `${anchorName}-rail`,
+        "aria-disabled": !canResize,
+        "aria-valuemin": railMin,
+        "aria-valuemax": railMax,
+        "aria-valuenow": railWidth,
+        onKeyDown: (event) => {
+          if (!canResize || isComposing(event)) return;
+          let next = railWidth;
+          if (event.key === "ArrowLeft") next -= 10;
+          else if (event.key === "ArrowRight") next += 10;
+          else if (event.key === "Home") next = railMin;
+          else if (event.key === "End") next = railMax;
+          else return;
+          event.preventDefault();
+          event.stopPropagation();
+          next = boundWidth(next);
+          if (next === railWidth) return;
+          setRailW(next);
+          writeRailWidth(next);
+        },
+        onPointerDown: (event) => {
+          if (!canResize || event.button !== 0) return;
+          event.preventDefault();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          resize.current = { pointerId: event.pointerId, x: event.clientX, width: railWidth };
+        },
+        onPointerMove: (event) => {
+          const drag = resize.current;
+          if (drag?.pointerId !== event.pointerId) return;
+          drag.last = boundWidth(drag.width + event.clientX - drag.x);
+          setRailW(drag.last);
+        },
+        onLostPointerCapture: (event) => {
+          const drag = resize.current;
+          if (drag?.pointerId !== event.pointerId) return;
+          resize.current = null;
+          if (drag.last !== void 0) writeRailWidth(drag.last);
+        }
+      })
+    );
+  }
+
+  // ../model-picker-silicon-based/src/search.js
+  function providerRank(id) {
+    return id === "deepseek-account" ? 0 : id === "deepseek-official" ? 1 : 2;
+  }
+  function orderedGroups(groups) {
+    return groups.slice().sort((left, right) => providerRank(left.id) - providerRank(right.id));
+  }
+  var WORD_CHAR = /[\p{L}\p{N}]/u;
+  var UPPER = /\p{Lu}/u;
+  var LOWER = /\p{Ll}/u;
+  var UNSPACED = /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{scx=Hang}]/u;
+  var DIACRITIC = /[\u0300-\u036f]/gu;
+  var STROKED = { "ø": "o", "ł": "l", "đ": "d", "ð": "d", "ı": "i", "ħ": "h", "ŧ": "t" };
+  var STROKED_CHAR = /[øłđðıħŧ]/gu;
+  function stripText(value) {
+    return value.normalize("NFKD").replace(DIACRITIC, "").normalize("NFKC").replace(STROKED_CHAR, (char) => STROKED[char] ?? char);
+  }
+  var foldText = (value) => stripText(value).toLowerCase();
+  function codePointAt(text2, index) {
+    return String.fromCodePoint(text2.codePointAt(index));
+  }
+  function codePointBefore(text2, index) {
+    const low = text2.charCodeAt(index - 1);
+    const start = low >= 56320 && low <= 57343 && index >= 2 ? index - 2 : index - 1;
+    return codePointAt(text2, start);
+  }
+  function isWordStart(text2, index) {
+    if (index === 0) return true;
+    const char = codePointAt(text2, index);
+    const previous = codePointBefore(text2, index);
+    return !WORD_CHAR.test(previous) || UNSPACED.test(char) || UPPER.test(char) && LOWER.test(previous);
+  }
+  function prepareKey(value) {
+    const stripped = stripText(value);
+    const starts = [];
+    let index = 0;
+    for (const char of stripped) {
+      if (isWordStart(stripped, index)) starts.push(index);
+      index += char.length;
+    }
+    return { folded: stripped.toLowerCase(), starts };
+  }
+  function inOrder(term, text2) {
+    let at = 0;
+    for (const char of term) {
+      at = text2.indexOf(char, at);
+      if (at === -1) return false;
+      at += char.length;
+    }
+    return true;
+  }
+  function fuzzyNameScore(term, key2) {
+    if (!inOrder(term, key2.folded)) return void 0;
+    let best;
+    for (const start of key2.starts) {
+      if (key2.folded[start] !== term[0]) continue;
+      let matched = 0;
+      let last = start;
+      for (let index = start; index < key2.folded.length && matched < term.length; index += 1) {
+        if (key2.folded[index] === term[matched]) {
+          matched += 1;
+          last = index;
+        }
+      }
+      if (matched < term.length) continue;
+      const span = last - start + 1;
+      const score = Math.max(0, 1 - (span - term.length) / Math.max(span, term.length));
+      if (best === void 0 || score > best) best = score;
+    }
+    return best;
+  }
+  var FUZZY_PREFIX = 4;
+  var FUZZY_SUBSTRING = 3;
+  var FUZZY_SUBSEQUENCE = 2;
+  var SUBSTRING = 1;
+  function termScore(term, fuzzy, substring) {
+    let best;
+    const take = (score) => {
+      if (best === void 0 || score > best) best = score;
+    };
+    for (const key2 of fuzzy) {
+      const at = key2.folded.indexOf(term);
+      if (at === 0) take(FUZZY_PREFIX);
+      else if (at > 0) take(FUZZY_SUBSTRING);
+      else {
+        const score = fuzzyNameScore(term, key2);
+        if (score !== void 0) take(FUZZY_SUBSEQUENCE + Math.min(score, 0.99));
+      }
+    }
+    for (const text2 of substring) {
+      if (text2.includes(term)) take(SUBSTRING);
+    }
+    return best;
+  }
+  function rankModels(models, query) {
+    const terms = query.trim().split(/\s+/u).map(foldText).filter((term) => term !== "");
+    if (terms.length === 0) return models;
+    const ranked = [];
+    models.forEach((model, index) => {
+      const fuzzy = [];
+      if (model.name) fuzzy.push(prepareKey(model.name));
+      if (model.id && model.id !== model.name) fuzzy.push(prepareKey(model.id));
+      const substring = model.description ? [foldText(model.description)] : [];
+      let score = 0;
+      let matchedAll = true;
+      for (const term of terms) {
+        const hit = termScore(term, fuzzy, substring);
+        if (hit === void 0) {
+          matchedAll = false;
+          break;
+        }
+        score += hit;
+      }
+      if (matchedAll) ranked.push({ model, score, index });
+    });
+    ranked.sort((left, right) => right.score - left.score || left.index - right.index);
+    return ranked.map((entry) => entry.model);
+  }
+
+  // ../model-picker-silicon-based/src/selection.js
+  var import_react7 = __toESM(__require("react"), 1);
+  var sameModel = (selection, provider, model) => selection?.provider === provider && selection.model === model;
+  var isSaving = (state) => state.pending !== null || state.status === "selecting";
+  function useSelection({ directory, select, locked, t }) {
+    const state = import_react7.default.useSyncExternalStore(
+      (listener) => directory.subscribe(listener),
+      () => directory.getSnapshot()
+    );
+    const [error, setError] = import_react7.default.useState(null);
+    const current = state.current;
+    const busy = isSaving(state);
+    const fail = (reason) => {
+      if (!reason) {
+        setError(t("failed"));
+        return;
+      }
+      if (reason && reason.code === "session/writer-held") {
+        setError(t("inUse"));
+        return;
+      }
+      const message = reason && reason.message !== void 0 ? reason.message : String(reason);
+      setError(`${t("failed")}: ${message}`);
+    };
+    const submit = async (provider, model, effort) => {
+      if (locked || isSaving(directory.getSnapshot())) return false;
+      setError(null);
+      try {
+        const result = await select(provider === null ? null : {
+          provider,
+          model,
+          ...effort === void 0 ? {} : { reasoningEffort: effort }
+        });
+        if (result?.ok === false) {
+          fail(result.error);
+          return false;
+        }
+        return true;
+      } catch (reason) {
+        fail(reason);
+        return false;
+      }
+    };
+    return { state, current, busy, error, submit, clearError: () => setError(null) };
+  }
+
+  // ../model-picker-silicon-based/src/effort/EffortSlider.js
+  var import_react9 = __toESM(__require("react"), 1);
+
+  // ../model-picker-silicon-based/src/effort/particles.js
+  var import_react8 = __toESM(__require("react"), 1);
+  var h7 = import_react8.default.createElement;
+  var EFFORT_PARTICLES = [
+    { x: 9, y: 34, opacity: 0.5, duration: 0.8, delay: 0 },
+    { x: 15, y: 62, opacity: 0.35, duration: 0.95, delay: 0.2 },
+    { x: 22, y: 24, opacity: 0.3, duration: 1.15, delay: 0.5 },
+    { x: 30, y: 72, opacity: 0.45, duration: 0.85, delay: 0.1 },
+    { x: 36, y: 42, opacity: 0.28, duration: 1.05, delay: 0.7 },
+    { x: 43, y: 58, opacity: 0.4, duration: 0.75, delay: 0.35 },
+    { x: 49, y: 30, opacity: 0.5, duration: 0.9, delay: 0.15 },
+    { x: 55, y: 68, opacity: 0.26, duration: 1.2, delay: 0.65 },
+    { x: 61, y: 46, opacity: 0.42, duration: 0.8, delay: 0.3 },
+    { x: 67, y: 26, opacity: 0.3, duration: 1.05, delay: 0.8 },
+    { x: 72, y: 64, opacity: 0.36, duration: 0.85, delay: 0.05 },
+    { x: 78, y: 40, opacity: 0.28, duration: 1.1, delay: 0.45 },
+    { x: 84, y: 70, opacity: 0.4, duration: 0.8, delay: 0.25 },
+    { x: 89, y: 30, opacity: 0.26, duration: 1, delay: 0.6 },
+    { x: 94, y: 56, opacity: 0.34, duration: 1.05, delay: 0.35 }
+  ];
+  var effortParticleSize = (x) => Math.round((2.4 + 4.2 * (x / 100)) * 100) / 100;
+  function EffortParticles() {
+    return h7(
+      "div",
+      { className: "lmp-effort-particles", "aria-hidden": "true" },
+      EFFORT_PARTICLES.map((seed, index) => h7("span", {
+        key: `particle:${index}`,
+        className: "lmp-effort-particle",
+        style: {
+          "--lmp-x": `${seed.x}%`,
+          "--lmp-y": `${seed.y}%`,
+          "--lmp-size": `${effortParticleSize(seed.x)}px`,
+          "--lmp-opacity": String(seed.opacity),
+          "--lmp-duration": `${seed.duration}s`,
+          "--lmp-delay": `${-seed.delay}s`
+        }
+      }))
+    );
+  }
+
+  // ../model-picker-silicon-based/src/effort/EffortSlider.js
+  var h8 = import_react9.default.createElement;
+  function effortColor(index, count) {
+    if (index < 0) return "var(--dsw-alias-label-secondary)";
+    if (index === count - 1) return "var(--lmp-violet)";
+    const percent = count > 2 ? 100 * index / (count - 2) : 0;
+    return `color-mix(in oklch, var(--lmp-low), var(--lmp-blue) ${percent}%)`;
+  }
+  function EffortSlider({
+    t,
+    efforts,
+    effortKey,
+    nearestIndex,
+    shownPos,
+    hasDefaultStop,
+    effortLabel,
+    disabled,
+    topLabel,
+    isMaxLevel,
+    playPeak,
+    dragging,
+    setDragging,
+    previewEffort,
+    snapEffort,
+    cancelEffort,
+    commitEffort
+  }) {
+    const effortMax = efforts.length - 1;
+    const offset = hasDefaultStop ? 1 : 0;
+    const effortFrac = effortMax > 0 ? shownPos / effortMax : 1;
+    const fillWidth = effortFrac === 0 ? "0px" : effortFrac === 1 ? "100%" : `calc(var(--lmp-inset) + (100% - 2 * var(--lmp-inset)) * ${effortFrac})`;
+    return h8(
+      "div",
+      {
+        className: "lmp-effort",
+        style: { "--lmp-tone": effortColor(nearestIndex - offset, efforts.length - offset) }
+      },
+      h8(
+        "div",
+        { className: "lmp-effort-head" },
+        h8("span", { className: "lmp-effort-label" }, t("reasoning")),
+        h8(
+          "span",
+          { className: "lmp-effort-value", title: effortLabel, "data-max": topLabel ? "" : void 0 },
+          h8("span", { className: "lmp-effort-name", key: effortLabel, dir: "auto" }, effortLabel),
+          topLabel ? h8("svg", {
+            className: "lmp-effort-spark",
+            width: 12,
+            height: 12,
+            viewBox: "0 0 16 16",
+            fill: "currentColor",
+            "aria-hidden": true
+          }, h8("path", {
+            d: "M6.5 2.5Q7.3 7.7 12.5 8.5Q7.3 9.3 6.5 14.5Q5.7 9.3 .5 8.5Q5.7 7.7 6.5 2.5Z M13 0Q13.3 2.7 16 3Q13.3 3.3 13 6Q12.7 3.3 10 3Q12.7 2.7 13 0Z"
+          })) : null
+        )
+      ),
+      h8(
+        "div",
+        {
+          className: "lmp-effort-bar",
+          "data-max": isMaxLevel ? "" : void 0,
+          "data-peak": playPeak ? "" : void 0,
+          "data-dragging": dragging ? "" : void 0,
+          style: { "--lmp-frac": String(effortFrac), "--lmp-fill-width": fillWidth }
+        },
+        h8("div", { className: "lmp-effort-glow", "aria-hidden": "true" }),
+        h8("div", { className: "lmp-effort-fill" }, isMaxLevel ? h8(EffortParticles) : null),
+        h8(
+          "div",
+          { className: "lmp-effort-dots", "aria-hidden": "true" },
+          efforts.map((level, index) => h8("span", {
+            key: `dot:${level.id}`,
+            className: "lmp-effort-dot",
+            "data-on": index <= nearestIndex ? "" : void 0,
+            style: { left: `calc(var(--lmp-inset) + (100% - 2 * var(--lmp-inset)) * ${effortMax > 0 ? index / effortMax : 1})` }
+          }))
+        ),
+        h8("div", { className: "lmp-effort-thumb" }),
+        h8("input", {
+          key: effortKey,
+          className: "lmp-effort-input",
+          type: "range",
+          min: 0,
+          max: effortMax,
+          step: 0.01,
+          value: shownPos,
+          disabled,
+          "aria-label": t("reasoning"),
+          "aria-valuetext": effortLabel,
+          onChange: (event) => previewEffort(Number(event.target.value)),
+          // Pointer capture keeps the gesture on the track: the browser
+          // maps every move to a fractional value (the 34px thumb gives the
+          // same 17px inset the fill and dots use), so the knob tracks the
+          // cursor exactly and a release outside the bar still settles.
+          onPointerDown: (event) => {
+            if (disabled || event.button !== 0) return;
+            const target = event?.currentTarget;
+            if (target?.setPointerCapture !== void 0) target.setPointerCapture(event.pointerId);
+            setDragging(true);
+          },
+          onPointerUp: snapEffort,
+          onLostPointerCapture: snapEffort,
+          onPointerCancel: cancelEffort,
+          onBlur: snapEffort,
+          onKeyDown: (event) => stepEffort(event, nearestIndex, effortMax, commitEffort)
+        })
+      )
+    );
+  }
+
+  // ../model-picker-silicon-based/src/effort/useEffort.js
+  var import_react10 = __toESM(__require("react"), 1);
+  function useEffort({
+    state,
+    currentModel,
+    directory,
+    submit,
+    open,
+    locked,
+    busy,
+    visible,
+    reducedMotion,
+    t
+  }) {
+    const { current, pending } = state;
+    const switchingModel = busy && (!current || !sameModel(pending, current.provider, current.model));
+    const [draftPos, setDraftPos] = import_react10.default.useState(null);
+    const [dragging, setDragging] = import_react10.default.useState(false);
+    const draftValue = import_react10.default.useRef(null);
+    const [queuedEffort, setQueuedEffort] = import_react10.default.useState(null);
+    const [peakKey, setPeakKey] = import_react10.default.useState(null);
+    const reasoning = currentModel?.reasoning;
+    const levels = reasoning?.efforts ?? [];
+    const hasDefaultStop = levels.length > 0 && reasoning.defaultEffort === void 0;
+    const efforts = hasDefaultStop ? [{ id: void 0, name: t("providerDefault") }, ...levels] : levels;
+    const activeEffort = current?.reasoningEffort ?? reasoning?.defaultEffort;
+    const savedLevel = efforts.find((level) => level.id === activeEffort);
+    const effortName = currentModel ? savedLevel?.name || activeEffort || state.retainedEffort : void 0;
+    const effortKey = JSON.stringify([current?.provider, current?.model, reasoning?.defaultEffort, ...levels.map((level) => level.id)]);
+    const effortLocked = locked || switchingModel;
+    const savingEffort = busy && !switchingModel;
+    const displayedEffort = savingEffort ? pending.reasoningEffort ?? reasoning?.defaultEffort : activeEffort;
+    const effortIndex = Math.max(0, efforts.findIndex((level) => level.id === displayedEffort));
+    const effortMax = Math.max(0, efforts.length - 1);
+    const queued = queuedEffort?.key === effortKey ? queuedEffort : null;
+    const selectedPos = queued?.index ?? effortIndex;
+    const shownPos = Math.min(draftPos ?? selectedPos, effortMax);
+    const nearestIndex = Math.max(0, Math.min(effortMax, Math.round(shownPos)));
+    const shownLevel = efforts[nearestIndex];
+    const shownName = (draftPos !== null || queued || savingEffort) && shownLevel !== void 0 ? shownLevel.name || String(shownLevel.id) : effortName;
+    const atMax = (position) => effortMax > 0 && position === effortMax;
+    const isMaxLevel = atMax(nearestIndex) && (atMax(shownPos) || atMax(selectedPos) || peakKey === effortKey);
+    const playPeak = peakKey === effortKey && isMaxLevel && open && visible && !effortLocked && !reducedMotion;
+    import_react10.default.useLayoutEffect(() => {
+      if (peakKey !== null && !playPeak) setPeakKey(null);
+    }, [peakKey, playPeak]);
+    const enterPeak = (position) => {
+      if (!reducedMotion && !isMaxLevel && atMax(position)) setPeakKey(effortKey);
+    };
+    const previewEffort = (position) => {
+      if (effortLocked || !open || current === null) return;
+      const clamped = Math.max(0, Math.min(effortMax, position));
+      enterPeak(clamped);
+      draftValue.current = clamped;
+      setDraftPos(clamped);
+    };
+    const cancelEffort = () => {
+      draftValue.current = null;
+      setDraftPos(null);
+      setDragging(false);
+    };
+    const snapEffort = () => {
+      const value = draftValue.current;
+      cancelEffort();
+      if (value !== null) commitEffort(Math.round(value));
+    };
+    const commitEffort = (index) => {
+      if (!open || effortLocked || !efforts[index]) return;
+      enterPeak(index);
+      const effort = efforts[index].id;
+      setQueuedEffort(effort === displayedEffort ? null : { key: effortKey, index, effort, waiting: busy });
+    };
+    import_react10.default.useLayoutEffect(() => {
+      cancelEffort();
+      setQueuedEffort(null);
+    }, [effortKey, effortLocked]);
+    import_react10.default.useEffect(() => {
+      if (!queued || effortLocked || busy || !current) return;
+      setQueuedEffort(null);
+      const live = directory.getSnapshot();
+      if (!sameModel(live.current, current.provider, current.model) || queued.waiting && live.status === "error") return;
+      void submit(current.provider, current.model, queued.effort);
+    }, [queued, busy, effortLocked, directory, current]);
+    return {
+      effortName,
+      cancelEffort,
+      slider: visible && efforts.length > 0 ? {
+        efforts,
+        effortKey,
+        nearestIndex,
+        shownPos,
+        hasDefaultStop,
+        effortLabel: shownName || t("providerDefault"),
+        disabled: !open || effortLocked || effortMax === 0,
+        topLabel: atMax(nearestIndex),
+        isMaxLevel,
+        playPeak,
+        dragging,
+        setDragging,
+        previewEffort,
+        snapEffort,
+        cancelEffort,
+        commitEffort
+      } : null
+    };
+  }
+
+  // ../model-picker-silicon-based/src/styles/picker.css
+  var picker_default = ".lmp-trigger {\n  anchor-name: var(--lmp-anchor);\n}\n\n.lmp-pop {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--lmp-anchor);\n  right: anchor(right, 12px);\n  bottom: calc(anchor(top, 88px) + 8px);\n  left: 12px;\n  top: max(12px, var(--dsh-frame-overlay-top,12px));\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: min(520px, calc(100vw - 24px));\n  height: min(384px, calc(100dvh - 96px));\n  overflow: hidden;\n  border: 0;\n  border-radius: var(--dsw-radius-panel,16px);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);\n  transform-origin: 100% 100%;\n  animation: lmp-in .18s cubic-bezier(.16, 1, .3, 1) both;\n}\n\n.lmp-pop[data-leaving] {\n  animation: lmp-out .14s cubic-bezier(.4, 0, 1, 1) both;\n  pointer-events: none;\n}\n\n@keyframes lmp-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@keyframes lmp-out {\n  from {\n    opacity: 1;\n    transform: none;\n  }\n  to {\n    opacity: 0;\n    transform: translateY(4px) scale(.98);\n  }\n}\n\n.lmp-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-search-icon {\n  flex: none;\n  display: flex;\n  align-items: center;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-search-icon svg {\n  width: 15px;\n  height: 15px;\n  display: block;\n}\n\n.lmp-search input {\n  flex: 1;\n  min-width: 0;\n  border: none;\n  outline: none;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n}\n\n.lmp-body {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.lmp-rail {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px;\n  min-width: 0;\n  overflow-y: auto;\n}\n\n.lmp-pnav {\n  flex: none;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  padding: 7px 10px;\n  border: none;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 18px;\n  text-align: left;\n  cursor: pointer;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-pnav:hover {\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.lmp-pnav[data-active] {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 600;\n}\n\n.lmp-resizer {\n  flex: 0 0 5px;\n  width: 5px;\n  cursor: col-resize;\n  border-left: 1px solid var(--dsw-alias-border-l1);\n  background: transparent;\n  touch-action: none;\n}\n\n.lmp-resizer[aria-disabled=true] {\n  cursor: default;\n}\n\n.lmp-resizer:hover {\n  background: var(--dsw-alias-bg-layer-2);\n  border-left-color: var(--dsw-alias-border-l2);\n}\n\n.lmp-resizer:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-list {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.lmp-group {\n  padding: 12px 12px 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-row {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 12px;\n  border: none;\n  border-radius: 9px;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  text-align: left;\n  cursor: pointer;\n  transition: background .12s ease;\n}\n\n.lmp-row:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row:active {\n  background: var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row[data-sel] {\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.lmp-row[data-sel]:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-row:disabled {\n  cursor: default;\n  opacity: .6;\n}\n\n.lmp-saving {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-logo {\n  flex: 0 0 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  color: var(--dsw-alias-label-secondary);\n  opacity: .92;\n}\n\n.lmp-logo svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.lmp-logo[data-generic] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-check {\n  flex: 0 0 auto;\n  display: flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.lmp-status {\n  padding: 14px 12px;\n  font-size: 13px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-error {\n  margin: 4px 8px;\n  padding: 6px 10px;\n  max-height: 64px;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  border-radius: 8px;\n  background: var(--dsw-alias-interactive-bg-hover-danger,rgba(0,0,0,.06));\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.lmp-error button {\n  margin-left: 8px;\n  border: none;\n  background: none;\n  color: inherit;\n  text-decoration: underline;\n  cursor: pointer;\n}\n\n@media (pointer: coarse) {\n  .lmp-search input {\n    font-size: 16px;\n  }\n}\n\n@media (max-width: 420px) {\n  .lmp-rail,\n  .lmp-list {\n    padding: 4px;\n  }\n  .lmp-pnav,\n  .lmp-row,\n  .lmp-group {\n    padding-inline: 6px;\n  }\n  .lmp-row {\n    gap: 6px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-pop,\n  .lmp-pop[data-leaving] {\n    animation-duration: 1ms;\n  }\n}\n";
+
+  // ../model-picker-silicon-based/src/styles/effort.css
+  var effort_default = '.lmp-effort {\n  --lmp-low:var(--dsw-alias-state-success-primary);\n  --lmp-blue:oklch(from var(--dsw-alias-brand-primary) clamp(.6,l,.72) .19 258);\n  --lmp-violet:oklch(from var(--lmp-blue) l .21 298);\n  --lmp-indigo:color-mix(in oklch,var(--lmp-blue),var(--lmp-violet));\n  --lmp-light:var(--dsw-alias-bg-layer-1);\n  --lmp-sheen:color-mix(in oklab,var(--lmp-indigo) 68%,var(--lmp-light));\n  --lmp-ramp:var(--lmp-blue),var(--lmp-indigo),var(--lmp-violet);\n  --lmp-gradient:linear-gradient(90deg,var(--lmp-ramp));\n  --lmp-fade:220ms ease;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 10px 14px 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\nbody[data-ds-dark-theme] .lmp-effort {\n  --lmp-light:var(--dsw-alias-label-primary);\n}\n\n.lmp-effort-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.lmp-effort-label {\n  flex: none;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-effort-value {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  position: relative;\n  min-width: 0;\n  padding: 0 7px;\n  border-radius: 6px;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 600;\n  color: color-mix(in oklab, var(--lmp-tone) 56%, var(--dsw-alias-label-primary));\n  background-color: color-mix(in srgb, var(--lmp-tone) 10%, transparent);\n  transition: color var(--lmp-fade), background-color var(--lmp-fade);\n}\n\n.lmp-effort-value::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-blue),\n      transparent);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-value[data-max]::before {\n  opacity: .12;\n}\n\n.lmp-effort-name {\n  position: relative;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-effort-spark {\n  flex: none;\n  color: var(--lmp-violet);\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .lmp-effort-name {\n    animation: lmp-effort-enter 160ms ease-out;\n  }\n}\n\n@keyframes lmp-effort-enter {\n  from {\n    opacity: .72;\n    transform: translateY(2px);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.lmp-effort-bar {\n  --lmp-inset:17px;\n  --lmp-slide:120ms;\n  position: relative;\n  height: 28px;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 13%, var(--dsw-alias-bg-layer-1));\n  box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-bar:has(:focus-visible) {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-effort-bar[data-dragging] {\n  --lmp-slide:0ms;\n}\n\n.lmp-effort-fill,\n.lmp-effort-glow {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: inherit;\n  width: var(--lmp-fill-width,0);\n  pointer-events: none;\n}\n\n.lmp-effort-fill {\n  overflow: hidden;\n  background-color: var(--lmp-tone);\n  transition: width var(--lmp-slide) ease, background-color var(--lmp-fade);\n}\n\n.lmp-effort-fill::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background: var(--lmp-gradient);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-glow {\n  background: var(--lmp-gradient);\n  filter: blur(7px);\n  opacity: 0;\n  transition: width var(--lmp-slide) ease, opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-fill::before {\n  opacity: 1;\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-glow {\n  opacity: .28;\n}\n\n.lmp-effort-dots {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-dots {\n  opacity: 0;\n}\n\n.lmp-effort-dot {\n  position: absolute;\n  top: 50%;\n  width: 4px;\n  height: 4px;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: var(--dsw-alias-label-secondary);\n  opacity: .5;\n  transition: background-color var(--lmp-fade), opacity var(--lmp-fade);\n}\n\n.lmp-effort-dot[data-on] {\n  background: var(--lmp-light);\n  opacity: .62;\n}\n\n.lmp-effort-thumb {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-inset) + (100% - 2 * var(--lmp-inset)) * var(--lmp-frac,0));\n  width: 34px;\n  height: 34px;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: var(--lmp-light);\n  box-shadow: inset 0 0 0 2px var(--lmp-tone), 0 1px 5px var(--dsw-alias-border-l2);\n  pointer-events: none;\n  z-index: 3;\n  transition: left var(--lmp-slide) ease, box-shadow var(--lmp-fade);\n}\n\n.lmp-effort-particles {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n}\n\n.lmp-effort-particle {\n  position: absolute;\n  left: var(--lmp-x);\n  top: var(--lmp-y);\n  width: var(--lmp-size);\n  height: var(--lmp-size);\n  margin-left: calc(var(--lmp-size) / -2);\n  margin-top: calc(var(--lmp-size) / -2);\n  border-radius: 50%;\n  background: var(--lmp-light);\n  opacity: var(--lmp-opacity);\n  animation: lmp-drift var(--lmp-duration) linear var(--lmp-delay) infinite;\n}\n\n@keyframes lmp-drift {\n  0% {\n    transform: translateX(30px) scale(1);\n    opacity: 0;\n  }\n  10%, 78% {\n    opacity: var(--lmp-opacity);\n  }\n  100% {\n    transform: translateX(-52px) scale(.55);\n    opacity: 0;\n  }\n}\n\n.lmp-effort-bar[data-peak] .lmp-effort-thumb::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  opacity: 0;\n  box-shadow: 0 0 0 1.5px var(--lmp-violet), 0 0 7px 3px var(--lmp-indigo);\n  animation: lmp-ripple 640ms ease-out 80ms 1;\n}\n\n/* The outer thirds match. Move at a steady speed and fade once across both passes. */\n.lmp-effort-bar[data-peak] .lmp-effort-fill::after {\n  --lmp-pass:1200ms;\n  content: "";\n  position: absolute;\n  inset: 0 -200% 0 0;\n  opacity: 0;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-ramp),\n      var(--lmp-sheen),\n      var(--lmp-ramp));\n  animation: lmp-sweep var(--lmp-pass) linear 80ms 2, lmp-sheen-fade calc(2 * var(--lmp-pass)) ease-in-out 80ms;\n}\n\n@keyframes lmp-ripple {\n  0% {\n    transform: scale(.92);\n    opacity: 0;\n  }\n  15% {\n    opacity: .8;\n  }\n  100% {\n    transform: scale(1.55);\n    opacity: 0;\n  }\n}\n\n@keyframes lmp-sweep {\n  from {\n    transform: translateX(0);\n  }\n  to {\n    transform: translateX(-66.667%);\n  }\n}\n\n@keyframes lmp-sheen-fade {\n  0%, 100% {\n    opacity: 0;\n  }\n  20% {\n    opacity: .9;\n  }\n  66% {\n    opacity: .8;\n  }\n}\n\n.lmp-effort-input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  -webkit-appearance: none;\n  appearance: none;\n  background: transparent;\n  border: 0;\n  outline: none;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 5;\n}\n\n.lmp-effort-input:disabled {\n  cursor: default;\n}\n\n.lmp-effort-input::-webkit-slider-runnable-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  box-shadow: none;\n}\n\n.lmp-effort-input::-moz-range-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-moz-range-thumb {\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-effort *,\n  .lmp-effort-fill::before,\n  .lmp-effort-value::before {\n    transition: none;\n  }\n  .lmp-effort-particle {\n    animation: none;\n  }\n}\n';
+
+  // ../model-picker-silicon-based/src/ModelPicker.js
+  var h9 = import_react11.default.createElement;
+  var MP_CSS = picker_default + "\n" + effort_default;
+  function ModelPicker({
+    locked,
+    directory,
+    load,
+    select,
+    t,
+    useDocumentPortal,
+    useDocumentViewport,
+    useMobile,
+    useMediaQuery,
+    unsetLabel,
+    variant = "composer",
+    labelText,
+    hintId
+  }) {
+    const Portal = useDocumentPortal();
+    const viewport = useDocumentViewport();
+    const mobile = useMobile();
+    const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+    const { state, current, busy, error, submit, clearError } = useSelection({ directory, select, locked, t });
+    const sizing = useRailWidth(viewport.width);
+    const [open, setOpen] = import_react11.default.useState(false);
+    const [leaving, setLeaving] = import_react11.default.useState(false);
+    const closeTimer = import_react11.default.useRef(null);
+    const [railSel, setRailSel] = import_react11.default.useState(null);
+    const [query, setQuery] = import_react11.default.useState("");
+    const [highlight, setHighlight] = import_react11.default.useState(null);
+    const triggerRef = import_react11.default.useRef(null);
+    const searchRef = import_react11.default.useRef(null);
+    const highlightedRef = import_react11.default.useRef(null);
+    const rootRef = import_react11.default.useRef(null);
+    const popRef = import_react11.default.useRef(null);
+    const anchorName = "--lmp-" + import_react11.default.useId().replace(/[^\w-]/g, "");
+    const accountName = t("providerAccount");
+    const groups = import_react11.default.useMemo(
+      () => orderedGroups(state.groups).filter((group) => group.models.length > 0).map((group) => ({
+        ...group,
+        displayName: group.id === "deepseek-account" ? accountName : group.name
+      })),
+      [state.groups, accountName]
+    );
+    const rowsBusy = locked || busy || !open;
+    const currentGroup = current === null ? void 0 : groups.find((group) => group.id === current.provider);
+    const currentModel = currentGroup && current !== null ? currentGroup.models.find((model) => model.id === current.model) : void 0;
+    const activeRail = groups.some((group) => group.id === railSel) ? railSel : null;
+    const visibleGroups = import_react11.default.useMemo(() => {
+      const scoped = activeRail === null ? groups : groups.filter((group) => group.id === activeRail);
+      if (!query.trim()) return scoped;
+      return scoped.map((group) => ({ ...group, models: rankModels(group.models, query) })).filter((group) => group.models.length > 0);
+    }, [groups, query, activeRail]);
+    const showUnset = Boolean(unsetLabel) && !query.trim() && activeRail === null;
+    const choices = import_react11.default.useMemo(() => {
+      const rows = visibleGroups.flatMap((group) => group.models.map((model) => ({ group, model })));
+      if (showUnset) rows.unshift(null);
+      return rows;
+    }, [visibleGroups, showUnset]);
+    const selectedIndex = choices.findIndex((row) => row === null ? current === null : sameModel(current, row.group.id, row.model.id));
+    const activeIndex = Math.min(highlight ?? Math.max(0, selectedIndex), choices.length - 1);
+    const showHeadings = activeRail === null && groups.length > 1;
+    const initialLoading = state.status === "loading" && groups.length === 0;
+    const { effortName, cancelEffort, slider } = useEffort({
+      state,
+      currentModel,
+      directory,
+      submit,
+      open,
+      locked,
+      busy,
+      reducedMotion,
+      t,
+      visible: selectedIndex >= 0
+    });
+    import_react11.default.useLayoutEffect(() => {
+      if (open && !mobile) searchRef.current?.focus();
+    }, [open, mobile]);
+    import_react11.default.useLayoutEffect(() => {
+      if (open) highlightedRef.current?.scrollIntoView({ block: "nearest" });
+    }, [open, activeIndex, choices]);
+    import_react11.default.useEffect(() => {
+      if (!open) return void 0;
+      const onPointerDown = (event) => {
+        const target = event.target;
+        if (rootRef.current && rootRef.current.contains(target)) return;
+        if (popRef.current && popRef.current.contains(target)) return;
+        setPanel(false);
+      };
+      const onKey = (event) => {
+        if (event.key !== "Escape" || isComposing(event) || event.defaultPrevented) return;
+        event.preventDefault();
+        setPanel(false);
+        triggerRef.current?.focus();
+      };
+      document.addEventListener("keydown", onKey);
+      document.addEventListener("pointerdown", onPointerDown);
+      return () => {
+        document.removeEventListener("keydown", onKey);
+        document.removeEventListener("pointerdown", onPointerDown);
+      };
+    }, [open]);
+    import_react11.default.useEffect(() => () => {
+      if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+    }, []);
+    const setPanel = (next) => {
+      if (next === open || next && locked) return;
+      if (closeTimer.current !== null) {
+        clearTimeout(closeTimer.current);
+        closeTimer.current = null;
+      }
+      if (next) {
+        setRailSel(null);
+        setQuery("");
+        setHighlight(null);
+        clearError();
+        load();
+        setLeaving(false);
+        setOpen(true);
+        return;
+      }
+      cancelEffort();
+      setOpen(false);
+      setLeaving(true);
+      closeTimer.current = setTimeout(() => {
+        closeTimer.current = null;
+        setLeaving(false);
+      }, 140);
+    };
+    const chooseModel = (index) => {
+      if (rowsBusy || isSaving(directory.getSnapshot())) return;
+      const row = choices[index];
+      if (index === selectedIndex) {
+        setPanel(false);
+        triggerRef.current?.focus();
+        return;
+      }
+      if (!mobile) searchRef.current?.focus();
+      setHighlight(index);
+      const save = row === null ? submit(null) : submit(row.group.id, row.model.id, row.model.reasoning?.defaultEffort);
+      void save.then((saved) => {
+        if (saved && variant === "setting") {
+          setPanel(false);
+          triggerRef.current?.focus();
+        }
+      });
+    };
+    const onSearchKey = (event) => {
+      if (isComposing(event)) {
+        event.stopPropagation();
+        return;
+      }
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (activeIndex < 0 || rowsBusy) return;
+      if (event.key === "Enter") {
+        chooseModel(activeIndex);
+        return;
+      }
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setHighlight((activeIndex + step + choices.length) % choices.length);
+    };
+    const chooseRail = (provider) => {
+      setRailSel(provider);
+      setHighlight(null);
+      if (!mobile) searchRef.current?.focus();
+    };
+    const trigger = h9(ModelTrigger, {
+      currentModel,
+      currentGroup,
+      effortName,
+      loading: state.status === "loading",
+      t,
+      triggerRef,
+      anchorName,
+      locked,
+      open,
+      busy,
+      setPanel,
+      variant,
+      labelText,
+      hintId,
+      placeholder: current === null ? unsetLabel : variant === "setting" ? `${current.provider} · ${current.model}` : void 0
+    });
+    const root = { ref: rootRef, style: { position: "relative", minWidth: 0 } };
+    if (!open && !leaving) return h9("div", root, trigger);
+    const problem = error ?? state.error;
+    const failures = activeRail === null ? state.failures : [];
+    const showEmpty = !initialLoading && !problem && (!failures.length || groups.length) && !choices.length;
+    const popup = h9(
+      "div",
+      {
+        ref: popRef,
+        className: "lmp-pop",
+        role: "dialog",
+        "aria-label": t("title"),
+        inert: leaving || void 0,
+        "data-leaving": leaving ? "" : void 0,
+        onBlur: (event) => {
+          const next = event.relatedTarget;
+          if (next && !popRef.current?.contains(next) && !rootRef.current?.contains(next)) setPanel(false);
+        },
+        style: { "--lmp-anchor": anchorName }
+      },
+      h9("style", { key: "lmp-css" }, MP_CSS),
+      h9(
+        "div",
+        { className: "lmp-search" },
+        h9("span", { className: "lmp-search-icon", "aria-hidden": "true" }, h9(PickerSearchIcon)),
+        h9("input", {
+          ref: searchRef,
+          type: "text",
+          placeholder: t("search"),
+          value: query,
+          "aria-label": t("search"),
+          role: "combobox",
+          "aria-expanded": open,
+          "aria-autocomplete": "list",
+          "aria-controls": `${anchorName}-models`,
+          "aria-activedescendant": activeIndex >= 0 ? `${anchorName}-row-${activeIndex}` : void 0,
+          onChange: (event) => {
+            setQuery(event.target.value);
+            setHighlight(0);
+          },
+          onKeyDown: onSearchKey
+        }),
+        busy ? h9("span", { className: "lmp-saving", role: "status" }, t("saving")) : null
+      ),
+      problem ? h9(
+        "div",
+        { className: "lmp-error", role: "alert" },
+        problem,
+        error === null ? h9("button", { type: "button", onClick: load }, t("retry")) : null
+      ) : null,
+      // A partial catalog is cached as ready. load() cannot retry it until
+      // the Host invalidates that cache, e.g. after a settings change.
+      failures.length ? h9("div", { className: "lmp-error", role: "status" }, t("providerFailure"), failures.map((failure) => h9("div", { key: failure.id }, `${failure.id === "deepseek-account" ? accountName : failure.name} · ${failure.message}`))) : null,
+      h9(
+        "div",
+        { className: "lmp-body" },
+        h9(ProviderRail, { sizing, anchorName, groups, activeRail, chooseRail, t }),
+        h9(ModelList, {
+          unsetLabel: showUnset ? unsetLabel : void 0,
+          visibleGroups,
+          showHeadings,
+          selectedIndex,
+          activeIndex,
+          highlight,
+          highlightedRef,
+          anchorName,
+          rowsBusy,
+          chooseModel,
+          initialLoading,
+          showEmpty,
+          hasProviders: groups.length > 0,
+          t
+        })
+      ),
+      slider ? h9(EffortSlider, { ...slider, t }) : null
+    );
+    return h9("div", root, trigger, h9(Portal, null, popup));
+  }
+
+  // src/model-catalog.js
+  function createModelCatalog(getModels) {
+    let snapshot2 = { value: null, status: "idle", error: null };
+    let inflight = null;
+    const listeners2 = /* @__PURE__ */ new Set();
+    function publish(next) {
+      snapshot2 = next;
+      for (const notify of listeners2) notify();
+    }
+    async function refresh() {
+      publish({ value: snapshot2.value, status: "loading", error: null });
+      try {
+        const response = await getModels()?.catalog?.();
+        if (response?.ok !== true || !Array.isArray(response.value?.groups)) throw new Error("unavailable");
+        publish({ value: response.value, status: "ready", error: null });
+        return response.value;
+      } catch {
+        publish({ value: snapshot2.value, status: "error", error: "unavailable" });
+        return null;
+      }
+    }
+    function load() {
+      inflight ??= refresh().finally(() => {
+        inflight = null;
+      });
+      return inflight;
+    }
+    return {
+      getSnapshot: () => snapshot2,
+      subscribe(notify) {
+        listeners2.add(notify);
+        return () => listeners2.delete(notify);
+      },
+      load
+    };
+  }
+  function normalizeModel(value) {
+    if (value === null || value === void 0) return null;
+    if (typeof value !== "object" || typeof value.provider !== "string" || !value.provider || typeof value.model !== "string" || !value.model) return null;
+    return { provider: value.provider, model: value.model };
+  }
+  function sameModel2(left, right) {
+    return left === right || left?.provider === right?.provider && left?.model === right?.model;
+  }
+  var NO_FAILURES = [];
+  function sameSnapshot(left, right) {
+    return left !== null && sameModel2(left.current, right.current) && left.groups === right.groups && left.failures === right.failures && left.status === right.status && left.error === right.error;
+  }
+  function createModelDirectory(catalog, { readValue, onChange, errorText }) {
+    const listeners2 = /* @__PURE__ */ new Set();
+    let cached = null;
+    let groupsSource;
+    let groups = [];
+    let previousProp = normalizeModel(readValue());
+    let current = previousProp;
+    let unsubscribeCatalog = null;
+    function notify() {
+      for (const listener of listeners2) listener();
+    }
+    function getSnapshot() {
+      const incoming = normalizeModel(readValue());
+      if (!sameModel2(incoming, previousProp)) {
+        previousProp = incoming;
+        current = incoming;
+      }
+      const state = catalog.getSnapshot();
+      if (state.value !== groupsSource) {
+        groupsSource = state.value;
+        groups = (state.value?.groups ?? []).map((group) => ({
+          ...group,
+          models: group.models.map(({ reasoning, ...model }) => model)
+        }));
+      }
+      const next = {
+        current,
+        routable: current === null ? null : groups.some((group) => group.id === current.provider && group.models.some((model) => model.id === current.model)),
+        groups,
+        failures: state.value?.failures ?? NO_FAILURES,
+        status: state.status === "idle" ? "loading" : state.status,
+        pending: null,
+        error: state.status === "error" ? errorText() : null
+      };
+      if (!sameSnapshot(cached, next)) cached = next;
+      return cached;
+    }
+    function update(next) {
+      try {
+        if (onChange(next) === false) return { ok: false };
+      } catch {
+        return { ok: false };
+      }
+      current = next;
+      notify();
+      return { ok: true, value: void 0 };
+    }
+    return {
+      getSnapshot,
+      subscribe(listener) {
+        listeners2.add(listener);
+        if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify);
+        return () => {
+          listeners2.delete(listener);
+          if (!listeners2.size) {
+            unsubscribeCatalog?.();
+            unsubscribeCatalog = null;
+          }
+        };
+      },
+      load: catalog.load,
+      async select(selection) {
+        const next = normalizeModel(selection);
+        if (!next) return { ok: false, error: { message: "invalid selection" } };
+        return update(next);
+      },
+      clear() {
+        return update(null);
+      }
+    };
+  }
+
+  // src/model-choice.js
+  var h10 = import_react12.default.createElement;
+  var PICKER_LABELS = {
+    title: "modelTitle",
+    search: "modelSearch",
+    saving: "modelSaving",
+    empty: "modelEmpty",
+    noResults: "modelNoResults",
+    reasoning: "modelReasoning",
+    loading: "modelLoading",
+    retry: "modelRetry",
+    providerFailure: "modelProviderFailure",
+    failed: "modelFailed",
+    inUse: "modelInUse",
+    select: "modelChoose",
+    providerAccount: "modelProviderAccount",
+    providerDefault: "modelProviderDefault",
+    all: "modelAll",
+    resize: "modelResize"
+  };
+  function ModelChoice({
+    label,
+    hintId,
+    value,
+    onChange,
+    disabled,
+    catalog,
+    t,
+    useDocumentPortal,
+    useDocumentViewport,
+    useMobile,
+    useMediaQuery
+  }) {
+    const valueRef = import_react12.default.useRef(value);
+    valueRef.current = value;
+    const onChangeRef = import_react12.default.useRef(onChange);
+    onChangeRef.current = onChange;
+    const directoryRef = import_react12.default.useRef(null);
+    if (!directoryRef.current) {
+      directoryRef.current = createModelDirectory(catalog, {
+        readValue: () => valueRef.current,
+        onChange: (next) => onChangeRef.current(next),
+        errorText: () => t("modelLoadFailed")
+      });
+    }
+    const directory = directoryRef.current;
+    import_react12.default.useEffect(() => {
+      void catalog.load();
+    }, [catalog]);
+    const translate = import_react12.default.useMemo(() => (key2) => t(PICKER_LABELS[key2] ?? "modelTitle"), [t]);
+    return h10(
+      "div",
+      { className: "sbc-model-field" },
+      h10(ModelPicker, {
+        directory,
+        load: directory.load,
+        select: (selection) => selection === null ? directory.clear() : directory.select(selection),
+        unsetLabel: t("modelFollow"),
+        variant: "setting",
+        labelText: label,
+        hintId,
+        locked: disabled,
+        t: translate,
+        useDocumentPortal,
+        useDocumentViewport,
+        useMobile,
+        useMediaQuery
+      })
+    );
+  }
+
   // src/registry.js
   function text(source, fallback = "", context) {
     const value = typeof source === "function" ? source(context) : source;
@@ -179,12 +1524,14 @@ var client = (() => {
   function fields(rows, local) {
     if (!Array.isArray(rows)) throw new TypeError("Expected settings rows");
     const seen = /* @__PURE__ */ new Set();
-    return Array.from(rows, ({ field, label, hint, options, onChange, ...extra }) => {
+    return Array.from(rows, ({ field, label, hint, options, onChange, control, ...extra }) => {
       rejectExtra(extra);
       if (typeof field !== "string" || !field.trim() || seen.has(field)) throw new Error("Invalid or duplicate settings field");
       seen.add(field);
+      if (control !== void 0 && (!local || control !== "model")) throw new TypeError(`Invalid control: ${field}`);
       if (!local) return { field, label, hint };
       if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
+      if (control === "model" && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
       if (options !== void 0 && (!Array.isArray(options) || !options.length)) throw new TypeError(`Invalid options: ${field}`);
       const ids = /* @__PURE__ */ new Set();
       const choices = options && Array.from(options, ({ id, label: label2, ...extra2 }) => {
@@ -193,21 +1540,21 @@ var client = (() => {
         ids.add(id);
         return { id, label: label2 };
       });
-      return { field, label, hint, options: choices, onChange };
+      return { field, label, hint, options: choices, onChange, ...control === "model" ? { control } : {} };
     });
   }
   function createPanelRegistry() {
     let panels = [];
-    const listeners = /* @__PURE__ */ new Set();
+    const listeners2 = /* @__PURE__ */ new Set();
     function publish(next) {
       panels = next;
-      for (const notify of listeners) notify();
+      for (const notify of listeners2) notify();
     }
     return {
       getSnapshot: () => panels,
       subscribe(notify) {
-        listeners.add(notify);
-        return () => listeners.delete(notify);
+        listeners2.add(notify);
+        return () => listeners2.delete(notify);
       },
       register({ id, order, title, form, switches = [], store, rows = [], ...extra }) {
         if (typeof id !== "string" || !id.trim()) throw new Error("Missing settings panel id");
@@ -235,7 +1582,7 @@ var client = (() => {
   }
 
   // src/page.js
-  var h2 = import_react2.default.createElement;
+  var h11 = import_react13.default.createElement;
   function navigateTabs(event) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const buttons = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
@@ -262,15 +1609,24 @@ var client = (() => {
     buttons[next].focus();
     buttons[next].click();
   }
-  function SettingsPage({ tabs, sections, t, useMediaQuery }) {
-    const plugins = import_react2.default.useSyncExternalStore(tabs.subscribe, tabs.getSnapshot);
-    const groups = import_react2.default.useSyncExternalStore(sections.subscribe, sections.getSnapshot);
-    const [selected, select] = import_react2.default.useState(null);
-    const [pending, setPending] = import_react2.default.useState(() => /* @__PURE__ */ new Map());
-    const [failed, setFailed] = import_react2.default.useState(() => /* @__PURE__ */ new Map());
+  function SettingsPage({
+    tabs,
+    sections,
+    t,
+    useMediaQuery,
+    useDocumentPortal,
+    useDocumentViewport,
+    useMobile,
+    modelCatalog
+  }) {
+    const plugins = import_react13.default.useSyncExternalStore(tabs.subscribe, tabs.getSnapshot);
+    const groups = import_react13.default.useSyncExternalStore(sections.subscribe, sections.getSnapshot);
+    const [selected, select] = import_react13.default.useState(null);
+    const [pending, setPending] = import_react13.default.useState(() => /* @__PURE__ */ new Map());
+    const [failed, setFailed] = import_react13.default.useState(() => /* @__PURE__ */ new Map());
     const items = [null, ...plugins];
     const current = plugins.includes(selected) ? selected : null;
-    const id = import_react2.default.useId();
+    const id = import_react13.default.useId();
     async function toggle(panel, field, next) {
       const { form } = panel;
       if (pending.has(form)) return;
@@ -294,31 +1650,39 @@ var client = (() => {
       }
     }
     function renderPanel(panel) {
-      if (!panel.rows.length && !panel.switches.length) return h2("p", { className: "sbc-empty" }, t("noOptions"));
-      return h2(
+      if (!panel.rows.length && !panel.switches.length) return h11("p", { className: "sbc-empty" }, t("noOptions"));
+      return h11(
         "div",
         { className: "sbc-card" },
-        panel.switches.length > 0 && h2(SwitchPanel, { panel, t, pending: pending.get(panel.form), failed: failed.get(panel), toggle }),
-        panel.rows.length > 0 && h2(PreferenceRows, { panel, useMediaQuery })
+        panel.switches.length > 0 && h11(SwitchPanel, { panel, t, pending: pending.get(panel.form), failed: failed.get(panel), toggle }),
+        panel.rows.length > 0 && h11(PreferenceRows, {
+          panel,
+          useMediaQuery,
+          useDocumentPortal,
+          useDocumentViewport,
+          useMobile,
+          modelCatalog,
+          t
+        })
       );
     }
     function renderGeneral() {
-      if (!groups.length) return h2("p", { className: "sbc-empty", role: "status" }, t("empty"));
-      return groups.map((group, index) => h2("section", {
+      if (!groups.length) return h11("p", { className: "sbc-empty", role: "status" }, t("empty"));
+      return groups.map((group, index) => h11("section", {
         key: group.id,
         className: "sbc-section",
         "aria-labelledby": `${id}-group-${index}`
-      }, h2("h3", { id: `${id}-group-${index}` }, group.title()), renderPanel(group)));
+      }, h11("h3", { id: `${id}-group-${index}` }, group.title()), renderPanel(group)));
     }
-    return h2(
+    return h11(
       "section",
       { className: "sbc-page" },
-      h2("style", null, page_default + "\n" + menu_default),
-      h2("h2", null, t("title")),
-      h2(
+      h11("style", null, page_default + "\n" + menu_default),
+      h11("h2", null, t("title")),
+      h11(
         "div",
         { className: "sbc-plugins", role: "tablist", "aria-label": t("plugins"), onKeyDown: navigateTabs },
-        items.map((item, index) => h2("button", {
+        items.map((item, index) => h11("button", {
           key: item?.id ?? "",
           type: "button",
           role: "tab",
@@ -329,7 +1693,7 @@ var client = (() => {
           onClick: () => select(item)
         }, item ? item.title() : t("general")))
       ),
-      items.map((item, index) => h2("section", {
+      items.map((item, index) => h11("section", {
         key: item?.id ?? "",
         id: `${id}-panel-${index}`,
         role: "tabpanel",
@@ -339,38 +1703,49 @@ var client = (() => {
       }, item === current && (item ? renderPanel(item) : renderGeneral())))
     );
   }
-  function PreferenceRows({ panel: { store, rows }, useMediaQuery }) {
-    const subscribe = import_react2.default.useCallback((listener) => store.subscribe(listener), [store]);
-    const snapshot = import_react2.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
-    const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-    return rows.map(({ field, label, hint, options, onChange }) => {
-      const value = snapshot?.[field];
-      const valid = options ? typeof value === "string" : typeof value === "boolean";
-      return h2(SettingRow, {
+  function PreferenceRows({ panel: { store, rows }, ...runtime }) {
+    const subscribe = import_react13.default.useCallback((listener) => store.subscribe(listener), [store]);
+    const snapshot2 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
+    const reducedMotion = runtime.useMediaQuery("(prefers-reduced-motion: reduce)");
+    return rows.map(({ field, label, hint, options, onChange, control }) => {
+      const value = snapshot2?.[field];
+      const model = control === "model";
+      const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : options ? typeof value === "string" : typeof value === "boolean";
+      return h11(SettingRow, {
         key: field,
         label: text(label, field),
         hint: text(hint, "", { reducedMotion }),
         options: options?.map((item) => ({ id: item.id, label: text(item.label, item.id) })),
-        value: valid ? value : false,
+        control: model ? "model" : void 0,
+        value: valid ? value : model ? null : false,
         disabled: !valid,
-        onChange
+        onChange,
+        runtime
       });
     });
   }
-  function SettingRow({ label, hint, options, value, onChange, disabled = false, busy = false, error }) {
-    const id = import_react2.default.useId();
+  function SettingRow({ label, hint, options, value, onChange, disabled = false, busy = false, error, control, runtime }) {
+    const id = import_react13.default.useId();
     const hintId = hint ? id : void 0;
-    return h2(
+    if (control === "model") {
+      return h11(
+        "div",
+        { className: "sbc-row", "data-control": "model" },
+        h11("div", { className: "sbc-text" }, label, hint && h11("small", { id, role: "status" }, hint)),
+        h11(ModelChoice, { label, hintId, value, onChange, disabled, catalog: runtime.modelCatalog, ...runtime })
+      );
+    }
+    return h11(
       "div",
       { className: "sbc-row", "data-control": options ? "choice" : "switch" },
-      h2(
+      h11(
         "div",
         { className: "sbc-text" },
         label,
-        hint && h2("small", { id, role: "status" }, hint),
-        error && h2("div", { role: "alert" }, error)
+        hint && h11("small", { id, role: "status" }, hint),
+        error && h11("div", { role: "alert" }, error)
       ),
-      options ? h2(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) : h2("button", {
+      options ? h11(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) : h11("button", {
         className: "sbc-switch",
         type: "button",
         role: "switch",
@@ -385,12 +1760,12 @@ var client = (() => {
   }
   function SwitchPanel({ panel, t, pending, failed, toggle }) {
     const { form, switches } = panel;
-    const subscribe = import_react2.default.useCallback((listener) => form.subscribe(listener), [form]);
-    const { status, writable, value } = import_react2.default.useSyncExternalStore(subscribe, () => form.getSnapshot());
-    return h2(
-      import_react2.default.Fragment,
+    const subscribe = import_react13.default.useCallback((listener) => form.subscribe(listener), [form]);
+    const { status, writable, value } = import_react13.default.useSyncExternalStore(subscribe, () => form.getSnapshot());
+    return h11(
+      import_react13.default.Fragment,
       null,
-      status !== "ready" ? h2("p", { role: "status" }, t(status)) : switches.map(({ field, label, hint }) => h2(SettingRow, {
+      status !== "ready" ? h11("p", { role: "status" }, t(status)) : switches.map(({ field, label, hint }) => h11(SettingRow, {
         key: field,
         label: text(label, field),
         hint: text(hint),
@@ -400,14 +1775,14 @@ var client = (() => {
         disabled: !writable || Boolean(pending),
         onChange: (next) => toggle(panel, field, next)
       })),
-      status === "ready" && !writable && h2("p", { role: "status" }, t("readonly"))
+      status === "ready" && !writable && h11("p", { role: "status" }, t("readonly"))
     );
   }
 
   // src/locale.js
   var dictionaries = {
     zh: {
-      title: "DSH 配置(硅基)",
+      title: "DSH 硅基配置",
       mode: "明暗模式",
       plugins: "设置分类",
       general: "通用",
@@ -416,7 +1791,25 @@ var client = (() => {
       loading: "正在读取开关状态…",
       unavailable: "暂时无法读取开关状态。",
       readonly: "当前开关为只读。",
-      failed: "未能保存，请重试。"
+      failed: "未能保存，请重试。",
+      modelTitle: "选择模型",
+      modelChoose: "选择模型",
+      modelFollow: "跟随当前模型",
+      modelSearch: "搜索模型…",
+      modelSaving: "正在保存…",
+      modelEmpty: "暂无可用模型",
+      modelNoResults: "没有匹配的模型",
+      modelReasoning: "思考强度",
+      modelLoading: "正在加载模型…",
+      modelRetry: "重试",
+      modelProviderFailure: "请检查以下供应商的配置。",
+      modelFailed: "无法保存模型选择",
+      modelInUse: "当前设置暂时无法修改。",
+      modelProviderAccount: "DeepSeek 账号",
+      modelProviderDefault: "默认",
+      modelAll: "全部供应商",
+      modelResize: "拖动或用左右方向键调整供应商栏宽度",
+      modelLoadFailed: "无法加载模型列表，请重试。"
     },
     en: {
       title: "Better DSH settings",
@@ -428,7 +1821,25 @@ var client = (() => {
       loading: "Loading switch states…",
       unavailable: "Switch states are temporarily unavailable.",
       readonly: "These switches are read-only.",
-      failed: "Couldn’t save changes. Try again."
+      failed: "Couldn’t save changes. Try again.",
+      modelTitle: "Select model",
+      modelChoose: "Select model",
+      modelFollow: "Use current model",
+      modelSearch: "Search models…",
+      modelSaving: "Saving…",
+      modelEmpty: "No models available.",
+      modelNoResults: "No matching models.",
+      modelReasoning: "Effort",
+      modelLoading: "Loading models…",
+      modelRetry: "Retry",
+      modelProviderFailure: "Check these providers in Settings.",
+      modelFailed: "Could not save the model selection.",
+      modelInUse: "These settings cannot be changed right now.",
+      modelProviderAccount: "DeepSeek Account",
+      modelProviderDefault: "Default",
+      modelAll: "All providers",
+      modelResize: "Drag or use the arrow keys to resize the provider list",
+      modelLoadFailed: "Could not load models. Try again."
     },
     ja: { mode: "カラーモード" },
     es: { mode: "Modo de color" },
@@ -439,7 +1850,7 @@ var client = (() => {
   };
 
   // src/appearance.js
-  var import_react3 = __toESM(__require("react"), 1);
+  var import_react14 = __toESM(__require("react"), 1);
 
   // src/launcher.js
   var slot = "settings.launcher";
@@ -515,7 +1926,7 @@ var client = (() => {
   var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n";
 
   // src/appearance.js
-  var h3 = import_react3.default.createElement;
+  var h12 = import_react14.default.createElement;
   var icons = {
     appearance: "M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1v12a6 6 0 0 1 0-12Z",
     light: "M11.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1",
@@ -528,7 +1939,7 @@ var client = (() => {
   };
   function icon2(name2) {
     const filled = name2 === "appearance";
-    return h3("svg", {
+    return h12("svg", {
       width: 14,
       height: 14,
       viewBox: "0 0 16 16",
@@ -539,26 +1950,26 @@ var client = (() => {
       strokeWidth: name2 === "check" ? 1.6 : 1.2,
       strokeLinecap: "round",
       strokeLinejoin: "round"
-    }, h3("path", { d: icons[name2] }));
+    }, h12("path", { d: icons[name2] }));
   }
   function walk(event, rows) {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-    const { key } = event;
-    if (!["Home", "End", "ArrowDown", "ArrowUp"].includes(key)) return;
-    const step = key === "ArrowDown" ? 1 : -1;
-    const next = key === "Home" ? 0 : key === "End" ? rows.length - 1 : (rows.indexOf(event.target) + step + rows.length) % rows.length;
+    const { key: key2 } = event;
+    if (!["Home", "End", "ArrowDown", "ArrowUp"].includes(key2)) return;
+    const step = key2 === "ArrowDown" ? 1 : -1;
+    const next = key2 === "Home" ? 0 : key2 === "End" ? rows.length - 1 : (rows.indexOf(event.target) + step + rows.length) % rows.length;
     event.preventDefault();
     event.stopPropagation();
     rows[next].focus();
     return true;
   }
   function AppearanceGroups({ groups }) {
-    const id = import_react3.default.useId();
-    const triggers = import_react3.default.useRef([]);
-    const panel = import_react3.default.useRef(null);
-    const restore = import_react3.default.useRef(null);
-    const hoverTimer = import_react3.default.useRef(null);
-    const [open, setOpen] = import_react3.default.useState(null);
+    const id = import_react14.default.useId();
+    const triggers = import_react14.default.useRef([]);
+    const panel = import_react14.default.useRef(null);
+    const restore2 = import_react14.default.useRef(null);
+    const hoverTimer = import_react14.default.useRef(null);
+    const [open, setOpen] = import_react14.default.useState(null);
     const group = groups[open?.index];
     function cancelHover() {
       clearTimeout(hoverTimer.current);
@@ -576,13 +1987,13 @@ var client = (() => {
     }
     function back() {
       cancelHover();
-      restore.current = open.index;
+      restore2.current = open.index;
       setOpen(null);
     }
-    import_react3.default.useLayoutEffect(() => {
+    import_react14.default.useLayoutEffect(() => {
       if (!open) {
-        if (restore.current !== null) triggers.current[restore.current]?.focus();
-        restore.current = null;
+        if (restore2.current !== null) triggers.current[restore2.current]?.focus();
+        restore2.current = null;
         return;
       }
       const list = panel.current;
@@ -638,12 +2049,12 @@ var client = (() => {
       event.preventDefault();
       event.stopPropagation();
     }
-    return h3(
+    return h12(
       "div",
       { className: "sbc-appearance" },
-      h3("style", null, appearance_default),
-      !open?.page && groups.map(({ id: key, label }, index) => h3("button", {
-        key,
+      h12("style", null, appearance_default),
+      !open?.page && groups.map(({ id: key2, label }, index) => h12("button", {
+        key: key2,
         type: "button",
         role: "menuitem",
         ref: (node) => {
@@ -666,8 +2077,8 @@ var client = (() => {
           cancelHover();
           setOpen({ index, enter: true });
         }
-      }, icon2(key === "mode" ? "appearance" : "language"), h3("span", null, label), icon2("next"))),
-      group && h3(
+      }, icon2(key2 === "mode" ? "appearance" : "language"), h12("span", null, label), icon2("next"))),
+      group && h12(
         "div",
         {
           key: `${group.id}-${!!open.page}`,
@@ -680,14 +2091,14 @@ var client = (() => {
           onKeyDown: navigate,
           onPointerEnter: cancelHover
         },
-        open.page && h3("button", { type: "button", role: "menuitem", onClick: back }, icon2("back"), group.label),
-        group.choices.map((choice) => h3("button", {
+        open.page && h12("button", { type: "button", role: "menuitem", onClick: back }, icon2("back"), group.label),
+        group.choices.map((choice) => h12("button", {
           key: choice.id,
           type: "button",
           role: "menuitemradio",
           "aria-checked": choice.selected,
           onClick: choice.select
-        }, choice.icon && icon2(choice.icon), h3("span", null, choice.label), choice.selected && icon2("check")))
+        }, choice.icon && icon2(choice.icon), h12("span", null, choice.label), choice.selected && icon2("check")))
       )
     );
   }
@@ -698,7 +2109,7 @@ var client = (() => {
       icon: icon2("appearance"),
       // Stock submenu entries are leaf buttons. Use its presentation container
       // to host both triggers and the next level without nesting buttons.
-      submenu: [{ type: "label", id: "groups", text: h3(AppearanceGroups, {
+      submenu: [{ type: "label", id: "groups", text: h12(AppearanceGroups, {
         groups: appearanceGroups(ctx, preference, t)
       }) }]
     };
@@ -709,7 +2120,7 @@ var client = (() => {
     if (!slots.entries || !slots.subscribe) return;
     slots.inject("settings.launcher", () => followAccountLauncher(slots, (useLauncher) => {
       return function AppearanceLauncher(props) {
-        const preference = props.useTheme((snapshot) => snapshot.preference);
+        const preference = props.useTheme((snapshot2) => snapshot2.preference);
         const root = useLauncher(props);
         const children = root?.props?.children;
         if (!Array.isArray(children)) return root;
@@ -717,16 +2128,16 @@ var client = (() => {
         if (!menu) return root;
         const extra = appearanceMenu(ctx, t, preference, menu.props);
         if (!extra) return root;
-        return import_react3.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react3.default.cloneElement(menu, extra) : child) });
+        return import_react14.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react14.default.cloneElement(menu, extra) : child) });
       };
     }));
   }
 
   // src/main.js
   var name = "config-silicon-based";
-  var h4 = import_react4.default.createElement;
+  var h13 = import_react15.default.createElement;
   function SettingsIcon({ size }) {
-    return h4("img", {
+    return h13("img", {
       src: icon_default,
       width: size,
       height: size,
@@ -744,6 +2155,7 @@ var client = (() => {
       ctx.inject(["theme"], (child) => installAppearance(child, t));
       const tabs = createPanelRegistry();
       const sections = createPanelRegistry();
+      const modelCatalog = createModelCatalog(() => ctx.get("remote.models"));
       ctx.provide("siliconSettings", {
         register: tabs.register,
         // Existing plugins use this name for a standalone tab.
@@ -757,7 +2169,16 @@ var client = (() => {
         order: 30,
         label: () => t("title"),
         locale: name
-      }, (props) => h4(SettingsPage, { tabs, sections, t: props.t, useMediaQuery: props.useMediaQuery })));
+      }, (props) => h13(SettingsPage, {
+        tabs,
+        sections,
+        t: props.t,
+        modelCatalog,
+        useMediaQuery: props.useMediaQuery,
+        useDocumentPortal: props.useDocumentPortal,
+        useDocumentViewport: props.useDocumentViewport,
+        useMobile: props.useMobile
+      })));
       ctx.slots.inject("settings.section.icon", () => ctx.slots.register({
         name: "settings.section.icon",
         id: name

@@ -1,4 +1,4 @@
-# 接入 DSH 配置(硅基)
+# 接入 DSH 硅基配置
 
 整个页面由 `config-silicon-based` 绘制。业务插件只向可选的 `siliconSettings` 服务注册数据和读写接口。配置插件停用时，业务插件仍能使用已保存的值或默认值。升级时请一并更新配置插件和接入插件。旧版配置页无法识别 `rows`，新版拒绝旧的 `Content` 注册。
 
@@ -28,6 +28,25 @@ ctx.inject(['siliconSettings'], child => {
 - 布尔字段渲染为开关。带 `options` 的行渲染为单选菜单，选项 `id` 使用稳定字符串，当前字段值必须匹配其中一项。`onChange(next)` 收到布尔值或选项 ID。
 - 面板、行和选项均不接受自定义 UI。注册 `Content`、渲染函数、样式、类名等额外字段会报错。文本函数返回的 React 节点不会渲染。需要新控件时扩展配置插件。
 - 独立标签使用 `registerTab`，可参考[模型选择器的图标开关](../packages/model-picker-silicon-based/src/main.js)。两种位置都按 `order` 升序排列，`id` 在各自列表内唯一。`child.effect` 在插件卸载时移除注册。
+
+## 模型选择行
+
+需要让用户选择模型时，注册 `control: 'model'` 行。`store` 中的字段值是一个 `{ provider, model }` 对象，`null` 表示跟随当前会话的模型。配置插件读取 DSH 的模型目录，复用模型选择器的分组、搜索和键盘操作，不会切换任何会话正在使用的模型。业务插件只提供字段和写入回调。
+
+```js
+ctx.inject(['siliconSettings'], child => {
+  const t = ctx.locale.bind(name)
+  child.effect(() => child.siliconSettings.registerGeneralSection({
+    id: name, title: () => t('title'), store: preferences,
+    rows: [{
+      field: 'model', control: 'model', label: () => t('model'),
+      hint: () => t('modelHint'), onChange: setOptimizerModel,
+    }],
+  }))
+})
+```
+
+`onChange(next)` 收到 `{ provider, model }` 或 `null`，返回 `false` 表示拒绝写入。模型目录读取失败时显示重试，重新打开选择器会再次读取目录。模型选择行仅用于本地插件偏好，不适用于需要写回宿主 `ConfigForm` 的字段。参考[提示词优化](../packages/prompt-optimizer-silicon-based/src/main.js)与[配置测试](../scripts/test-config-model.mjs)。
 
 ## 宿主配置开关
 

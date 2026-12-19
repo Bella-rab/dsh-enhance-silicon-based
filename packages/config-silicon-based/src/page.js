@@ -2,6 +2,7 @@ import React from 'react'
 import css from './page.css'
 import menuCss from './menu.css'
 import { ChoiceMenu } from './menu.js'
+import { ModelChoice } from './model-choice.js'
 import { text } from './registry.js'
 
 const h = React.createElement
@@ -24,7 +25,9 @@ function navigateTabs(event) {
   buttons[next].click()
 }
 
-export function SettingsPage({ tabs, sections, t, useMediaQuery }) {
+export function SettingsPage({
+  tabs, sections, t, useMediaQuery, useDocumentPortal, useDocumentViewport, useMobile, modelCatalog,
+}) {
   const plugins = React.useSyncExternalStore(tabs.subscribe, tabs.getSnapshot)
   const groups = React.useSyncExternalStore(sections.subscribe, sections.getSnapshot)
   const [selected, select] = React.useState(null)
@@ -63,7 +66,9 @@ export function SettingsPage({ tabs, sections, t, useMediaQuery }) {
     if (!panel.rows.length && !panel.switches.length) return h('p', { className: 'sbc-empty' }, t('noOptions'))
     return h('div', { className: 'sbc-card' },
       panel.switches.length > 0 && h(SwitchPanel, { panel, t, pending: pending.get(panel.form), failed: failed.get(panel), toggle }),
-      panel.rows.length > 0 && h(PreferenceRows, { panel, useMediaQuery }))
+      panel.rows.length > 0 && h(PreferenceRows, {
+        panel, useMediaQuery, useDocumentPortal, useDocumentViewport, useMobile, modelCatalog, t,
+      }))
   }
 
   function renderGeneral() {
@@ -90,24 +95,33 @@ export function SettingsPage({ tabs, sections, t, useMediaQuery }) {
 }
 
 // Plugins supply a snapshot and field descriptors. All hooks live here.
-function PreferenceRows({ panel: { store, rows }, useMediaQuery }) {
+function PreferenceRows({ panel: { store, rows }, ...runtime }) {
   const subscribe = React.useCallback(listener => store.subscribe(listener), [store])
   const snapshot = React.useSyncExternalStore(subscribe, () => store.getSnapshot())
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  return rows.map(({ field, label, hint, options, onChange }) => {
+  const reducedMotion = runtime.useMediaQuery('(prefers-reduced-motion: reduce)')
+  return rows.map(({ field, label, hint, options, onChange, control }) => {
     const value = snapshot?.[field]
-    const valid = options ? typeof value === 'string' : typeof value === 'boolean'
+    const model = control === 'model'
+    const valid = model
+      ? value === null || typeof value?.provider === 'string' && typeof value?.model === 'string'
+      : options ? typeof value === 'string' : typeof value === 'boolean'
     return h(SettingRow, {
       key: field, label: text(label, field), hint: text(hint, '', { reducedMotion }),
       options: options?.map(item => ({ id: item.id, label: text(item.label, item.id) })),
-      value: valid ? value : false, disabled: !valid, onChange,
+      control: model ? 'model' : undefined,
+      value: valid ? value : model ? null : false, disabled: !valid, onChange, runtime,
     })
   })
 }
 
-function SettingRow({ label, hint, options, value, onChange, disabled = false, busy = false, error }) {
+function SettingRow({ label, hint, options, value, onChange, disabled = false, busy = false, error, control, runtime }) {
   const id = React.useId()
   const hintId = hint ? id : undefined
+  if (control === 'model') {
+    return h('div', { className: 'sbc-row', 'data-control': 'model' },
+      h('div', { className: 'sbc-text' }, label, hint && h('small', { id, role: 'status' }, hint)),
+      h(ModelChoice, { label, hintId, value, onChange, disabled, catalog: runtime.modelCatalog, ...runtime }))
+  }
   return h('div', { className: 'sbc-row', 'data-control': options ? 'choice' : 'switch' },
     h('div', { className: 'sbc-text' }, label, hint && h('small', { id, role: 'status' }, hint),
       error && h('div', { role: 'alert' }, error)),
