@@ -1,0 +1,4 @@
+- insert:
+    - id: settings-silicon-based
+      name: 'settings-silicon-based'
+      disabled: true

@@ -58,10 +58,10 @@ export const dictionaries = {
     applied: '已替换 ✓',
     undone: '已撤回 ✓',
     duration: '用时',
-    truncated: '输出达到 Token 上限被截断。可在「更好的 DSH 配置 → 提示词优化」中调高「最大输出 Token」。',
+    truncated: '输出达到 Token 上限被截断。可在「DSH 硅基配置 → 提示词优化」中调高「最大输出 Token」。',
     notWellFormed: '模型未完全遵守输出格式,以上内容可能混入多余文字,替换前请扫一眼。',
     errorCommandOnly: '检测到斜杠命令但没有正文:请先输入要优化的内容。',
-    errorTimeout: '请求超时(客户端 {seconds} 秒无响应,Host 可能未运行)。可在「更好的 DSH 配置 → 提示词优化」中调高「超时时间」。',
+    errorTimeout: '请求超时(客户端 {seconds} 秒无响应,Host 可能未运行)。可在「DSH 硅基配置 → 提示词优化」中调高「超时时间」。',
     directionLabel: '优化方向',
     directionTitle: '切换方向会重新生成优化稿',
 

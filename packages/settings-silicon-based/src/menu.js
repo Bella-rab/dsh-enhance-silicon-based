@@ -26,10 +26,11 @@ export function ChoiceMenu({ label, hintId, options, value, onChange, disabled }
       popup.setAttribute('popover', 'manual')
       popup.showPopover()
     }
-    const checked = popup.querySelector('[aria-checked="true"]')
-    checked?.focus({ preventScroll: true })
-    if (checked && popup.scrollHeight > popup.clientHeight) {
-      popup.scrollTop = checked.offsetTop - (popup.clientHeight - checked.offsetHeight) / 2
+    // Without a matching selection (the stored value left the list) open on the first choice instead of trapping focus.
+    const focused = popup.querySelector('[aria-checked="true"]') ?? popup.querySelector('[role="menuitemradio"]')
+    focused?.focus({ preventScroll: true })
+    if (focused && popup.scrollHeight > popup.clientHeight) {
+      popup.scrollTop = focused.offsetTop - (popup.clientHeight - focused.offsetHeight) / 2
     }
     function dismiss(event) {
       if (!popup.contains(event.target) && !trigger.current.contains(event.target)) setOpen(false)

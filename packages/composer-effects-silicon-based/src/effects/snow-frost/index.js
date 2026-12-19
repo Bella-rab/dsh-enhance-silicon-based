@@ -22,7 +22,7 @@ function crestPath() {
 }
 
 export default {
-  id: 'snow',
+  id: 'snow-frost',
   label: { en: 'Snow & frost', zh: '落雪与冰霜' },
   createOverlay() {
     const edge = h(
