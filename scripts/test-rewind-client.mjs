@@ -129,7 +129,7 @@ test('拒绝角色不匹配、缺少权限字段或令牌的预览', () => {
   }
 })
 
-test('仅允许对话和联合回溯，拒绝旧版模式', () => {
+test('仅允许对话和联合回溯，拒绝其它模式', () => {
   for (const mode of ['files', 'before', 'after']) assert.equal(applyBody(request, { mode }, settings), null)
   for (const mode of MODES) {
     const result = applyBody(request, { mode, skipConflicts: true }, settings)
