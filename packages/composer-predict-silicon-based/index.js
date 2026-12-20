@@ -2,10 +2,10 @@
  * composer-predict-silicon-based — host half.
  *
  * An independent, from-scratch implementation of next-message prediction for DSH:
- *   - after an assistant turn ends, the browser half POSTs `{ sessionId }`
+ *   - after an assistant turn ends, the browser half POSTs `{ sessionId, model? }`
  *     to this host route;
  *   - the host compresses the committed session transcript (plain user and
- *     assistant text only), asks the session's own model for ONE likely next
+ *     assistant text only), asks the selected prediction model for ONE likely next
  *     user message, and returns it as `{ suggestion }`;
  *   - the call is auxiliary: it is never appended to the session log, never
  *     counted as a user message and never executes a tool.
@@ -234,7 +234,7 @@ function predictionControls(controls, { reasoning }) {
   return effort === undefined ? controls : { ...controls, reasoningEffort: effort.id };
 }
 
-async function predict(ctx, sessionId, signal) {
+async function predict(ctx, sessionId, signal, predictionModel) {
   signal.throwIfAborted();
 
   const agent = ctx.agents.get(sessionId);
@@ -253,7 +253,8 @@ async function predict(ctx, sessionId, signal) {
     };
   }
 
-  const route = normalizeRoute(session.requestHeader?.()?.config)
+  const route = predictionModel
+    ?? normalizeRoute(session.requestHeader?.()?.config)
     ?? routeFromEvents(events)
     ?? profileDefaultRoute(ctx);
   if (route === undefined) throw httpError(409, 'No model route is available for this Session');
@@ -414,7 +415,11 @@ async function handlePredict(ctx, token, req, res, allowed) {
       sendJson(res, 400, { error: { code: 'invalid-request', message: 'sessionId is required' } });
       return;
     }
-    const result = await withAbort(predict(ctx, sessionId, controller.signal), controller.signal);
+    const predictionModel = normalizeRoute(body.model);
+    if (body.model != null && !predictionModel) {
+      throw httpError(400, 'A prediction model requires both provider and model');
+    }
+    const result = await withAbort(predict(ctx, sessionId, controller.signal, predictionModel), controller.signal);
     sendJson(res, 200, result);
   } catch (error) {
     if (error?.[ABORTED] === true) {

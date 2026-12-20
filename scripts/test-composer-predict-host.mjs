@@ -326,6 +326,31 @@ test('runtime context never enters the model prompt or displaces the latest user
   assert.deepEqual(contextOnly.calls, []);
 });
 
+test('a prediction override selects its own adapter without changing the session model', async () => {
+  const host = createHost({ modelInfo: {} });
+  const model = { provider: 'other', model: 'small' };
+  const response = await host.request({ sessionId: 'session-1', model: { ...model, maxTokens: 1 } });
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body.model, model);
+  assert.equal(host.preparations[0].provider, model.provider);
+  assert.equal(host.calls[0].model, model.model);
+  assert.equal(host.calls[0].maxTokens, LIMITS.outputTokens);
+  assert.deepEqual((await host.request()).body.model, ROUTE);
+});
+
+test('invalid or unavailable prediction models never retry with the session model', async () => {
+  const host = createHost({ stream() { throw new Error('unavailable'); } });
+  const sessionId = 'session-1';
+  for (const model of [{ provider: 'other' }, { provider: ' ', model: 'small' }, 'small']) {
+    assert.equal((await host.request({ sessionId, model })).statusCode, 400);
+  }
+  assert.equal(host.calls.length, 0);
+  const model = { provider: 'other', model: 'small' };
+  assert.equal((await host.request({ sessionId, model })).statusCode, 500);
+  assert.equal(host.calls.length, 1);
+  assert.equal(host.calls[0].provider, model.provider);
+});
+
 test('route precedence: session header, then latest valid request/header event, then default model', async () => {
   const direct = createHost({ sessionRoute: { provider: ' direct ', model: ' m1 ' }, events: [...DEFAULT_EVENTS, { type: 'request/header', data: { header: { config: { provider: 'event', model: 'm0' } } } }] });
   assert.equal((await direct.request()).statusCode, 200);

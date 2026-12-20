@@ -647,6 +647,42 @@ test('predictions work without the optional settings plugin and respect a saved 
   assert.equal(disabled.requests.length, 0);
 });
 
+test('the prediction model persists independently and can return to following the session', async (t) => {
+  const env = await setup(t);
+  const row = env.settings.rows.find(row => row.field === 'model');
+  const key = 'dsh.silicon-based.composer-predict.model';
+  const model = { provider: 'other', model: 'small' };
+  assert.equal(row.control, 'model');
+  assert.equal(env.settings.store.getSnapshot().model, null);
+  assert.equal(row.onChange({ provider: 'other', model: ' ' }), false);
+  assert.equal(row.onChange(model), true);
+  const saved = env.window.localStorage.getItem(key);
+  assert.deepEqual(JSON.parse(saved), model);
+  const restored = await setup(t, { standalone: true, storage: { [key]: saved } });
+  await ready(restored);
+  assert.deepEqual(JSON.parse(restored.requests[0].init.body).model, model);
+
+  await ready(env);
+  assert.equal(row.onChange(null), true);
+  assert.equal(env.ghost(), null);
+  assert.equal(env.window.localStorage.getItem(key), null);
+  await env.finishTurn();
+  await env.advance(350);
+  assert.equal('model' in JSON.parse(env.requests[1].init.body), false);
+});
+
+test('changing the prediction model in another window aborts the old request', async (t) => {
+  const env = await setup(t);
+  await env.finishTurn();
+  await env.advance(350);
+  const model = { provider: 'other', model: 'small' };
+  await env.storageChange('dsh.silicon-based.composer-predict.model', JSON.stringify(model));
+  assert.equal(env.requests[0].signal.aborted, true);
+  await env.finishTurn();
+  await env.advance(350);
+  assert.deepEqual(JSON.parse(env.requests[1].init.body).model, model);
+});
+
 test('settings switch reflects and persists the preference', async (t) => {
   const env = await setup(t);
   assert.equal(env.settings.store.getSnapshot().enabled, true);

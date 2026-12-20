@@ -49,6 +49,7 @@ var client = (() => {
   var TOKEN_GLOBAL = "__DSH_SILICON_COMPOSER_PREDICT_TOKEN__";
   var TOKEN_HEADER = "x-composer-predict-token";
   var PREF_KEY = "dsh.composer-predict.enabled";
+  var MODEL_KEY = "dsh.silicon-based.composer-predict.model";
   var DEBUG_KEY = "dsh.composer-predict.debug";
   var STYLE_ID = "composer-predict-silicon-based-style";
   var HIDE_ATTR = "data-composer-predict-hidden";
@@ -59,13 +60,17 @@ var client = (() => {
     "prediction.pressTabToAccept": "按 Tab 接受",
     "settings.section": "输入预测",
     "settings.title": "显示输入预测",
-    "settings.description": "每次预测会额外调用一次当前会话的模型。按 Tab 填入草稿。"
+    "settings.description": "每次预测会额外调用一次模型。按 Tab 填入草稿。",
+    "settings.model": "输入预测使用的模型",
+    "settings.modelHint": "默认跟随当前会话。指定模型后，近期对话文本会发送给该模型，仅用于预测。"
   };
   var en = {
     "prediction.pressTabToAccept": "Press Tab to accept",
     "settings.section": "Composer Predict",
     "settings.title": "Show predictions",
-    "settings.description": "Each prediction uses one extra call to the current model. Press Tab to insert the draft."
+    "settings.description": "Each prediction uses one extra model call. Press Tab to insert the draft.",
+    "settings.model": "Model for input predictions",
+    "settings.modelHint": "Defaults to the session model. Selecting another model sends recent conversation text to it for predictions."
   };
   function readFlag(key) {
     try {
@@ -116,21 +121,40 @@ var client = (() => {
       }
     };
   }
-  function createPreferences(onDisable) {
-    const atom = createAtom({ enabled: readFlag(PREF_KEY) !== "0" });
-    const update = (enabled) => {
-      if (enabled === atom.get().enabled) return;
-      if (!enabled) onDisable();
-      atom.set({ enabled });
+  function normalizeModel(value) {
+    if (value === null) return null;
+    if (typeof value?.provider !== "string" || typeof value?.model !== "string") return void 0;
+    const provider = value.provider.trim();
+    const model = value.model.trim();
+    return provider && model ? { provider, model } : void 0;
+  }
+  function readModel() {
+    try {
+      return normalizeModel(JSON.parse(readFlag(MODEL_KEY))) ?? null;
+    } catch {
+      return null;
+    }
+  }
+  function createPreferences(discardPredictions) {
+    const atom = createAtom({ enabled: readFlag(PREF_KEY) !== "0", model: readModel() });
+    const update = ({ enabled, model }) => {
+      const previous = atom.get();
+      const changed = previous.model?.provider !== model?.provider || previous.model?.model !== model?.model;
+      if (!changed && enabled === previous.enabled) return;
+      if (changed || !enabled) discardPredictions();
+      atom.set({ enabled, model });
     };
     const onStorage = (event) => {
-      if (event.key !== PREF_KEY && event.key !== null) return;
+      if (event.key !== PREF_KEY && event.key !== MODEL_KEY && event.key !== null) return;
       try {
         if (event.storageArea !== window.localStorage) return;
       } catch {
         return;
       }
-      update(readFlag(PREF_KEY) !== "0");
+      update({
+        enabled: event.key === MODEL_KEY ? atom.get().enabled : readFlag(PREF_KEY) !== "0",
+        model: event.key === PREF_KEY ? atom.get().model : readModel()
+      });
     };
     window.addEventListener?.("storage", onStorage);
     return {
@@ -143,7 +167,18 @@ var client = (() => {
           window.localStorage.setItem(PREF_KEY, on ? "1" : "0");
         } catch {
         }
-        update(on);
+        update({ ...atom.get(), enabled: on });
+      },
+      setModel(value) {
+        const model = normalizeModel(value);
+        if (model === void 0) return false;
+        try {
+          if (model === null) window.localStorage.removeItem(MODEL_KEY);
+          else window.localStorage.setItem(MODEL_KEY, JSON.stringify(model));
+        } catch {
+        }
+        update({ ...atom.get(), model });
+        return true;
       },
       dispose: () => window.removeEventListener?.("storage", onStorage)
     };
@@ -442,7 +477,8 @@ var client = (() => {
         controller.signal.addEventListener("abort", () => clearTimeout(deadline), { once: true });
         Promise.resolve().then(() => {
           if (controller.signal.aborted) return null;
-          return predict({ sessionId, generationTrigger: "catch_up" }, controller.signal);
+          const model = preferences.getSnapshot().model;
+          return predict({ sessionId, generationTrigger: "catch_up", model: model ?? void 0 }, controller.signal);
         }).then((value) => {
           if (controller.signal.aborted || !prediction.isCurrent(sessionId, controller)) return;
           const suggestion = value !== null && value !== void 0 && typeof value.suggestion === "string" ? value.suggestion.trim() : "";
@@ -606,6 +642,12 @@ var client = (() => {
           label: () => t("settings.title"),
           hint: () => t("settings.description"),
           onChange: preferences.set
+        }, {
+          field: "model",
+          control: "model",
+          label: () => t("settings.model"),
+          hint: () => t("settings.modelHint"),
+          onChange: preferences.setModel
         }]
       }));
     });
